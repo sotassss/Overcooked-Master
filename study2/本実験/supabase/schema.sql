@@ -44,7 +44,7 @@ create table if not exists public.s2_salience_check (
     score            integer,
     advice_count     integer,
     session_id       text,
-    answers          jsonb not null default '{}'::jsonb,   -- SC_ITEMS の回答
+    answers          jsonb not null default '{}'::jsonb,   -- 未使用（質問をやめたため常に {}）
     raw              jsonb not null                        -- advice_events・画面サイズなどを含む全体
 );
 

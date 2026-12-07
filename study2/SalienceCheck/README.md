@@ -10,7 +10,7 @@
 - チームメイト（Task AI）もガイドAI（アドバイスの正確さ）も、両条件とも高品質に固定（`server/condition.json` の条件 1、C1: Task高×Observer高）
 - 順番は参加者 ID で入れ替える。奇数: 動く → 動かない、偶数: 動かない → 動く
 - 練習・チュートリアルはない
-- 各試行のあとに 4 問（7 件法）。項目は [salience_check.js](salience_check.js) 先頭の `SC_ITEMS` で変えられる
+- 質問はしない。各試行のあとにスコアとアドバイスの記録を自動で保存し、「次へ」で次の試行に進む
 
 ## 起動
 
@@ -28,4 +28,4 @@ python main.py
 `answer/sc_p{参加者ID}_t{試行}_{high|low}_{日時}.json` に 1 試行 1 ファイルで保存する。
 Supabase の設定があれば、本実験とは別のテーブル `s2_salience_check` にも入れる（[../本実験/DEPLOY.md](../本実験/DEPLOY.md)）。
 オンラインでは `https://<Render の URL>/salience-check/` を参加者に渡す。
-中身: 条件・順番・スコア・質問の回答・アドバイスが出た時刻と文（`advice_events`）・画面サイズ。
+中身: 条件・順番・スコア・アドバイスが出た時刻と文（`advice_events`）・画面サイズ。

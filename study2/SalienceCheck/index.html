@@ -107,7 +107,7 @@
     <div class="screen" id="scTitleScreen">
         <div class="screen-content">
             <h2>はじめに</h2>
-            <p class="sc-lead">90秒のゲームを<strong>2回</strong>行います。各回のあとに短い質問（4問）に答えてください。全体で<strong>約5分</strong>です。</p>
+            <p class="sc-lead">90秒のゲームを<strong>2回</strong>行います。全体で<strong>約4分</strong>です。</p>
             <ul class="sc-notes">
                 <li>パソコンのキーボードで操作します（スマートフォン・タブレットでは参加できません）。</li>
                 <li>終わるまで、ページの再読み込みや「戻る」をしないでください。</li>
@@ -243,15 +243,13 @@
         </div>
     </div>
 
-    <!-- ===== 各試行のあとの質問 ===== -->
-    <div class="screen" id="scQuestionScreen" style="display: none;">
+    <!-- ===== 各試行の終わり（記録を保存して次へ） ===== -->
+    <div class="screen" id="scTrialEndScreen" style="display: none;">
         <div class="screen-content">
-            <h2 id="scQuestionTitle">質問</h2>
-            <p class="sc-lead">いまのゲームについて、もっとも当てはまるものを選んでください。</p>
+            <h2 id="scTrialEndTitle">終了</h2>
             <p class="sc-score">スコア: <span id="scScore">0</span>点</p>
-            <div class="sc-items" id="scItems"></div>
-            <p class="sc-error" id="scError" style="display: none;">すべての質問に回答してください。</p>
-            <button class="btn" id="scSubmitBtn">回答して次へ</button>
+            <p class="sc-save-status" id="scSaveStatus"></p>
+            <button class="btn" id="scNextBtn" disabled>次へ</button>
         </div>
     </div>
 
