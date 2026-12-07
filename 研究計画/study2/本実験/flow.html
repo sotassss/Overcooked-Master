@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experiment Procedure</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 32px 20px;
+        }
+
+        .wrapper {
+            display: inline-block;
+        }
+
+        /* ═══ Main row ═══ */
+        .flow {
+            display: flex;
+            align-items: stretch;
+        }
+
+        /* ═══ Side pills ═══ */
+        .side {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            align-self: stretch;
+            font-weight: 700;
+            font-size: 14px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 20px 14px;
+            border-radius: 10px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            color: #fff;
+            background: linear-gradient(180deg, #2c3e6b, #1e2d52);
+            box-shadow: 0 2px 10px rgba(30,45,82,0.25);
+        }
+
+        /* ═══ Arrow ═══ */
+        .arr {
+            display: flex;
+            align-items: center;
+            align-self: stretch;
+            padding: 0 2px;
+            flex-shrink: 0;
+        }
+        .arr svg { display: block; }
+
+        /* ═══ Phase card ═══ */
+        .phase {
+            border-radius: 12px;
+            padding: 14px 12px 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            gap: 10px;
+            flex-shrink: 0;
+            background: #eef1f7;
+            border: 1.5px solid #c5cfe0;
+            position: relative;
+        }
+        .phase.center-body {
+            justify-content: flex-start;
+        }
+        .phase.center-body .ph-body {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .phase.center-body .ph-body.vertical {
+            align-items: stretch;
+        }
+
+        /* ═══ Loop-back arrow ═══ */
+        .ph-body-wrap {
+            position: relative;
+            padding-right: 40px;
+        }
+        .ph-body-wrap .ph-body {
+            position: relative;
+            z-index: 2;
+        }
+        .loop-svg {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 40px;
+            height: 100%;
+            z-index: 1;
+        }
+        .loop-label {
+            position: absolute;
+            right: 0px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+            font-weight: 800;
+            color: #34497a;
+            white-space: nowrap;
+            z-index: 3;
+            background: #eef1f7;
+            padding: 1px 10px;
+            border-radius: 8px;
+            border: 1.5px solid #b0bdd0;
+        }
+
+        /* ═══ Phase header ═══ */
+        .ph-hdr { text-align: center; }
+        .ph-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            font-size: 14px;
+            font-weight: 800;
+            color: #fff;
+            margin-right: 5px;
+            vertical-align: middle;
+            background: #34497a;
+        }
+        .ph-name {
+            font-size: 17px;
+            font-weight: 800;
+            color: #1e2d52;
+            vertical-align: middle;
+        }
+        .ph-sub {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #7a8aa5;
+            margin-top: 3px;
+        }
+
+        /* ═══ Phase body — vertical for Baseline/Experimental ═══ */
+        .ph-body {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .ph-body.vertical {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 4px;
+        }
+
+        /* ═══ White card ═══ */
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 12px 14px;
+            text-align: center;
+            box-shadow: 0 1px 6px rgba(30,45,82,0.08);
+            border: 1px solid #dde3ee;
+        }
+        .card-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1e2d52;
+            margin-bottom: 6px;
+        }
+        .card-text {
+            font-size: 13px;
+            color: #5a6a85;
+            line-height: 1.7;
+        }
+        .card-list {
+            text-align: left;
+            font-size: 13px;
+            color: #4a5a75;
+            line-height: 1.9;
+            padding-left: 18px;
+            margin: 0;
+        }
+        .card-list li { margin-bottom: 1px; }
+
+        /* ═══ Agent icons ═══ */
+        .agents {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            margin: 6px 0;
+        }
+        .ag {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+        }
+        .ag img {
+            width: 46px; height: 46px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            box-shadow: 0 1px 6px rgba(30,45,82,0.15);
+        }
+        .ag img.dim {
+            opacity: 0.2;
+            filter: grayscale(100%);
+            box-shadow: none;
+            border-color: #e8e8e8;
+        }
+        .ag-lbl {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+        .l-player   { background: #3b6cb5; color: #fff; }
+        .l-teammate { background: #d44040; color: #fff; }
+        .l-guide    { background: #e8a820; color: #fff; }
+        .l-hide     { background: #d8dde6; color: #8a95a8; }
+        .plus-icon {
+            font-size: 16px;
+            font-weight: 800;
+            color: #b8c4d6;
+        }
+
+        /* ═══ Tags ═══ */
+        .tag {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 3px 11px;
+            border-radius: 12px;
+            margin-top: 4px;
+        }
+        .t-no  { background: #f0f2f8; color: #6a7a95; border: 1.5px solid #c8d0e0; }
+        .t-yes { background: #e0e8f5; color: #2c4a7a; border: 1.5px solid #a0b8d8; }
+
+        /* ═══ Vertical inner arrow ═══ */
+        .varr {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .varr svg { display: block; }
+
+        /* ═══ Screenshot ═══ */
+        .screenshot {
+            width: 130px;
+            height: 78px;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1.5px solid #c5cfe0;
+            margin-top: 8px;
+            align-self: center;
+        }
+        .screenshot img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* ═══ Timeline ═══ */
+        .tl {
+            height: 28px;
+            position: relative;
+            margin-top: 50px;
+        }
+        .tl-bar {
+            position: absolute;
+            top: 13px;
+            left: 0;
+            right: 12px;
+            border-top: 2px dashed #7a8aa5;
+        }
+        .tl-tip {
+            position: absolute;
+            top: 7px;
+            right: 0;
+            border-top: 7px solid transparent;
+            border-bottom: 7px solid transparent;
+            border-left: 12px solid #7a8aa5;
+        }
+        .tl-label {
+            position: absolute;
+            top: 0px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fff;
+            padding: 0 14px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #3a4a65;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+<div class="flow">
+
+    <!-- Consent -->
+    <div class="side">Consent</div>
+
+    <div class="arr"><svg width="20" height="14"><line x1="0" y1="7" x2="12" y2="7" stroke="#9aa8c0" stroke-width="2"/><polygon points="12,2 20,7 12,12" fill="#9aa8c0"/></svg></div>
+
+    <!-- Phase 0: Tutorial -->
+    <div class="phase center-body">
+        <div class="ph-hdr">
+            <span class="ph-num">0</span>
+            <span class="ph-name">Tutorial</span>
+        </div>
+        <div class="ph-body">
+            <div class="card">
+                <div class="card-title">Briefing</div>
+                <div class="card-text">Learn game controls<br>&amp; map overview</div>
+                <div class="screenshot">
+                    <img src="images/scene.png" alt="Game scene">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="arr"><svg width="20" height="14"><line x1="0" y1="7" x2="12" y2="7" stroke="#9aa8c0" stroke-width="2"/><polygon points="12,2 20,7 12,12" fill="#9aa8c0"/></svg></div>
+
+    <!-- Phase 1: Practice -->
+    <div class="phase center-body">
+        <div class="ph-hdr">
+            <span class="ph-num">1</span>
+            <span class="ph-name">Practice</span>
+            <span class="ph-sub">60 sec each</span>
+        </div>
+        <div class="ph-body vertical">
+            <div class="card">
+                <div class="card-title">Solo Play</div>
+                <div class="agents">
+                    <div class="ag">
+                        <img src="images/agent_blue.png" alt="Player">
+                        <span class="ag-lbl l-player">Player</span>
+                    </div>
+                    <div class="ag">
+                        <img src="images/agent_yellow.png" class="dim" alt="Guide AI">
+                        <span class="ag-lbl l-hide">hidden</span>
+                    </div>
+                </div>
+                <div class="card-text">Score &ge; 60 to proceed</div>
+            </div>
+            <div class="varr"><svg width="14" height="22"><line x1="7" y1="0" x2="7" y2="14" stroke="#9aa8c0" stroke-width="1.5"/><polygon points="2.5,14 7,22 11.5,14" fill="#9aa8c0"/></svg></div>
+            <div class="card">
+                <div class="card-title">Cooperative Play</div>
+                <div class="agents">
+                    <div class="ag">
+                        <img src="images/agent_blue.png" alt="Player">
+                        <span class="ag-lbl l-player">Player</span>
+                    </div>
+                    <span class="plus-icon">+</span>
+                    <div class="ag">
+                        <img src="images/agent_magenta.png" alt="Teammate AI">
+                        <span class="ag-lbl l-teammate">Teammate AI</span>
+                    </div>
+                    <div class="ag">
+                        <img src="images/agent_yellow.png" class="dim" alt="Guide AI">
+                        <span class="ag-lbl l-hide">hidden</span>
+                    </div>
+                </div>
+                <div class="tag t-no">No Advice</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="arr"><svg width="20" height="14"><line x1="0" y1="7" x2="12" y2="7" stroke="#9aa8c0" stroke-width="2"/><polygon points="12,2 20,7 12,12" fill="#9aa8c0"/></svg></div>
+
+    <!-- Phase 2: Baseline -->
+    <div class="phase">
+        <div class="ph-hdr">
+            <span class="ph-num">2</span>
+            <span class="ph-name">Baseline</span>
+            <span class="ph-sub">90 sec &times; 2 trials</span>
+        </div>
+        <div class="ph-body-wrap">
+            <div class="ph-body vertical">
+                <div class="card">
+                    <div class="card-title">Cooperative Play</div>
+                    <div class="agents">
+                        <div class="ag">
+                            <img src="images/agent_blue.png" alt="Player">
+                            <span class="ag-lbl l-player">Player</span>
+                        </div>
+                        <span class="plus-icon">+</span>
+                        <div class="ag">
+                            <img src="images/agent_magenta.png" alt="Teammate AI">
+                            <span class="ag-lbl l-teammate">Teammate AI</span>
+                        </div>
+                        <div class="ag">
+                            <img src="images/agent_yellow.png" class="dim" alt="Guide AI">
+                            <span class="ag-lbl l-hide">hidden</span>
+                        </div>
+                    </div>
+                    <div class="tag t-no">No Advice</div>
+                </div>
+                <div class="varr"><svg width="14" height="22"><line x1="7" y1="0" x2="7" y2="14" stroke="#9aa8c0" stroke-width="1.5"/><polygon points="2.5,14 7,22 11.5,14" fill="#9aa8c0"/></svg></div>
+                <div class="card">
+                    <div class="card-title">Questionnaire</div>
+                    <ul class="card-list">
+                        <li>Trust in Teammate AI</li>
+                        <li>PENS</li>
+                    </ul>
+                </div>
+            </div>
+            <!-- Loop: right side, Questionnaire → up → Cooperative Play -->
+            <svg class="loop-svg" viewBox="0 0 40 200" preserveAspectRatio="none">
+                <path d="M0,160 C8,160 16,158 16,148 L16,52 C16,42 8,40 0,40"
+                      fill="none" stroke="#7a8aa5" stroke-width="2" stroke-dasharray="5,3"/>
+                <polygon points="0,42 8,34 8,42" fill="#7a8aa5" transform="translate(-2,4)"/>
+            </svg>
+            <div class="loop-label">&times;2</div>
+        </div>
+    </div>
+
+    <div class="arr"><svg width="20" height="14"><line x1="0" y1="7" x2="12" y2="7" stroke="#9aa8c0" stroke-width="2"/><polygon points="12,2 20,7 12,12" fill="#9aa8c0"/></svg></div>
+
+    <!-- Phase 3: Experimental -->
+    <div class="phase">
+        <div class="ph-hdr">
+            <span class="ph-num">3</span>
+            <span class="ph-name">Experimental</span>
+            <span class="ph-sub">90 sec &times; 4 trials</span>
+        </div>
+        <div class="ph-body-wrap">
+            <div class="ph-body vertical">
+                <div class="card">
+                    <div class="card-title">Cooperative Play</div>
+                    <div class="agents">
+                        <div class="ag">
+                            <img src="images/agent_blue.png" alt="Player">
+                            <span class="ag-lbl l-player">Player</span>
+                        </div>
+                        <span class="plus-icon">+</span>
+                        <div class="ag">
+                            <img src="images/agent_magenta.png" alt="Teammate AI">
+                            <span class="ag-lbl l-teammate">Teammate AI</span>
+                        </div>
+                        <span class="plus-icon">+</span>
+                        <div class="ag">
+                            <img src="images/agent_yellow.png" alt="Guide AI">
+                            <span class="ag-lbl l-guide">Guide AI</span>
+                        </div>
+                    </div>
+                    <div class="tag t-yes">With Advice</div>
+                </div>
+                <div class="varr"><svg width="14" height="22"><line x1="7" y1="0" x2="7" y2="14" stroke="#9aa8c0" stroke-width="1.5"/><polygon points="2.5,14 7,22 11.5,14" fill="#9aa8c0"/></svg></div>
+                <div class="card">
+                    <div class="card-title">Questionnaire</div>
+                    <ul class="card-list">
+                        <li>Trust in Teammate AI</li>
+                        <li>Trust in Guide AI</li>
+                        <li>PENS</li>
+                    </ul>
+                </div>
+            </div>
+            <!-- Loop: right side, Questionnaire → up → Cooperative Play -->
+            <svg class="loop-svg" viewBox="0 0 40 200" preserveAspectRatio="none">
+                <path d="M0,160 C8,160 16,158 16,148 L16,52 C16,42 8,40 0,40"
+                      fill="none" stroke="#7a8aa5" stroke-width="2" stroke-dasharray="5,3"/>
+                <polygon points="0,42 8,34 8,42" fill="#7a8aa5" transform="translate(-2,4)"/>
+            </svg>
+            <div class="loop-label">&times;4</div>
+        </div>
+    </div>
+
+    <div class="arr"><svg width="20" height="14"><line x1="0" y1="7" x2="12" y2="7" stroke="#9aa8c0" stroke-width="2"/><polygon points="12,2 20,7 12,12" fill="#9aa8c0"/></svg></div>
+
+    <!-- Interview -->
+    <div class="side">Interview</div>
+
+</div>
+
+<!-- Timeline -->
+<div class="tl" id="timeline">
+    <div class="tl-bar"></div>
+    <div class="tl-tip"></div>
+    <div class="tl-label">Approx. 60 min</div>
+</div>
+
+</div>
+<script>
+function syncTimeline() {
+    const flow = document.querySelector('.flow');
+    const tl = document.getElementById('timeline');
+    tl.style.width = (flow.scrollWidth * 0.98) + 'px';
+}
+syncTimeline();
+window.addEventListener('resize', syncTimeline);
+</script>
+</body>
+</html>

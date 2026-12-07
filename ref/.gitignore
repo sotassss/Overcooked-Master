@@ -1,0 +1,8 @@
+.env
+chore/
+.*/
+__pycache__/
+*.pyc
+.DS_Store
+questionnaire/answer/*
+!questionnaire/answer/.gitkeep

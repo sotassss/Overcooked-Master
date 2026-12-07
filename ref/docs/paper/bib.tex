@@ -1,0 +1,990 @@
+
+% Journals
+
+% First the Full Name is given, then the abbreviation used in the AMS Math
+% Reviews, with an indication if it could not be found there.
+% Note the 2nd overwrites the 1st, so swap them if you want the full name.
+
+ %{AMS}
+ @String{AMSTrans = "American Mathematical Society Translations" }
+ @String{AMSTrans = "Amer. Math. Soc. Transl." }
+ @String{BullAMS = "Bulletin of the American Mathematical Society" }
+ @String{BullAMS = "Bull. Amer. Math. Soc." }
+ @String{ProcAMS = "Proceedings of the American Mathematical Society" }
+ @String{ProcAMS = "Proc. Amer. Math. Soc." }
+ @String{TransAMS = "Transactions of the American Mathematical Society" }
+ @String{TransAMS = "Trans. Amer. Math. Soc." }
+
+ %ACM
+ @String{CACM = "Communications of the {ACM}" }
+ @String{CACM = "Commun. {ACM}" }
+ @String{CompServ = "Comput. Surveys" }
+ @String{JACM = "J. ACM" }
+ @String{ACMMathSoft = "{ACM} Transactions on Mathematical Software" }
+ @String{ACMMathSoft = "{ACM} Trans. Math. Software" }
+ @String{SIGNUM = "{ACM} {SIGNUM} Newsletter" }
+ @String{SIGNUM = "{ACM} {SIGNUM} Newslett." }
+
+ @String{AmerSocio = "American Journal of Sociology" }
+ @String{AmerStatAssoc = "Journal of the American Statistical Association" }
+ @String{AmerStatAssoc = "J. Amer. Statist. Assoc." }
+ @String{ApplMathComp = "Applied Mathematics and Computation" }
+ @String{ApplMathComp = "Appl. Math. Comput." }
+ @String{AmerMathMonthly = "American Mathematical Monthly" }
+ @String{AmerMathMonthly = "Amer. Math. Monthly" }
+ @String{BIT = "{BIT}" }
+ @String{BritStatPsych = "British Journal of Mathematical and Statistical
+          Psychology" }
+ @String{BritStatPsych = "Brit. J. Math. Statist. Psych." }
+ @String{CanMathBull = "Canadian Mathematical Bulletin" }
+ @String{CanMathBull = "Canad. Math. Bull." }
+ @String{CompApplMath = "Journal of Computational and Applied Mathematics" }
+ @String{CompApplMath = "J. Comput. Appl. Math." }
+ @String{CompPhys = "Journal of Computational Physics" }
+ @String{CompPhys = "J. Comput. Phys." }
+ @String{CompStruct = "Computers and Structures" }
+ @String{CompStruct = "Comput. \& Structures" }
+ @String{CompJour = "The Computer Journal" }
+ @String{CompJour = "Comput. J." }
+ @String{CompSysSci = "Journal of Computer and System Sciences" }
+ @String{CompSysSci = "J. Comput. System Sci." }
+ @String{Computing = "Computing" }
+ @String{ContempMath = "Contemporary Mathematics" }
+ @String{ContempMath = "Contemp. Math." }
+ @String{Crelle = "Crelle's Journal" }
+ @String{GiornaleMath = "Giornale di Mathematiche" }
+ @String{GiornaleMath = "Giorn. Mat." } % didn't find in AMS MR., ibid.
+
+ %IEEE
+ @String{Computer = "{IEEE} Computer" }
+ @String{IEEETransComp = "{IEEE} Transactions on Computers" }
+ @String{IEEETransComp = "{IEEE} Trans. Comput." }
+ @String{IEEETransAC = "{IEEE} Transactions on Automatic Control" }
+ @String{IEEETransAC = "{IEEE} Trans. Automat. Control" }
+ @String{IEEESpec = "{IEEE} Spectrum" } % didn't find in AMS MR
+ @String{ProcIEEE = "Proceedings of the {IEEE}" }
+ @String{ProcIEEE = "Proc. {IEEE}" } % didn't find in AMS MR
+ @String{IEEETransAeroElec = "{IEEE} Transactions on Aerospace and Electronic
+     Systems" }
+ @String{IEEETransAeroElec = "{IEEE} Trans. Aerospace Electron. Systems" }
+
+ @String{IMANumerAna = "{IMA} Journal of Numerical Analysis" }
+ @String{IMANumerAna = "{IMA} J. Numer. Anal." }
+ @String{InfProcLet = "Information Processing Letters" }
+ @String{InfProcLet = "Inform. Process. Lett." }
+ @String{InstMathApp = "Journal of the Institute of Mathematics and
+     its Applications" }
+ @String{InstMathApp = "J. Inst. Math. Appl." }
+ @String{IntControl = "International Journal of Control" }
+ @String{IntControl = "Internat. J. Control" }
+ @String{IntNumerEng = "International Journal for Numerical Methods in
+     Engineering" }
+ @String{IntNumerEng = "Internat. J. Numer. Methods Engrg." }
+ @String{IntSuper = "International Journal of Supercomputing Applications" }
+ @String{IntSuper = "Internat. J. Supercomputing Applic." } % didn't find
+%% in AMS MR
+ @String{Kibernetika = "Kibernetika" }
+ @String{JResNatBurStand = "Journal of Research of the National Bureau
+     of Standards" }
+ @String{JResNatBurStand = "J. Res. Nat. Bur. Standards" }
+ @String{LinAlgApp = "Linear Algebra and its Applications" }
+ @String{LinAlgApp = "Linear Algebra Appl." }
+ @String{MathAnaAppl = "Journal of Mathematical Analysis and Applications" }
+ @String{MathAnaAppl = "J. Math. Anal. Appl." }
+ @String{MathAnnalen = "Mathematische Annalen" }
+ @String{MathAnnalen = "Math. Ann." }
+ @String{MathPhys = "Journal of Mathematical Physics" }
+ @String{MathPhys = "J. Math. Phys." }
+ @String{MathComp = "Mathematics of Computation" }
+ @String{MathComp = "Math. Comp." }
+ @String{MathScand = "Mathematica Scandinavica" }
+ @String{MathScand = "Math. Scand." }
+ @String{TablesAidsComp = "Mathematical Tables and Other Aids to Computation" }
+ @String{TablesAidsComp = "Math. Tables Aids Comput." }
+ @String{NumerMath = "Numerische Mathematik" }
+ @String{NumerMath = "Numer. Math." }
+ @String{PacificMath = "Pacific Journal of Mathematics" }
+ @String{PacificMath = "Pacific J. Math." }
+ @String{ParDistComp = "Journal of Parallel and Distributed Computing" }
+ @String{ParDistComp = "J. Parallel and Distrib. Comput." } % didn't find
+%% in AMS MR
+ @String{ParComputing = "Parallel Computing" }
+ @String{ParComputing = "Parallel Comput." }
+ @String{PhilMag = "Philosophical Magazine" }
+ @String{PhilMag = "Philos. Mag." }
+ @String{ProcNAS = "Proceedings of the National Academy of Sciences
+                    of the USA" }
+ @String{ProcNAS = "Proc. Nat. Acad. Sci. U. S. A." }
+ @String{Psychometrika = "Psychometrika" }
+ @String{QuartMath = "Quarterly Journal of Mathematics, Oxford, Series (2)" }
+ @String{QuartMath = "Quart. J. Math. Oxford Ser. (2)" }
+ @String{QuartApplMath = "Quarterly of Applied Mathematics" }
+ @String{QuartApplMath = "Quart. Appl. Math." }
+ @String{RevueInstStat = "Review of the International Statisical Institute" }
+ @String{RevueInstStat = "Rev. Inst. Internat. Statist." }
+
+ %SIAM
+ @String{JSIAM = "Journal of the Society for Industrial and Applied
+     Mathematics" }
+ @String{JSIAM = "J. Soc. Indust. Appl. Math." }
+ @String{JSIAMB = "Journal of the Society for Industrial and Applied
+     Mathematics, Series B, Numerical Analysis" }
+ @String{JSIAMB = "J. Soc. Indust. Appl. Math. Ser. B Numer. Anal." }
+ @String{SIAMAlgMeth = "{SIAM} Journal on Algebraic and Discrete Methods" }
+ @String{SIAMAlgMeth = "{SIAM} J. Algebraic Discrete Methods" }
+ @String{SIAMAppMath = "{SIAM} Journal on Applied Mathematics" }
+ @String{SIAMAppMath = "{SIAM} J. Appl. Math." }
+ @String{SIAMComp = "{SIAM} Journal on Computing" }
+ @String{SIAMComp = "{SIAM} J. Comput." }
+ @String{SIAMMatrix = "{SIAM} Journal on Matrix Analysis and Applications" }
+ @String{SIAMMatrix = "{SIAM} J. Matrix Anal. Appl." }
+ @String{SIAMNumAnal = "{SIAM} Journal on Numerical Analysis" }
+ @String{SIAMNumAnal = "{SIAM} J. Numer. Anal." }
+ @String{SIAMReview = "{SIAM} Review" }
+ @String{SIAMReview = "{SIAM} Rev." }
+ @String{SIAMSciStat = "{SIAM} Journal on Scientific and Statistical
+     Computing" }
+ @String{SIAMSciStat = "{SIAM} J. Sci. Statist. Comput." }
+
+ @String{SoftPracExp = "Software Practice and Experience" }
+ @String{SoftPracExp = "Software Prac. Experience" } % didn't find in AMS MR
+ @String{StatScience = "Statistical Science" }
+ @String{StatScience = "Statist. Sci." }
+ @String{Techno = "Technometrics" }
+ @String{USSRCompMathPhys = "{USSR} Computational Mathematics and Mathematical
+     Physics" }
+ @String{USSRCompMathPhys = "{U. S. S. R.} Comput. Math. and Math. Phys." }
+ @String{VLSICompSys = "Journal of {VLSI} and Computer Systems" }
+ @String{VLSICompSys = "J. {VLSI} Comput. Syst." }
+ @String{ZAngewMathMech = "Zeitschrift fur Angewandte Mathematik und
+     Mechanik" }
+ @String{ZAngewMathMech = "Z. Angew. Math. Mech." }
+ @String{ZAngewMathPhys = "Zeitschrift fur Angewandte Mathematik und Physik" }
+ @String{ZAngewMathPhys = "Z. Angew. Math. Phys." }
+
+% Publishers % ================================================= |
+
+ @String{Academic = "Academic Press" }
+ @String{ACMPress = "{ACM} Press" }
+ @String{AdamHilger = "Adam Hilger" }
+ @String{AddisonWesley = "Addison-Wesley" }
+ @String{AllynBacon = "Allyn and Bacon" }
+ @String{AMS = "American Mathematical Society" }
+ @String{Birkhauser = "Birkh{\"a}user" }
+ @String{CambridgePress = "Cambridge University Press" }
+ @String{Chelsea = "Chelsea" }
+ @String{ClaredonPress = "Claredon Press" }
+ @String{DoverPub = "Dover Publications" }
+ @String{Eyolles = "Eyolles" }
+ @String{HoltRinehartWinston = "Holt, Rinehart and Winston" }
+ @String{Interscience = "Interscience" }
+ @String{JohnsHopkinsPress = "The Johns Hopkins University Press" }
+ @String{JohnWileySons = "John Wiley and Sons" }
+ @String{Macmillan = "Macmillan" }
+ @String{MathWorks = "The Math Works Inc." }
+ @String{McGrawHill = "McGraw-Hill" }
+ @String{NatBurStd = "National Bureau of Standards" }
+ @String{NorthHolland = "North-Holland" }
+ @String{OxfordPress = "Oxford University Press" }  %address Oxford or London?
+ @String{PergamonPress = "Pergamon Press" }
+ @String{PlenumPress = "Plenum Press" }
+ @String{PrenticeHall = "Prentice-Hall" }
+ @String{SIAMPub = "{SIAM} Publications" }
+ @String{Springer = "Springer-Verlag" }
+ @String{TexasPress = "University of Texas Press" }
+ @String{VanNostrand = "Van Nostrand" }
+ @String{WHFreeman = "W. H. Freeman and Co." }
+
+
+
+@article{platow2005canned,
+title = {“It’s not funny if they’re laughing”: Self-categorization, social influence, and responses to canned laughter},
+journal = {Journal of Experimental Social Psychology},
+volume = {41},
+number = {5},
+pages = {542-550},
+year = {2005},
+issn = {0022-1031},
+doi = {https://doi.org/10.1016/j.jesp.2004.09.005},
+url = {https://www.sciencedirect.com/science/article/pii/S0022103104001192},
+author = {Michael J. Platow and S. Alexander Haslam and Amanda Both and Ivanne Chew and Michelle Cuddon and Nahal Goharpey and Jacqui Maurer and Simone Rosini and Anna Tsekouras and Diana M. Grace},
+abstract = {Pre-recorded, or “canned” laughter is often used to encourage audience laughter. Previous research suggests that hearing others laugh can influence an audience, although several variables moderate its effects. We examined an unexplored moderator, hypothesizing that canned laughter would influence listeners only if they believed the laughter came from fellow in-group members. We manipulated the presence or absence of canned laughter in a potentially humorous recording and participants’ beliefs about the in-group or out-group composition of the laughing audience. The results confirmed our hypothesis: participants laughed and smiled more, laughed longer, and rated humorous material more favorably when they heard in-group laughter rather than out-group laughter or no laughter at all.}
+}
+
+@article{jian2000foundations,
+  title={Foundations for an empirically determined scale of trust in automated systems},
+  author={Jian, Jiun-Yin and Bisantz, Ann M and Drury, Colin G},
+  journal={International journal of cognitive ergonomics},
+  volume={4},
+  number={1},
+  pages={53--71},
+  year={2000},
+  publisher={Taylor \& Francis}
+}
+
+@article{ryan2006motivational,
+  title={The motivational pull of video games: A self-determination theory approach},
+  author={Ryan, Richard M and Rigby, C Scott and Przybylski, Andrew},
+  journal={Motivation and emotion},
+  volume={30},
+  number={4},
+  pages={344--360},
+  year={2006},
+  publisher={Springer}
+}
+
+@inproceedings{carroll2019utility,
+ author = {Carroll, Micah and Shah, Rohin and Ho, Mark K and Griffiths, Tom and Seshia, Sanjit and Abbeel, Pieter and Dragan, Anca},
+ booktitle = {Advances in Neural Information Processing Systems},
+ editor = {H. Wallach and H. Larochelle and A. Beygelzimer and F. d\textquotesingle Alch\'{e}-Buc and E. Fox and R. Garnett},
+ pages = {},
+ publisher = {Curran Associates, Inc.},
+ title = {On the Utility of Learning about Humans for Human-AI Coordination},
+ url = {https://proceedings.neurips.cc/paper_files/paper/2019/file/f5b1b89d98b7286673128a5fb112cb9a-Paper.pdf},
+ volume = {32},
+ year = {2019}
+}
+
+@InProceedings{foerster2019bayesian,
+  title = 	 {{B}ayesian Action Decoder for Deep Multi-Agent Reinforcement Learning},
+  author =       {Foerster, Jakob and Song, Francis and Hughes, Edward and Burch, Neil and Dunning, Iain and Whiteson, Shimon and Botvinick, Matthew and Bowling, Michael},
+  booktitle = 	 {Proceedings of the 36th International Conference on Machine Learning},
+  pages = 	 {1942--1951},
+  year = 	 {2019},
+  editor = 	 {Chaudhuri, Kamalika and Salakhutdinov, Ruslan},
+  volume = 	 {97},
+  series = 	 {Proceedings of Machine Learning Research},
+  month = 	 {09--15 Jun},
+  publisher =    {PMLR},
+  pdf = 	 {http://proceedings.mlr.press/v97/foerster19a/foerster19a.pdf},
+  url = 	 {https://proceedings.mlr.press/v97/foerster19a.html},
+  abstract = 	 {When observing the actions of others, humans make inferences about why they acted as they did, and what this implies about the world; humans also use the fact that their actions will be interpreted in this manner, allowing them to act informatively and thereby communicate efficiently with others. Although learning algorithms have recently achieved superhuman performance in a number of two-player, zero-sum games, scalable multi-agent reinforcement learning algorithms that can discover effective strategies and conventions in complex, partially observable settings have proven elusive. We present the <em>Bayesian action decoder</em> (BAD), a new multi-agent learning method that uses an approximate Bayesian update to obtain a public belief that conditions on the actions taken by all agents in the environment. BAD introduces a new Markov decision process, the <em>public belief MDP</em>, in which the action space consists of all deterministic partial policies, and exploits the fact that an agent acting only on this public belief state can still learn to use its private information if the action space is augmented to be over all partial policies mapping private information into environment actions. The Bayesian update is closely related to the <em>theory of mind</em> reasoning that humans carry out when observing others’ actions. We first validate BAD on a proof-of-principle two-step matrix game, where it outperforms policy gradient methods; we then evaluate BAD on the challenging, cooperative partial-information card game Hanabi, where, in the two-player setting, it surpasses all previously published learning and hand-coded approaches, establishing a new state of the art.}
+}
+
+@article{zhang2023trust,
+title = {Trust in an AI versus a Human teammate: The effects of teammate identity and performance on Human-AI cooperation},
+journal = {Computers in Human Behavior},
+volume = {139},
+pages = {107536},
+year = {2023},
+issn = {0747-5632},
+doi = {https://doi.org/10.1016/j.chb.2022.107536},
+url = {https://www.sciencedirect.com/science/article/pii/S0747563222003569},
+author = {Guanglu Zhang and Leah Chong and Kenneth Kotovsky and Jonathan Cagan},
+keywords = {Artificial intelligence, Trust, Deception, Anthropomorphism, Human-computer interaction, Decision-making},
+abstract = {Recent advances in artificial intelligence (AI) enable researchers to create more powerful AI agents that are becoming competent teammates for humans. However, human distrust of AI is a critical factor that may impede human-AI cooperation. Although AI agents have been endowed with anthropomorphic traits, such as a human-like appearance, in prior studies to improve human trust in AI, it is still an open question whether humans have more trust in an AI teammate and achieve better human-AI joint performance if they are deceived about the identity of their AI teammate as another human. This research assesses the effects of teammate identity (“human” vs. AI) and teammate performance (low-performing vs. high-performing AI) on human-AI cooperation through a human subjects study. The results of this study show that humans behaviorally trust the AI more than another human by accepting their AI teammate's decisions more often. In addition, teammate performance has a significant effect on human-AI joint performance in the study, while teammate identity does not. These results caution against deceiving humans about the identity of AI in future applications involving human-AI cooperation.}
+}
+
+@inproceedings{zhao2021evaluation,
+ author = {Siu, Ho Chit and Pe\~{n}a, Jaime and Chen, Edenna and Zhou, Yutai and Lopez, Victor and Palko, Kyle and Chang, Kimberlee and Allen, Ross},
+ booktitle = {Advances in Neural Information Processing Systems},
+ editor = {M. Ranzato and A. Beygelzimer and Y. Dauphin and P.S. Liang and J. Wortman Vaughan},
+ pages = {16183--16195},
+ publisher = {Curran Associates, Inc.},
+ title = {Evaluation of Human-AI Teams for Learned and Rule-Based Agents in Hanabi},
+ url = {https://proceedings.neurips.cc/paper_files/paper/2021/file/86e8f7ab32cfd12577bc2619bc635690-Paper.pdf},
+ volume = {34},
+ year = {2021}
+}
+
+@article{guo2023investigating,
+author = {Zhang, Rui and Duan, Wen and Flathmann, Christopher and McNeese, Nathan and Freeman, Guo and Williams, Alyssa},
+title = {Investigating AI Teammate Communication Strategies and Their Impact in Human-AI Teams for Effective Teamwork},
+year = {2023},
+issue_date = {October 2023},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+volume = {7},
+number = {CSCW2},
+url = {https://doi.org/10.1145/3610072},
+doi = {10.1145/3610072},
+abstract = {Recently, AI is integrating into teams to collaborate with humans as a teammate with the goal of achieving unprecedented team outcomes. Much of the coordination between humans and AI teammates relies on human-AI communication, which is challenging due to AI's limitations on natural language communication. Thus, it is essential to identify and develop effective communication strategies for AI teammates in human-AI teams to facilitate the coordination process. Through interviews with 60 participants who collaborated with an AI teammate in a multiplayer online game, in this paper, we explore communication strategies that humans expect AI teammates to apply to support human-AI coordination and collaboration in dyadic teaming environments, and how the AI teammate's communication can impact teaming processes. Our findings highlight four communication strategies AI teammates should apply to support their coordination with humans in dyadic teaming environments. We also find that AI teammates' proactive communication with humans could facilitate the development of human trust and situation awareness, whereas AI lacking such proactive communication is often not perceived as a teammate. Our study extends the current CSCW/HCI research on human-AI communication in teaming environments by shedding light on how communication should be structured in dyadic human-AI teams for effective and smooth collaboration.},
+journal = {Proc. ACM Hum.-Comput. Interact.},
+month = oct,
+articleno = {281},
+numpages = {31},
+keywords = {communication strategy, human-AI communication, human-AI coordination, human-AI teaming, situation awareness, trust}
+}
+
+@article{cabrera2023improving,
+author = {Cabrera, \'{A}ngel Alexander and Perer, Adam and Hong, Jason I.},
+title = {Improving Human-AI Collaboration With Descriptions of AI Behavior},
+year = {2023},
+issue_date = {April 2023},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+volume = {7},
+number = {CSCW1},
+url = {https://doi.org/10.1145/3579612},
+doi = {10.1145/3579612},
+abstract = {People work with AI systems to improve their decision making, but often under- or over-rely on AI predictions and perform worse than they would have unassisted. To help people appropriately rely on AI aids, we propose showing them behavior descriptions, details of how AI systems perform on subgroups of instances. We tested the efficacy of behavior descriptions through user studies with 225 participants in three distinct domains: fake review detection, satellite image classification, and bird classification. We found that behavior descriptions can increase human-AI accuracy through two mechanisms: helping people identify AI failures and increasing people's reliance on the AI when it is more accurate. These findings highlight the importance of people's mental models in human-AI collaboration and show that informing people of high-level AI behaviors can significantly improve AI-assisted decision making.},
+journal = {Proc. ACM Hum.-Comput. Interact.},
+month = apr,
+articleno = {136},
+numpages = {21},
+keywords = {human-AI collaboration, machine learning}
+}
+
+@online{itero2024,
+  author = {iTero},
+  title = {Personal AI Coach itero.gg},
+  url = {https://www.itero.gg/},
+  urldate = {2026-02-17}
+}
+
+@inproceedings{hauptman2025trusting,
+author = {Duan, Wen and Flathmann, Christopher and McNeese, Nathan and Scalia, Matthew J and Zhang, Ruihao and Gorman, Jamie and Freeman, Guo and Zhou, Shiwen and Hauptman, Allyson Ivy and Yin, Xiaoyun},
+title = {Trusting Autonomous Teammates in Human-AI Teams - A Literature Review},
+year = {2025},
+isbn = {9798400713941},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+url = {https://doi.org/10.1145/3706598.3713527},
+doi = {10.1145/3706598.3713527},
+abstract = {As autonomous AI agents become increasingly integrated into human teams, the level of trust humans place in these agents - both as a piece of technology and increasingly viewed as teammates - significantly impacts the success of human-AI teams (HATs). This work presents a literature review of the HAT research that investigates humans’ trust in their AI teammates. In this review, we first identify the ways in which trust was conceptualized and operationalized, which underscores the pressing need for clear definitions and consistent measurements. Then, we categorize and quantify the factors found to influence trust in an AI teammate, highlighting that agent-related factors (such as transparency, reliability) have the strongest impacts on trust in HAT research. We also identify under-explored factors related to humans, teams, and environments, and gaps for future HAT research and design.},
+booktitle = {Proceedings of the 2025 CHI Conference on Human Factors in Computing Systems},
+articleno = {1102},
+numpages = {23},
+keywords = {Artificial Intelligence, Human-Autonomy Teaming, Human-AI Teaming, Human-Agent Teaming, Trust, Trust in Autonomous Teammates},
+location = {
+},
+series = {CHI '25}
+}
+
+@article{schelble2022lets,
+author = {Schelble, Beau G. and Flathmann, Christopher and McNeese, Nathan J. and Freeman, Guo and Mallick, Rohit},
+title = {Let's Think Together! Assessing Shared Mental Models, Performance, and Trust in Human-Agent Teams},
+year = {2022},
+issue_date = {January 2022},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+volume = {6},
+number = {GROUP},
+url = {https://doi.org/10.1145/3492832},
+doi = {10.1145/3492832},
+abstract = {An emerging research agenda in Computer-Supported Cooperative Work focuses on human-agent teaming and AI agent's roles and effects in modern teamwork. In particular, one understudied key question centers around the construct of team cognition within human-agent teams. This study explores the unique nature of team dynamics in human-agent teams compared to human-human teams and the impact of team composition on perceived team cognition, team performance, and trust. In doing so, a mixed-method approach, including three team composition conditions (all human, human-human-agent, human-agent-agent), completed the team simulation NeoCITIES and completed shared mental model, trust, and perception measures. Results found that human-agent teams are similar to human-only teams in the iterative development of team cognition and the importance of communication to accelerating its development; however, human-agent teams are different in that action-related communication and explicitly shared goals are beneficial to developing team cognition. Additionally, human-agent teams trusted agent teammates less when working with only agents and no other humans, perceived less team cognition with agent teammates than human ones, and had significantly inconsistent levels of team mental model similarity when compared to human-only teams. This study contributes to Computer-Supported Cooperative Work in three significant ways: 1) advancing the existing research on human-agent teaming by shedding light on the relationship between humans and agents operating in collaborative environments, 2) characterizing team cognition development in human-agent teams; and 3) advancing real-world design recommendations that promote human-centered teaming agents and better integrate the two.},
+journal = {Proc. ACM Hum.-Comput. Interact.},
+month = jan,
+articleno = {13},
+numpages = {29},
+keywords = {trust, teaming, team cognition, human-autonomy teaming, artificial intelligence}
+}
+
+@article{hamilton1996perceiving,
+  title={Perceiving persons and groups.},
+  author={Hamilton, David L and Sherman, Steven J},
+  journal={Psychological review},
+  volume={103},
+  number={2},
+  pages={336},
+  year={1996},
+  publisher={American Psychological Association}
+}
+
+@online{ubisoft2024teammates,
+  author       = {{Ubisoft}},
+  title        = {Ubisoft Reveals Teammates, an AI Experiment to Change the Game},
+  year         = {2024},
+  url          = {https://news.ubisoft.com/en-us/article/3mWlITIuWuu0MoVuR6o8ps/ubisoft-reveals-teammates-an-ai-experiment-to-change-the-game},
+  note         = {Accessed: 2026-02-17}
+}
+
+@article{ahluwalia2001spillover,
+author = {Rohini Ahluwalia and H. Rao Unnava and Robert E. Burnkrant},
+title ={The Moderating Role of Commitment on the Spillover Effect of Marketing Communications},
+
+journal = {Journal of Marketing Research},
+volume = {38},
+number = {4},
+pages = {458-470},
+year = {2001},
+doi = {10.1509/jmkr.38.4.458.18903},
+URL = { 
+        https://doi.org/10.1509/jmkr.38.4.458.18903
+},
+eprint = { 
+        https://doi.org/10.1509/jmkr.38.4.458.18903
+}
+,
+    abstract = { Spillover refers to the extent to which a message influences beliefs related to attributes that are not contained in the message. The authors find that when consumers are not familiar with a brand, negative information spills over to attributes that are associated with the target attribute but not mentioned in the message. However, positive information does not. When consumers like the brand, a spillover occurs for the positive information as well. When consumers are committed to the brand, the spillover of negative information is minimized, but positive information spills over more freely to other associated but unmentioned attributes. }
+}
+
+@article{katherine2003transfer,
+ ISSN = {10477039, 15265455},
+ URL = {http://www.jstor.org/stable/3086029},
+ abstract = {The World Wide Web (WWW) has been touted as providing great opportunities for small businesses to compete and thrive. Concerns about trust have been identified as a barrier to such businesses' success. This research explores how consumers' initial trust judgments about organizations they encounter on the Web may be influenced by hypertext links from trusted websites and associations with the more trust-inducing traditional retail channel. This paper develops and tests a cognitive model of the trust transfer process, arguing that trust is transferred across hypertext links based on the perceived interaction and similarity of the linked organizations, and that institution-based trust is transferred from the traditional shopping channel to a Web-based organization based on evidence that the Web-based organization has a physical store. An experimental study shows that a hypertext link from one website to another increased the extent to which the linked organizations were perceived to have a business relationship and be similar, and these perceptions had a positive influence on trusting beliefs regarding the linked site. Associating with the physical shopping channel by showing a picture of a building on a website increased the extent to which subjects reported intention to buy from the site. The study provided empirical evidence that trusting beliefs regarding the website had a significant positive effect on intention to buy from it. This paper discusses further development of the trust transfer model based on the social perception literature and explores implications for future research.},
+ author = {Katherine J. Stewart},
+ journal = {Organization Science},
+ number = {1},
+ pages = {5--17},
+ publisher = {INFORMS},
+ title = {Trust Transfer on the World Wide Web},
+ urldate = {2026-02-17},
+ volume = {14},
+ year = {2003}
+}
+
+@article{lee2004trust,
+  author  = {Lee, John D. and See, Katrina A.},
+  title   = {Trust in Automation: Designing for Appropriate Reliance},
+  journal = {Human Factors},
+  volume  = {46},
+  number  = {1},
+  pages   = {50--80},
+  year    = {2004}
+}
+
+@article{hoff2015trust,
+  author  = {Hoff, Kevin Anthony and Bashir, Masooda},
+  title   = {Trust in Automation: Integrating Empirical Evidence on Factors That Influence Trust},
+  journal = {Human Factors},
+  volume  = {57},
+  number  = {3},
+  pages   = {407--434},
+  year    = {2015}
+}
+
+@book{lazar2017research,
+  author    = {Lazar, Jonathan and Feng, Jinjuan Heidi and Hochheiser, Harry},
+  title     = {Research Methods in Human-Computer Interaction},
+  edition   = {2nd},
+  publisher = {Morgan Kaufmann},
+  year      = {2017}
+}
+
+@article{karpinsky2023system,
+  author  = {Karpinsky, Nicholas D. and Chancey, Eric T. and Yamani, Yusuke and others},
+  title   = {Exploring System Wide Trust Prevalence and Mitigation Strategies with Multiple Autonomous Agents},
+  journal = {Computers in Human Behavior},
+  year    = {2023}
+}
+
+@inproceedings{fontaine2021importance,
+  author    = {Fontaine, Matthew and Hsu, Ya-Chuan and Zhang, Yulun and Tjanaka, Bryon and Nikolaidis, Stefanos},
+  title     = {On the Importance of Environments in Human-Robot Coordination},
+  booktitle = {Proceedings of Robotics: Science and Systems (RSS)},
+  year      = {2021}
+}
+
+@inproceedings{strouse2021collaborating,
+  author    = {Strouse, DJ and McKee, Kevin and Botvinick, Matt and Hughes, Edward and Everett, Richard},
+  title     = {Collaborating with Humans without Human Data},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2021}
+}
+
+@article{ashktorab2020human,
+  author    = {Ashktorab, Zahra and Liao, Q. Vera and Dugan, Casey and Johnson, James and Pan, Qian and Zhang, Wei and Kumaravel, Sadhana and Campbell, Murray},
+  title     = {Human-AI Collaboration in a Cooperative Game Setting: Measuring Social Perception and Outcomes},
+  journal   = {Proceedings of the ACM on Human-Computer Interaction},
+  volume    = {4},
+  number    = {CSCW2},
+  articleno = {96},
+  year      = {2020}
+}
+
+@book{sutton2018reinforcement,
+  author    = {Sutton, Richard S. and Barto, Andrew G.},
+  title     = {Reinforcement Learning: An Introduction},
+  edition   = {2nd},
+  publisher = {MIT Press},
+  year      = {2018}
+}
+
+@inproceedings{liao2022designing,
+  author    = {Liao, Q. Vera and Sundar, S. Shyam},
+  title     = {Designing for Responsible Trust in AI Systems: A Communication Perspective},
+  booktitle = {Proceedings of the ACM Conference on Fairness, Accountability, and Transparency (FAccT)},
+  year      = {2022}
+}
+
+@article{orne1962social,
+  author  = {Orne, Martin T.},
+  title   = {On the Social Psychology of the Psychological Experiment: With Particular Reference to Demand Characteristics and Their Implications},
+  journal = {American Psychologist},
+  volume  = {17},
+  number  = {11},
+  pages   = {776--783},
+  year    = {1962}
+}
+
+@article{williams1949experimental,
+  author  = {Williams, E. J.},
+  title   = {Experimental Designs Balanced for the Estimation of Residual Effects of Treatments},
+  journal = {Australian Journal of Scientific Research, Series A: Physical Sciences},
+  volume  = {2},
+  number  = {3},
+  pages   = {149--168},
+  year    = {1949}
+}
+
+@book{field2013discovering,
+  author    = {Field, Andy},
+  title     = {Discovering Statistics Using IBM SPSS Statistics},
+  edition   = {4th},
+  publisher = {SAGE Publications},
+  year      = {2013}
+}
+
+@article{ryan2000self,
+  author  = {Ryan, Richard M. and Deci, Edward L.},
+  title   = {Self-Determination Theory and the Facilitation of Intrinsic Motivation, Social Development, and Well-Being},
+  journal = {American Psychologist},
+  volume  = {55},
+  number  = {1},
+  pages   = {68--78},
+  year    = {2000}
+}
+
+@article{przybylski2010motivational,
+  author  = {Przybylski, Andrew K. and Rigby, C. Scott and Ryan, Richard M.},
+  title   = {A Motivational Model of Video Game Engagement},
+  journal = {Review of General Psychology},
+  volume  = {14},
+  number  = {2},
+  pages   = {154--166},
+  year    = {2010}
+}
+
+@article{braun2006using,
+  author  = {Braun, Virginia and Clarke, Victoria},
+  title   = {Using Thematic Analysis in Psychology},
+  journal = {Qualitative Research in Psychology},
+  volume  = {3},
+  number  = {2},
+  pages   = {77--101},
+  year    = {2006}
+}
+
+
+@inproceedings{wehbe2017left,
+  title={Left them 4 dead: Perception of humans versus non-player character teammates in cooperative gameplay},
+  author={Wehbe, Rina R and Lank, Edward and Nacke, Lennart E},
+  booktitle={Proceedings of the 2017 conference on designing interactive systems},
+  pages={403--415},
+  year={2017}
+}
+
+@inproceedings{bishop2020chaopt,
+  title={CHAOPT: a testbed for evaluating human-autonomy team collaboration using the video game overcooked! 2},
+  author={Bishop, Justin and Burgess, Jaylen and Ramos, Cooper and Driggs, Jade B and Williams, Tom and Tossell, Chad C and Phillips, Elizabeth and Shaw, Tyler H and de Visser, Ewart J},
+  booktitle={2020 Systems and Information Engineering Design Symposium (SIEDS)},
+  pages={1--6},
+  year={2020},
+  organization={IEEE}
+}
+
+@article{loo2023hierarchical,
+  title={A hierarchical approach to population training for human-ai collaboration},
+  author={Loo, Yi and Gong, Chen and Meghjani, Malika},
+  journal={arXiv preprint arXiv:2305.16708},
+  year={2023}
+}
+
+@article{lou2023pecan,
+  title={Pecan: Leveraging policy ensemble for context-aware zero-shot human-ai coordination},
+  author={Lou, Xingzhou and Guo, Jiaxian and Zhang, Junge and Wang, Jun and Huang, Kaiqi and Du, Yali},
+  journal={arXiv preprint arXiv:2301.06387},
+  year={2023}
+}
+
+@inproceedings{sun2025collab,
+  title={Collab-overcooked: Benchmarking and evaluating large language models as collaborative agents},
+  author={Sun, Haochen and Zhang, Shuwen and Niu, Lujie and Ren, Lei and Xu, Hao and Fu, Hao and Zhao, Fangkun and Yuan, Caixia and Wang, Xiaojie},
+  booktitle={Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing},
+  pages={4922--4951},
+  year={2025}
+}
+
+@article{wang2024utility,
+  title={On the utility of external agent intention predictor for Human-AI coordination},
+  author={Wang, Chenxu and Chen, Zilong and Cangelosi, Angelo and Liu, Huaping},
+  journal={arXiv preprint arXiv:2405.02229},
+  year={2024}
+}
+
+@article{zhang2021ideal,
+  title={" An ideal human" expectations of AI teammates in human-AI teaming},
+  author={Zhang, Rui and McNeese, Nathan J and Freeman, Guo and Musick, Geoff},
+  journal={Proceedings of the ACM on Human-Computer Interaction},
+  volume={4},
+  number={CSCW3},
+  pages={1--25},
+  year={2021},
+  publisher={ACM New York, NY, USA}
+}
+
+@inproceedings{bansal2019updates,
+  title={Updates in human-ai teams: Understanding and addressing the performance/compatibility tradeoff},
+  author={Bansal, Gagan and Nushi, Besmira and Kamar, Ece and Weld, Daniel S and Lasecki, Walter S and Horvitz, Eric},
+  booktitle={Proceedings of the AAAI conference on artificial intelligence},
+  volume={33},
+  number={01},
+  pages={2429--2437},
+  year={2019}
+}
+
+@article{siu2021evaluation,
+  title={Evaluation of human-ai teams for learned and rule-based agents in hanabi},
+  author={Siu, Ho Chit and Pe{\~n}a, Jaime and Chen, Edenna and Zhou, Yutai and Lopez, Victor and Palko, Kyle and Chang, Kimberlee and Allen, Ross},
+  journal={Advances in Neural Information Processing Systems},
+  volume={34},
+  pages={16183--16195},
+  year={2021}
+}
+
+@article{zhang2023investigating,
+  title={Investigating AI teammate communication strategies and their impact in human-AI teams for effective teamwork},
+  author={Zhang, Rui and Duan, Wen and Flathmann, Christopher and McNeese, Nathan and Freeman, Guo and Williams, Alyssa},
+  journal={Proceedings of the ACM on Human-Computer Interaction},
+  volume={7},
+  number={CSCW2},
+  pages={1--31},
+  year={2023},
+  publisher={ACM New York, NY, USA}
+}
+
+
+
+@inproceedings{janter2023cookt,
+  title={CookT: A Fast-Paced Collaborative Cooking Game with Interactive Objects},
+  author={Janter, Hendrik and Pirson, Nicolas and Spruyt, Liesl and Coenen, Wouter and De Kepper, Jasper and Wauters, Jeroen and Aufheimer, Maria and Zhou, Nianmei and Geurts, Luc},
+  booktitle={Companion Proceedings of the Annual Symposium on Computer-Human Interaction in Play},
+  pages={274--279},
+  year={2023}
+}
+
+@article{mcneese2018teaming,
+  title={Teaming with a synthetic teammate: Insights into human-autonomy teaming},
+  author={McNeese, Nathan J and Demir, Mustafa and Cooke, Nancy J and Myers, Christopher},
+  journal={Human factors},
+  volume={60},
+  number={2},
+  pages={262--273},
+  year={2018},
+  publisher={Sage Publications Sage CA: Los Angeles, CA}
+}
+
+@article{mathieu2000influence,
+  title={The influence of shared mental models on team process and performance.},
+  author={Mathieu, John E and Heffner, Tonia S and Goodwin, Gerald F and Salas, Eduardo and Cannon-Bowers, Janis A},
+  journal={Journal of applied psychology},
+  volume={85},
+  number={2},
+  pages={273},
+  year={2000},
+  publisher={American Psychological Association}
+}
+
+@article{salas2005there,
+  title={Is there a “big five” in teamwork?},
+  author={Salas, Eduardo and Sims, Dana E and Burke, C Shawn},
+  journal={Small group research},
+  volume={36},
+  number={5},
+  pages={555--599},
+  year={2005},
+  publisher={Sage Publications Sage CA: Thousand Oaks, CA}
+}
+
+@inproceedings{sidji2023hidden,
+  title={The hidden rules of Hanabi: How humans outperform AI agents},
+  author={Sidji, Matthew and Smith, Wally and Rogerson, Melissa J},
+  booktitle={Proceedings of the 2023 CHI Conference on Human Factors in Computing Systems},
+  pages={1--16},
+  year={2023}
+}
+
+@inproceedings{xu2015optimo,
+  title={Optimo: Online probabilistic trust inference model for asymmetric human-robot collaborations},
+  author={Xu, Anqi and Dudek, Gregory},
+  booktitle={Proceedings of the tenth annual ACM/IEEE international conference on human-robot interaction},
+  pages={221--228},
+  year={2015}
+}
+
+@inproceedings{duan2025trusting,
+  title={Trusting Autonomous Teammates in Human-AI Teams-A Literature Review},
+  author={Duan, Wen and Flathmann, Christopher and McNeese, Nathan and Scalia, Matthew J and Zhang, Ruihao and Gorman, Jamie and Freeman, Guo and Zhou, Shiwen and Hauptman, Allyson Ivy and Yin, Xiaoyun},
+  booktitle={Proceedings of the 2025 CHI Conference on Human Factors in Computing Systems},
+  pages={1--23},
+  year={2025}
+}
+
+@article{salas1992toward,
+  title={Toward an understanding of team performance and training.},
+  author={Salas, Eduardo and Dickinson, Terry L and Converse, Sharolyn A and Tannenbaum, Scott I},
+  year={1992},
+  publisher={Ablex Publishing}
+}
+
+@article{cooke2000measuring,
+  title={Measuring team knowledge},
+  author={Cooke, Nancy J and Salas, Eduardo and Cannon-Bowers, Janis A and Stout, Renee J},
+  journal={Human factors},
+  volume={42},
+  number={1},
+  pages={151--173},
+  year={2000},
+  publisher={SAGE Publications Sage CA: Los Angeles, CA}
+}
+
+@article{mayer1995integrative,
+  title={An integrative model of organizational trust},
+  author={Mayer, Roger C and Davis, James H and Schoorman, F David},
+  journal={Academy of management review},
+  volume={20},
+  number={3},
+  pages={709--734},
+  year={1995},
+  publisher={Academy of Management Briarcliff Manor, NY 10510}
+}
+
+@article{stewart2003trust,
+  title={Trust transfer on the world wide web},
+  author={Stewart, Katherine J},
+  journal={Organization science},
+  volume={14},
+  number={1},
+  pages={5--17},
+  year={2003},
+  publisher={INFORMS}
+}
+
+@inproceedings{jacovi2021formalizing,
+  title={Formalizing trust in artificial intelligence: Prerequisites, causes and goals of human trust in AI},
+  author={Jacovi, Alon and Marasovi{\'c}, Ana and Miller, Tim and Goldberg, Yoav},
+  booktitle={Proceedings of the 2021 ACM conference on fairness, accountability, and transparency},
+  pages={624--635},
+  year={2021}
+}
+
+@article{shneiderman2020human,
+  title={Human-centered artificial intelligence: Reliable, safe \& trustworthy},
+  author={Shneiderman, Ben},
+  journal={International Journal of Human--Computer Interaction},
+  volume={36},
+  number={6},
+  pages={495--504},
+  year={2020},
+  publisher={Taylor \& Francis}
+}
+
+@inproceedings{aly2025bridging,
+  title={Bridging the trust gap: Investigating the role of trust transfer in the adoption of ai instructors for digital privacy education},
+  author={Aly, Heba and Volonte, Matias and Byrne, Kaileigh Angela and Knijnenburg, Bart Piet},
+  booktitle={Proceedings of the 2025 CHI Conference on Human Factors in Computing Systems},
+  pages={1--22},
+  year={2025}
+}
+
+@article{feitosa2020measuring,
+  title={Measuring team trust: A critical and meta-analytical review},
+  author={Feitosa, Jennifer and Grossman, Rebecca and Kramer, William S and Salas, Eduardo},
+  journal={Journal of Organizational Behavior},
+  volume={41},
+  number={5},
+  pages={479--501},
+  year={2020},
+  publisher={Wiley Online Library}
+}
+
+@inproceedings{yin2025trust,
+  title={Trust Contagion in Team of Teams (ToT) for Human-Autonomy Teaming},
+  author={Yin, Xiaoyun and Zhou, Shiwen and Scalia, Matthew J and Hao, Ray and Duan, Wen and Tuttle, Jessica and Weng, Nan and Tolston, Michael T and Funke, Gregory J and Freeman, Guo and others},
+  booktitle={Proceedings of the Human Factors and Ergonomics Society Annual Meeting},
+  volume={69},
+  number={1},
+  pages={442--446},
+  year={2025},
+  organization={SAGE Publications Sage CA: Los Angeles, CA}
+}
+
+@article{harrell2025evidence,
+  title={Evidence of spillovers from (non) cooperative human-bot to human-human interactions},
+  author={Harrell, Ashley and Traeger, Margaret L},
+  journal={Iscience},
+  volume={28},
+  number={8},
+  year={2025},
+  publisher={Elsevier}
+}
+
+@article{manoli2024moral,
+  title={Moral Spillover in Human-AI Interaction: Humans Lose Trust in AIs When One AI Harms},
+  author={MANOLI, AIKATERINA and PAUKETAT, JANET and ANTHIS, JACY REESE},
+  year={2024}
+}
+
+@article{Wildman2024trust,
+author = {Jessica L. Wildman and Daniel Nguyen and Amanda L. Thayer and Valerie T. Robbins-Roth and Meredith Carroll and Kendall Carmody and Cherrise Ficke and Mohammed Akib and Arianna Addis},
+title ={Trust in Human-Agent Teams: A Multilevel Perspective and Future Research Agenda},
+
+journal = {Organizational Psychology Review},
+volume = {14},
+number = {3},
+pages = {373-402},
+year = {2024},
+doi = {10.1177/20413866241253278},
+}
+
+@Inbook{Abbass2018,
+author="Abbass, Hussein A.
+and Scholz, Jason
+and Reid, Darryn J.",
+editor="Abbass, Hussein A.
+and Scholz, Jason
+and Reid, Darryn J.",
+title="Foundations of Trusted Autonomy: An Introduction",
+bookTitle="Foundations of Trusted Autonomy",
+year="2018",
+publisher="Springer International Publishing",
+address="Cham",
+pages="1--12",
+abstract="To aid in understanding the chapters to follow, a general conceptualisation of autonomy may be useful. Foundationally, autonomy is concerned with an agent that acts in an environment. However, this definition is insufficient for autonomy as it requires persistence (or resilience) to the hardships that the environment acts upon the agent. An agent whose first action ends in its demise would not demonstrate autonomy. The themes of autonomy then include agency, persistence and action.",
+isbn="978-3-319-64816-3",
+doi="10.1007/978-3-319-64816-3_1",
+url="https://doi.org/10.1007/978-3-319-64816-3_1"
+}
+
+
+
+@ARTICLE{Okamura2020calibration,
+  author={Okamura, Kazuo and Yamada, Seiji},
+  journal={IEEE Access}, 
+  title={Empirical Evaluations of Framework for Adaptive Trust Calibration in Human-AI Cooperation}, 
+  year={2020},
+  volume={8},
+  number={},
+  pages={220335-220351},
+  keywords={Artificial intelligence;Calibration;Task analysis;Robots;Reliability;Maintenance engineering;Brain modeling;Trust;trust calibration;human-AI cooperation;trusted AI;human-agent interaction},
+  doi={10.1109/ACCESS.2020.3042556}
+  }
+
+@article{Rojas2024trust,
+author = {Emanuel Rojas and Mengyao Li},
+title ={Trust is Contagious: Social Influences in Human-Human-AI Team},
+
+journal = {Proceedings of the Human Factors and Ergonomics Society Annual Meeting},
+volume = {68},
+number = {1},
+pages = {317-322},
+year = {2024},
+doi = {10.1177/10711813241262025}
+}
+
+@article{HARARI2025108596,
+title = {Presence vs. Anonymity tradeoff: Contextual influences of avatar visual fidelity on physiological and psychological responses},
+journal = {Computers in Human Behavior},
+volume = {166},
+pages = {108596},
+year = {2025},
+issn = {0747-5632},
+doi = {https://doi.org/10.1016/j.chb.2025.108596}
+}
+
+@article{ROJAS2025100194,
+title = {Interpersonal influence matters: Trust contagion and repair in human-human-AI team},
+journal = {Computers in Human Behavior: Artificial Humans},
+volume = {5},
+pages = {100194},
+year = {2025},
+issn = {2949-8821},
+doi = {https://doi.org/10.1016/j.chbah.2025.100194}
+}
+
+@article{chen2025influence,
+  title={The Influence of Perceived Fairness on Trust in Human-Computer Interaction},
+  author={Chen, Rui and Jin, Yating and Yu, Lincang and Tempel, Tobias and Li, Peng and Zhang, Shi and Li, Anqi and He, Weijie},
+  journal={International Journal of Psychology},
+  volume={60},
+  number={5},
+  pages={e70111},
+  year={2025},
+  publisher={Wiley Online Library}
+}
+
+@article{glikson2020human,
+  title={Human trust in artificial intelligence: Review of empirical research},
+  author={Glikson, Ella and Woolley, Anita Williams},
+  journal={Academy of management annals},
+  volume={14},
+  number={2},
+  pages={627--660},
+  year={2020},
+  publisher={Briarcliff Manor, NY}
+}
+
+@article{bitner1990evaluating,
+  title={Evaluating service encounters: the effects of physical surroundings and employee responses},
+  author={Bitner, Mary Jo},
+  journal={Journal of marketing},
+  volume={54},
+  number={2},
+  pages={69--82},
+  year={1990},
+  publisher={SAGE Publications Sage CA: Los Angeles, CA}
+}
+
+@article{okamura2020adaptive,
+  title={Adaptive trust calibration for human-AI collaboration},
+  author={Okamura, Kazuo and Yamada, Seiji},
+  journal={Plos one},
+  volume={15},
+  number={2},
+  pages={e0229132},
+  year={2020},
+  publisher={Public Library of Science San Francisco, CA USA}
+}
+
+@inproceedings{okamura2018adaptive,
+  title={Adaptive trust calibration for supervised autonomous vehicles},
+  author={Okamura, Kazuo and Yamada, Seiji},
+  booktitle={Adjunct proceedings of the 10th international conference on automotive user interfaces and interactive vehicular applications},
+  pages={92--97},
+  year={2018}
+}
+
+@article{schwarz2007feelings,
+  author  = {Schwarz, Norbert},
+  title   = {Attitude Construction: Evaluation in Context},
+  journal = {Social Cognition},
+  volume  = {25},
+  number  = {5},
+  pages   = {638--656},
+  year    = {2007}
+}
+
+@book{festinger1957theory,
+  author    = {Festinger, Leon},
+  title     = {A Theory of Cognitive Dissonance},
+  publisher = {Stanford University Press},
+  year      = {1957}
+}
+
+@article{nisbett1977halo,
+  author  = {Nisbett, Richard E. and Wilson, Timothy DeCamp},
+  title   = {The Halo Effect: Evidence for Unconscious Alteration of Judgments},
+  journal = {Journal of Personality and Social Psychology},
+  volume  = {35},
+  number  = {4},
+  pages   = {250--256},
+  year    = {1977}
+}
+
+@book{vygotsky1978mind,
+  author    = {Vygotsky, Lev S.},
+  title     = {Mind in Society: The Development of Higher Psychological Processes},
+  publisher = {Harvard University Press},
+  year      = {1978}
+}
+
+@article{arnold2006differential,
+  author  = {Arnold, Vicky and Collier, Philip A. and Leech, Stewart A. and Sutton, Steve G.},
+  title   = {The Effect of Experience and Complexity on Order and Recency Bias in Decision Making by Professional Accountants},
+  journal = {Accounting and Finance},
+  volume  = {46},
+  number  = {1},
+  pages   = {31--46},
+  year    = {2006}
+}

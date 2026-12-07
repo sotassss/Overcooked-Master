@@ -1,0 +1,210 @@
+\section{RELATED WORKS}
+
+\subsection{Teammate AI in Cooperative Games}
+%% P1: 協力ゲームにおけるTeammate AI設計の重要性・むずかしさをぎゅっと詰めた
+Effective design of AI teammates for cooperative games is important.
+AI teammates not only enable multiplayer experiences even when playing alone, but can also enhance player immersion and satisfaction when well-designed~\cite{emmerich2018companion, wehbe2017left}.
+AI research has addressed the design of teammate AI, developing high-performance AI through techniques such as self-play~\cite{carroll2019utility, strouse2021collaborating, hu2020otherplay}.
+However, high performance alone has proven insufficient.
+This is because highly trained AI tends to develop coordination strategies that are incomprehensible to humans~\cite{foerster2019bayesian}.
+AI behavioral predictability influences player satisfaction~\cite{siu2021evaluation}, and trust in AI affects team performance~\cite{zhang2023trust}.
+When players perceive AI teammates as unreliable, the quality of coordination is impaired~\cite{zhao2021evaluation}.
+
+% Cooperation with CPUs and AI agents has long been studied as a critical component of player experience in games. 
+% NPCs and CPU partners in cooperative games not only enable solo play when multiplayer is impractical but also fundamentally shape the gaming experience. 
+% Wehbe et al. examined whether player experience in the cooperative game Left 4 Dead varied depending on whether players perceived their teammates as human or NPC~\cite{wehbe2017left}. ->この論文読んだら逆のこと書いてあった
+% Their results showed that cooperation quality, rather than perception itself, determined player experience. 
+% This finding suggests that functional cooperative ability, rather than mimicking human-likeness, is crucial in CPU teammate design.
+
+% CPU partner behavior influences player experience in diverse ways across game genres. 
+% In tactical shooter games, CPU teammates are expected to provide tactical support, covering fire, and resource management. 
+% In RPGs, CPU companions contribute to narrative development while serving dual roles in combat support and storytelling. 
+% In cooperative action games, CPU partners are required for puzzle-solving and synchronized actions. Across these genres, the reliability, predictability, and adaptability of CPU partners have been identified as key determinants of player satisfaction.
+
+%% P2: HCI分野の取り組み（XAI、CSCW）をぎゅっと詰めた
+To address this challenge, effective design guidelines for teammate AI have been examined.
+Importantly, what humans expect from AI teammates is not merely high performance but cooperative abilities that contribute to team coordination quality, including shared understanding, explanation, communication, and behavior~\cite{zhang2021ideal}.
+Indeed, even if AI accuracy improves, trust can be undermined if user expectations are not met~\cite{bansal2019updates}.
+As methods to enhance such cooperative abilities, proactive AI communication~\cite{guo2023investigating}, verbal explanation of actions~\cite{cabrera2023improving}, and visualization of intentions~\cite{wang2024utility} have been shown to contribute to improved trust and cooperation performance.
+These findings highlight the need to design AI teammates that are interpretable and predictable to human players, yet all address coordination in environments where players and AI share the same role.
+
+% The importance of predictability has been emphasized as a factor determining cooperation quality. 
+% Siu et al. showed that AI teammate predictability strongly influences player satisfaction~\cite{siu2021evaluation}, while Zhang et al. identified trust as an important mediating factor in team performance~\cite{zhang2023trust}. 
+% Furthermore, Guo et al. demonstrated that proactive AI communication improves both trust and situational awareness~\cite{zhang2023investigating}, and Cabrera et al. showed that verbally explaining AI actions improves predictability and cooperation efficiency~\cite{cabrera2023improving}.
+
+% Parallel to these performance optimization studies, research has also examined qualitative aspects of player experience. 
+% Zhao et al. demonstrated that predicting and visualizing AI agent intentions using an external Theory of Mind model improves both cooperation performance and situational awareness~\cite{wang2024utility}. 
+% Bansal et al. showed that what humans expect from AI teammates is not merely "high performance" but cooperative abilities that contribute to team coordination quality, including ``shared understanding,'' ``explanation'', ``communication'', and ``behavior''~\cite{zhang2021ideal}. 
+% Bansal et al. revealed that improving accuracy through AI updates can undermine trust if compatibility and user experience are ignored, highlighting the limitations of evaluating team performance solely by AI accuracy~\cite{bansal2019updates}.
+
+%% P3: マルチAIのリサーチギャップとオーバークックを題材にすることの妥当性をぎゅっとつめた
+However, considering real-world scenarios, players often interact simultaneously with multiple AIs serving different roles.
+In RPGs, it is common for teammate AI that fights alongside the player and guide AI that provides advice on strategy, diplomacy, and espionage to coexist.
+In MOBA games, AI teammates and coaching systems are used in combination~\cite{itero2024}, and in FPS games, combinations of AI squad members and AI assistants that provide tactical guidance have been attempted~\cite{ubisoft2024teammates}.
+In specialized domains such as healthcare and military, research on multi-agent systems where multiple autonomous agents with different roles coordinate has advanced~\cite{mcneese2018teaming}, yet the dynamics of trust formation in environments where general players coordinate improvisationally with multiple AIs remains largely unexplored.
+This study uses Overcooked, a cooperative game widely adopted as a Human-AI coordination research platform due to the role asymmetry it naturally generates~\cite{carroll2019utility, bishop2020chaopt}, to experimentally examine trust spillover between multiple AIs serving different roles.
+
+% Recent advances in machine learning have elevated game AI cooperation research to a new level. 
+% Among cooperative games, Overcooked has become a central experimental platform for Human-AI collaboration research. 
+% Overcooked is a two-player cooperative cooking game where players must collaboratively prepare ingredients, cook, plate, and serve dishes. 
+% Wang et al. validated that the commercial game Overcooked!2 serves as an appropriate experimental task for studying teamwork between humans and between humans and autonomous agents, demonstrating characteristics including well-defined task structure, high coordination requirements, real-time decision-making, and objective performance metrics~\cite{bishop2020chaopt}.
+
+% AI research using Overcooked has primarily focused on improving AI agent cooperation performance. The foundational work by Carroll et al. revealed that AI trained through self-play performs well when paired with other AI agents but exhibits significant performance degradation when paired with human partners~\cite{carroll2019utility}. 
+% This problem stems from AI developing coordination strategies that are incomprehensible to humans~\cite{foerster2019bayesian}. 
+% Proposed solutions include learning that incorporates human behavioral models~\cite{strouse2021collaborating}, hierarchical population training~\cite{loo2023hierarchical}, and policy ensembles for zero-shot coordination~\cite{lou2023pecan}. 
+% Recently, research on LLM-based cooperative agents has begun, with Li et al. decomposing cooperation into ``ability to initiate'' and ``ability to respond,'' finding that LLMs excel at the latter but struggle with the former~\cite{sun2025collab}.
+% However, the majority of game AI research, including existing Overcooked studies, addresses cooperation between a player and a single AI teammate. 
+% In real gaming environments, players simultaneously interact with multiple CPU and AI agents assuming different roles. 
+% A typical example is the coexistence of AI teammates and AI coaching systems in MOBA games (e.g., iTero for League of Legends\footnote{https://www.itero.gg/}). 
+% Even in the cooperative cooking game context, while Janter et al. studied multi-player coordination in the cooperative cooking game CookT~\cite{janter2023cookt}, environments where multiple AI agents assume different roles have not been examined. 
+% Player experience in such multi-AI environments may not be adequately captured by single-AI frameworks.
+
+\subsection{Trust in Human-AI Teaming}
+%% P1: 2.1の流れから、Human-AI Teamingの概念を当てはめると良いよねっていうつなぎ 
+The framework of Human-AI Teaming (HAT) is useful for understanding coordination with AI in games.
+HAT builds on human team research and positions AI not merely as a tool but as a team member~\cite{mcneese2018teaming, oneill2020hat}.
+Team research has analyzed the process by which members perform tasks interdependently, adjust roles according to situations, and achieve shared goals~\cite{salas1992toward, cooke2000measuring}.
+Cooperative games are environments where players and AI act interdependently, dynamically adjust roles, and achieve shared goals, making HAT insights applicable.
+In collaboration, each member must predict other members' actions and adjust their behavior accordingly.
+Trust among members is what enables this prediction and adjustment~\cite{costa2018trust}.
+Trust in AI also determines the effectiveness of human-AI collaboration, and coordination fails when trust is low regardless of how capable the AI may be~\cite{glikson2020human}.
+
+% Human-AI Teaming is a research paradigm that positions AI not merely as a tool but as a team member. Its theoretical foundation derives from human team research. 
+% Salas et al. defined teams as groups that work interdependently toward common goals and behave dynamically over time~\cite{salas1992toward}. 
+% Cooke et al. extended this by conceptualizing teams as units with role differentiation that adapt to situations, emphasizing the importance of team cognition and shared mental models~\cite{cooke2000measuring}. 
+% McNeese et al. expanded these insights to formalize Human-AI Teaming as a relationship in which humans and autonomous agents function as a coordinated unit, possess role differentiation, and are evaluated by team-level outcomes and processes~\cite{mcneese2018teaming}.
+% The key implication of this definition is that AI's qualification as a teammate is determined not by its ontological nature (being a machine) but by its functional role (interdependence, coordination behaviors, information sharing).
+
+%% P2: 信頼の概念と、信頼の3層モデルから能力によって信頼を操作することの妥当性
+Trust, which is essential for HAT, is defined as an attitude that another party will help achieve one's goals in situations involving uncertainty and vulnerability~\cite{lee2004trust}.
+Trust has been conceptualized along three dimensions of competence, benevolence, and integrity~\cite{mayer1995integrative}, and this study focuses on competence trust, which is easier to design and manipulate.
+Competence trust is the belief that the other party can perform its expected role, and is important in cooperative games where AI behavior is directly observable.
+This trust is formed and updated through interaction~\cite{hoff2015trust}.
+Trust in AI strongly depends on functional capability assessment, and AI performance quality has been confirmed as a primary factor in trust formation in cooperative games~\cite{jacovi2021formalizing, zhao2021evaluation}.
+In other words, trust in AI in cooperative games is dynamically formed through interaction as players observe AI behavior.
+
+% Trust is an attitude that another party will assist in achieving one's goals in situations involving uncertainty and vulnerability~\cite{lee2004trust}. 
+% Mayer et al. presented an integrative model that conceptualizes trust along three dimensions—ability, benevolence, and integrity~\cite{mayer1995integrative}. 
+% This framework has been widely applied to AI research.
+% Hoff \& Bashir organized trust in automation into three layers: dispositional trust (individual propensity), situational trust (context-dependent), and learned trust (formed through interaction)~\cite{hoff2015trust}. 
+% This framework provides a theoretical foundation for separately discussing which layer of trust directs toward which AI in environments where multiple AIs assume different roles.
+
+% Our study focuses on competence trust (trust in ability) among Mayer et al.'s three dimensions for two reasons. 
+% First, AI performance quality has been shown to be a primary determinant of trust formation in cooperative games~\cite{zhao2021evaluation}. 
+% Second, experimentally manipulating performance levels (high vs. low) enables clear verification of competence trust. 
+% In terms of Hoff \& Bashir's three layers, this study primarily addresses learned trust (trust formed through interaction).
+% Trust in AI possesses a different structure from trust in humans. 
+% Empirical reviews have shown that AI trust is influenced by representational form (robot, embedded, virtual) and that functional capability evaluation is key to trust formation~\cite{glikson2020human}.
+% Jacovi et al. demonstrated that trust in AI strongly depends on functional evaluation and is difficult to repair~\cite{jacovi2021formalizing}. 
+% Shneiderman defined trust in AI as a state in which people feel that AI behaves as expected, appropriately, and predictably, arguing that trust is a core element of societal implementation as important as performance~\cite{shneiderman2020human}.
+
+%% P3: マルチAIのリサーチギャップと、ゲーム研究であることのアピールを再度
+However, the majority of HAT research assumes dyadic relationships between a human and a single AI.
+A recent survey found that most papers employed team compositions of one human and one agent~\cite{duan2025trusting}.
+Trust in multi-agent environments has different characteristics from dyadic relationships, with research showing that trust localizes to each AI's role~\cite{xu2015optimo, Abbass2018} and that team composition and interaction among members influence trust~\cite{schelble2022let, huang2021distributed}.
+In games in particular, designs where Teammate AI that fights alongside players and Guide AI that provides strategic advice coexist are common.
+How such role asymmetry influences trust formation and how trust in one AI spills over to trust in another AI remain unexamined.
+Trust formation in environments where multiple AIs with different roles coexist may exhibit dynamics distinct from dyadic relationships.
+
+% Role differentiation is crucial here. 
+% Mathieu et al. organized the relationship between shared mental models and role structures, demonstrating that role clarification facilitates team coordination~\cite{mathieu2000influence}. 
+% Salas et al. showed that role differentiation is essential for team performance~\cite{salas2005there}. 
+% Sidji et al.'s Hanabi study more deeply demonstrates the importance of role differentiation~\cite{sidji2023hidden}. 
+% This research revealed that humans achieve cooperation by utilizing implicit role formation and distributed cognition to a greater degree than AI. 
+% Distributed cognition is a theory that cognitive activity does not occur solely within an individual's mind but is distributed across people, bodies, artifacts, and environments. 
+% Social roles refer to clusters of behavioral expectations and responsibilities that members implicitly or explicitly assume within groups. 
+% In Hanabi, distributed cognition manifests as practices of entrusting cognition to physical elements like cards and tokens, while social roles form improvisationally as information organizer, safe move selector, and flow reader.
+% They argue that social roles create team structure, which enables coordination. 
+% This structure also serves as a foundation for judgments of "whom to trust and to what degree." In other words, trust emerges as a relational attribute embedded in role structure rather than in the number of AIs.
+
+% When multiple autonomous agents exist, trust formation becomes more complex. 
+% Xu et al. demonstrated that humans employ different trust update rules for each autonomous agent when dealing with multiple such agents~\cite{xu2015optimo}. 
+% Abbass et al. showed that when AI autonomy levels or roles change, trust does not simply increase or decrease but manifests as a recalibration process, suggesting that when multiple autonomous agents exist, trust does not direct toward the team as a whole but localizes by binding to which AI is responsible for what~\cite{Abbass2018}.
+% However, as Duan et al.'s CHI survey points out, the majority of Human-AI Teaming research presupposes dyadic relationships between a human and a single AI~\cite{duan2025trusting}. 
+% In environments where multiple AIs with different roles coexist, while each AI may become an independent object of trust formation, how interactions between roles influence trust formation has not been examined. 
+% This raises the question of how trust in one AI influences trust in another AI.
+
+\subsection{Mechanisms of Trust Propagation}
+%P1: マルチエンティティ環境における信頼の非独立性と、暗にSpiloverとの違いを示す
+Trust is not an independent evaluation, and when forming trust in one entity, humans are known to reference trust in other related entities.
+Several models have been proposed to explain this trust propagation.
+Trust Transfer is a phenomenon where trust increases when a trusted organization's logo is displayed on an unknown website~\cite{stewart2003trust}, occurring through explicit mediation such as recommendation or endorsement~\cite{aly2025bridging}.
+Trust Contagion is a phenomenon where trust spreads like contagion within teams or groups~\cite{feitosa2020measuring}, occurring through social interaction and shared attitudes~\cite{ROJAS2025100194, Rojas2024trust, HARARI2025108596, yin2025trust}.
+What both share in common is the presence of clear mediating processes such as recommendation or social interaction.
+
+%P2: 非対称な波及をちゃんと調べることの重要性を導く
+However, trust propagation may occur asymmetrically.
+Recent research has reported that negative evaluations of AI influence trust and cooperative behavior toward other related entities~\cite{harrell2025evidence, chen2025influence, manoli2024moral}.
+These phenomena are neither unidirectional propagation like transfer nor  contagion.
+It has been noted that trust is multireferent and multilevel, with trust toward multiple entities being interrelated~\cite{Wildman2024trust}.
+From this perspective, asymmetry may exist in the direction and intensity of propagation, necessitating a concept to capture this.
+
+%P3: Spiloverの関連研究とリサーチギャップ、本研究の意義
+In psychology and marketing research, the phenomenon where evaluation of one entity propagates to evaluation of another related entity has been conceptualized as spillover~\cite{ahluwalia2001spillover}.
+This concept suggests that propagation can occur bidirectionally and asymmetrically.
+Existing research has primarily addressed propagation between homogeneous entities (between brands, between products)~\cite{bitner1990evaluating}, but propagation between entities with different roles has not been examined.
+No research has applied the spillover concept to the context of trust and empirically examined how role asymmetry influences propagation.
+This study defines Trust Spillover as a phenomenon in which trust evaluation of one agent propagates asymmetrically to another related agent, and examines this phenomenon between Teammate AI and Guide AI.
+
+%% 拾えてない話：適応的信頼較正理論->Observerの話なので2.1のP3でひろう。信頼はシステムとして統合的に知覚する話
+
+
+% In recent years, research on trust calibration, adjusting trust to appropriate levels, has advanced. 
+% Lee \& See (2004) defined trust calibration as a state in which human trust is commensurate with system capability~\cite{lee2004trust}.
+% An advanced development is the adaptive trust calibration framework that introduces an independent Observer AI~\cite{Okamura2020calibration}. 
+% Observer AI monitors the performance of the main Task AI and presents Trust Calibration Cues (TCCs) to adjust human trust. 
+% Its effectiveness has been demonstrated in drone simulations~\cite{okamura2020adaptive} and autonomous driving~\cite{okamura2018adaptive}. 
+% However, how Observer AI's own trustworthiness affects overall system trust remains unexplored. 
+% Our study's Guide AI, like Observer AI, assumes monitoring and advisory roles, but by manipulating Guide AI's own performance quality, we examine how advisory agent trustworthiness influences trust in execution agents.
+
+% % \subsection{Trust Propagation and Spillover}
+% Trust is not an isolated evaluation. When forming trust in one entity, humans reference trust in other related entities, and conversely, formed trust influences evaluations of other entities. 
+% This ``trust propagation'' is a phenomenon long studied in psychology, marketing, and organizational behavior. 
+% However, propagation mechanisms are not uniform. 
+% They possess different characteristics depending on the situations in which propagation occurs, relationships between involved parties, and processes mediating propagation.
+
+% Existing research has proposed several concepts to capture differences in propagation mechanisms. 
+% Stewart's Trust Transfer demonstrated a phenomenon where trust increases when a trusted organization's (university) logo is displayed on an unknown website~\cite{stewart2003trust}. 
+% Here, propagation occurs through explicit, visible mediation such as ``recommendation'' or ``association''. 
+% As shown by Lu et al. (2016) for trust transfer from e-commerce platforms to individual sellers and Kim et al. for trust transfer to AI instructors through human introduction~\cite{aly2025bridging}, transfer is characterized as intentional, conscious trust movement.
+
+% In contrast, Feitosa et al.'s Trust Contagion refers to phenomena where trust spreads among members within teams or groups like contagion~\cite{feitosa2020measuring}. 
+
+% Rojas et al. showed that participants paired with high-trust human collaborators also increased trust in AI~\cite{ROJAS2025100194}. 
+% Recent studies have further demonstrated this contagion effect: high-trust collaborators improve AI trust and performance in Human-Human-AI teams~\cite{Rojas2024trust}, 
+% and qualitative analysis reveals how trust and distrust propagate through team interactions~\cite{HARARI2025108596}, while Xiaoyun et al. demonstrated trust propagation between teams in Team of Teams structures~\cite{yin2025trust}. 
+% Here, propagation occurs through interpersonal processes such as social interaction and shared attitudes within groups. 
+% Both Transfer and Contagion have relatively clear mediating processes (recommendation, social interaction) that generate propagation.
+
+% However, not all trust propagation possesses such explicit mediation. Recently, Trust Spillover has gained attention as a broader, more passive propagation phenomenon.
+% Ashley et al. showed that non-cooperative interaction with bots decreases subsequent cooperative behavior toward human partners~\cite{harrell2025evidence}. 
+% Recent research has also demonstrated that perceived fairness plays a crucial role in trust spillover: unfair AI behavior more strongly undermines trust than unfair human behavior, 
+% and a single instance of unfairness can trigger spillover effects that generalize across AI systems~\cite{chen2025influence}.
+% Manoli et al. reported that immoral behavior by one AI increases negative attitudes not only toward that AI but toward AI in general~\cite{manoli2024moral}.
+% In these phenomena, evaluation of one object propagates to related other objects despite the absence of explicit recommendation or social interaction. 
+% Wildman et al.'s multilevel trust theory provides a framework for theorizing such passive propagation~\cite{Wildman2024trust}. Referencing this framework, we define Trust Spillover as a phenomenon in which trust evaluation of one agent propagates to trust evaluation of another related agent without direct recommendation or social propagation.
+
+% Crucially, Spillover poses different questions than Transfer or Contagion. Transfer and Contagion research has primarily examined propagation targets, from whom to whom (between websites, sellers, team members). 
+% However, if Spillover occurs without explicit mediation, the factors driving propagation should lie not in the objects themselves but in the structure of relationships between objects.
+
+% Existing Spillover research has primarily addressed propagation between homogeneous entities (websites, sellers, departments). Homogeneous entities belong to the same category and serve the same functions, making evaluation of one likely to generalize to another. However, between heterogeneous entities—objects with different functions or roles—Spillover may exhibit different patterns. Particularly, how role asymmetry—functional differentiation where one handles execution and another provides advice—influences propagation direction and intensity remains unexamined both theoretically and empirically.
+
+% Furthermore, in environments where multiple systems coexist, users tend to perceive elements not independently but as an integrated system. 
+% Service evaluation research shows that multiple touchpoints in service encounters (reception staff and service providers) are evaluated integratively, with failure at one touchpoint severely undermining overall evaluation~\cite{bitner1990evaluating}. 
+% This integrated perception can serve as a cognitive foundation promoting Spillover. Multiple AIs in games may also be integratively perceived by players as this game's AI system, in which case evaluation of one AI would be expected to automatically propagate to another.
+
+% This study addresses this unexplored question—how the relational structure of role asymmetry influences Spillover. In an environment with functional differentiation where Teammate AI handles execution and Guide AI provides advice, we examine how trust in one propagates to the other and whether this propagation is symmetric or asymmetric.
+
+% \subsection{Positioning of This Study}
+% From the related work reviewed above, the following research gaps exist.
+% First, the majority of Human-AI Teaming research addresses dyadic relationships between a human and a single AI~\cite{duan2025trusting}, and environments where multiple AIs with different roles coexist have not been examined.
+% Second, trust spillover research primarily addresses propagation between homogeneous entities (websites, sellers), and spillover between functionally different AIs has not been demonstrated. Recent moral and emotional spillover studies~\cite{harrell2025evidence, manoli2024moral} also do not consider role differentiation between AIs. How role asymmetry influences the direction and intensity of trust spillover remains unexplored.
+% Third, while the effectiveness of Observer AI in adaptive trust calibration has been demonstrated\cite{Okamura2020calibration}, the impact of Observer itself's trustworthiness on the overall system has not been examined.
+
+% This study conducts a 2×2 experiment in the cooperative game Overcooked, independently manipulating the performance quality of Teammate AI, which handles execution, and Guide AI, which provides advice. 
+% By setting each AI's performance to high or low, we verify whether trust in one AI spills over to trust in the other, and whether this propagation is symmetric or asymmetric.
+% Teammate AI performs cooking tasks together with the player, while Guide AI presents tactical advice to the player. 
+% This design differs from Zhao et al.'s intention visualization using an external Theory of Mind model\cite{zhao2021evaluation}.
+% Zhao et al.'s method is observational support, whereas our study's Guide AI actively provides advice as an independent autonomous agent. This structure more closely resembles multi-AI systems in real games (such as MOBA coaching tools).
+% This study extends trust propagation theory by empirically revealing how role asymmetry influences trust spillover. 
+% It also provides insights into the unexplored question of Observer AI's own trustworthiness impact and derives design guidelines for multi-AI systems.

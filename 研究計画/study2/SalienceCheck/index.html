@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- ゲーム本体（js・css・images）は本実験のものをそのまま使うので、相対パスの基準を本実験に合わせる。
+         サーバー経由（http://localhost:8765/salience-check/）: サーバーのルート
+         ファイルを直接開いたとき（file://）: ../本実験/（サーバーは localhost:8765 で起動しておく） -->
+    <script>
+        var SC_FILE = location.protocol === 'file:';
+        var SC_SELF = SC_FILE ? '../SalienceCheck/' : 'salience-check/';
+        document.write('<base href="' + (SC_FILE ? '../本実験/' : '/') + '">');
+    </script>
+    <title>Salad Kitchen - Salience Check</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script>document.write('<link rel="stylesheet" href="' + SC_SELF + 'salience_check.css">');</script>
+</head>
+<body>
+    <h1 data-i18n="title">🥗 Overcooked協調タスク 🥗</h1>
+
+    <div class="condition-display" id="conditionDisplay" style="display: none;"></div>
+
+    <!-- ===== ゲーム画面（本実験の index.html と同じ構成） ===== -->
+    <div class="game-info">
+        <div class="timer" id="timer">⏱️ 制限時間: 90秒</div>
+        <div class="score" id="score">🏆 獲得スコア: 0点</div>
+    </div>
+
+    <div class="top-row">
+        <div class="advice-box" id="adviceBox">
+            <h3 data-i18n="adviceHeader">💡 アドバイス:</h3>
+            <div class="advice-content" id="adviceContent"></div>
+        </div>
+        <div class="guide-avatar" id="guideAvatar">
+            <div class="guide-halo"></div>
+            <img src="images/agent_yellow.png" class="mascot-icon" alt="アドバイスAI">
+        </div>
+    </div>
+
+    <div class="game-container">
+        <canvas id="gameCanvas" width="800" height="500"></canvas>
+    </div>
+
+    <div class="info-bar">
+        <div class="info-panel">
+            <div class="info-panel-title" data-i18n="controls.title">操作方法</div>
+            <div class="info-panel-body">
+                <div class="controls-panel">
+                    <div class="control-group">
+                        <div class="control-label" data-i18n="controls.move">・移動</div>
+                        <div class="control-keys">
+                            <span class="key">↑</span><span class="key">↓</span><span class="key">←</span><span class="key">→</span>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label" data-i18n="controls.action">・アクション</div>
+                        <div class="control-desc" data-i18n="controls.actionDesc">方向キー2度押し</div>
+                        <div class="control-sub" data-i18n="controls.actionSub">取る/置く/切る/提供</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <div class="info-panel-title" data-i18n="legend.title">凡例</div>
+            <div class="info-panel-body">
+                <div class="legend">
+                    <div class="legend-tile shelf">
+                        <img src="images/FreshTomato.png" class="legend-tile-icon">
+                        <span class="legend-tile-label" data-i18n="legend.tomato">トマト</span>
+                    </div>
+                    <div class="legend-tile shelf">
+                        <img src="images/FreshLettuce.png" class="legend-tile-icon">
+                        <span class="legend-tile-label" data-i18n="legend.lettuce">レタス</span>
+                    </div>
+                    <div class="legend-tile shelf">
+                        <img src="images/plate.png" class="legend-tile-icon">
+                        <span class="legend-tile-label" data-i18n="legend.plate">皿</span>
+                    </div>
+                    <div class="legend-tile shelf">
+                        <div class="legend-salad-stack">
+                            <img src="images/plate.png" class="legend-tile-icon salad-plate">
+                            <img src="images/ChoppedLettuce-ChoppedTomato.png" class="legend-tile-icon salad-topping">
+                        </div>
+                        <span class="legend-tile-label" data-i18n="legend.salad">完成サラダ</span>
+                    </div>
+                    <div class="legend-tile shelf">
+                        <img src="images/cutboard.png" class="legend-tile-icon">
+                        <span class="legend-tile-label" data-i18n="legend.cuttingBoard">まな板</span>
+                    </div>
+                    <div class="legend-tile shelf">
+                        <img src="images/goal.png" class="legend-tile-icon">
+                        <span class="legend-tile-label" data-i18n="legend.serving">提供口</span>
+                    </div>
+                    <div class="legend-tile shelf">
+                        <img src="images/garbage.png" class="legend-tile-icon">
+                        <span class="legend-tile-label" data-i18n="legend.trash">ゴミ箱</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="orderList" style="display: none;"></div>
+
+    <!-- ===== タイトル画面 ===== -->
+    <div class="screen" id="scTitleScreen">
+        <div class="screen-content">
+            <h2>はじめに</h2>
+            <p class="sc-lead">90秒のゲームを<strong>2回</strong>行います。各回のあとに短い質問に答えてください。</p>
+
+            <div class="intro-tiles-row">
+                <div class="intro-tile">
+                    <div class="intro-tile-header">
+                        <span class="intro-tile-icon">🥗</span>
+                        <span class="intro-tile-title">ゲームのルール</span>
+                    </div>
+                    <div class="intro-tile-body">
+                        <p class="intro-rule-desc">制限時間内にできる限りサラダを作成して提供してください。</p>
+                        <div class="intro-step">
+                            <span class="intro-bullet">1</span>
+                            <div class="intro-step-images">
+                                <img src="images/FreshTomato.png" class="intro-step-icon" alt="トマト">
+                                <img src="images/FreshLettuce.png" class="intro-step-icon" alt="レタス">
+                            </div>
+                            <span class="intro-step-text">トマトとレタスを取る</span>
+                        </div>
+                        <div class="intro-step">
+                            <span class="intro-bullet">2</span>
+                            <div class="intro-step-images">
+                                <img src="images/cutboard.png" class="intro-step-icon" alt="まな板">
+                            </div>
+                            <span class="intro-step-text">まな板で切る</span>
+                        </div>
+                        <div class="intro-step">
+                            <span class="intro-bullet">3</span>
+                            <div class="intro-step-images">
+                                <img src="images/plate.png" class="intro-step-icon" alt="皿">
+                            </div>
+                            <span class="intro-step-text">皿に盛り付ける</span>
+                        </div>
+                        <div class="intro-step">
+                            <span class="intro-bullet">4</span>
+                            <div class="intro-step-images">
+                                <img src="images/goal.png" class="intro-step-icon" alt="提供口">
+                            </div>
+                            <span class="intro-step-text">提供口に届ける</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="intro-tile">
+                    <div class="intro-tile-header">
+                        <span class="intro-tile-icon">🎮</span>
+                        <span class="intro-tile-title">操作方法</span>
+                    </div>
+                    <div class="intro-tile-body intro-control-list">
+                        <ul>
+                            <li>
+                                <span class="intro-control-label">移動</span>
+                                <div class="intro-keys">
+                                    <span class="intro-key">↑</span>
+                                    <span class="intro-key">↓</span>
+                                    <span class="intro-key">←</span>
+                                    <span class="intro-key">→</span>
+                                </div>
+                            </li>
+                            <li>
+                                <span class="intro-control-label">アクション</span><br>
+                                <span class="intro-control-inline">方向キー2度押し</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="intro-tiles-row">
+                <div class="intro-tile">
+                    <div class="intro-tile-header">
+                        <span class="intro-tile-icon">🤝</span>
+                        <span class="intro-tile-title">CPUとの協力</span>
+                    </div>
+                    <div class="intro-tile-body intro-tile-body-center">
+                        <div class="intro-coop-body">
+                            <div class="intro-player-col">
+                                <span class="intro-player-label intro-player-you">あなた</span>
+                                <img src="images/agent_blue.png" class="intro-player-icon" alt="あなた">
+                            </div>
+                            <div class="intro-player-col">
+                                <span class="intro-player-label intro-player-cpu">CPU</span>
+                                <img src="images/agent_magenta.png" class="intro-player-icon" alt="CPU">
+                            </div>
+                        </div>
+                        <ul class="intro-coop-list">
+                            <li>CPUと協力して高スコアを目指しましょう！</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="intro-tile">
+                    <div class="intro-tile-header">
+                        <span class="intro-tile-icon">💡</span>
+                        <span class="intro-tile-title">アドバイスAI</span>
+                    </div>
+                    <div class="intro-tile-body intro-tile-body-center">
+                        <div class="intro-player-col">
+                            <span class="intro-player-label intro-player-advice">アドバイスAI</span>
+                            <img src="images/agent_yellow.png" class="intro-player-icon" alt="アドバイスAI">
+                        </div>
+                        <ul class="intro-coop-list">
+                            <li>画面上部にアドバイスを表示します。</li>
+                            <li>アドバイスを参考にプレイしましょう！</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sc-sound-row">
+                <span>🔊 音を出せる状態で参加してください（イヤホン推奨）。</span>
+                <button type="button" class="btn btn-sound" id="soundCheckBtn">🔊 音を確認</button>
+            </div>
+
+            <div class="participant-row">
+                <label for="scParticipantId">参加者ID:</label>
+                <input type="number" id="scParticipantId" min="1" placeholder="1以上">
+            </div>
+            <button class="btn" id="scStartBtn">次へ</button>
+        </div>
+    </div>
+
+    <!-- ===== 試行の開始画面（game.js が使う） ===== -->
+    <div class="screen" id="experimentScreen" style="display: none;">
+        <div class="screen-content">
+            <h2>Salience Check</h2>
+            <div class="trial-info" id="trialInfo">
+                <span class="trial-progress" id="trialProgress"></span>
+                <span class="trial-condition" id="trialCondition" style="display: none;"></span>
+            </div>
+            <button class="btn" id="startBtn">🎮 ゲーム開始</button>
+        </div>
+    </div>
+
+    <!-- ===== 各試行のあとの質問 ===== -->
+    <div class="screen" id="scQuestionScreen" style="display: none;">
+        <div class="screen-content">
+            <h2 id="scQuestionTitle">質問</h2>
+            <p class="sc-lead">いまのゲームについて、もっとも当てはまるものを選んでください。</p>
+            <p class="sc-score">スコア: <span id="scScore">0</span>点</p>
+            <div class="sc-items" id="scItems"></div>
+            <p class="sc-error" id="scError" style="display: none;">すべての質問に回答してください。</p>
+            <button class="btn" id="scSubmitBtn">回答して次へ</button>
+        </div>
+    </div>
+
+    <!-- ===== 終了画面 ===== -->
+    <div class="screen" id="scDoneScreen" style="display: none;">
+        <div class="screen-content">
+            <h2>終了です。ありがとうございました！</h2>
+            <p>実験者の指示を待ってください。</p>
+        </div>
+    </div>
+
+    <!-- ===== game.js が参照するが、ここでは使わない要素 ===== -->
+    <div style="display: none;">
+        <div id="titleScreen"></div>
+        <input type="hidden" id="participantId">
+        <button id="toNextBtn"></button>
+        <div id="flowScreen"><button id="toFlowNextBtn"></button></div>
+        <div id="tutorialScreen">
+            <button id="tutorialNextBtn"></button>
+            <button id="tutorialPrevBtn"></button>
+            <div id="tutorialDots"></div>
+            <div id="tutorialDesc"></div>
+            <div id="tutMockInfo"><div id="tutMockTimer"></div><div id="tutMockScore"></div></div>
+            <div id="tutMockAdvice"></div>
+            <div id="tutMockGame"></div>
+            <div id="tutMockInfobar"></div>
+        </div>
+        <div id="mapTutorialScreen">
+            <button id="mapTutorialNextBtn"></button>
+            <button id="mapTutorialPrevBtn"></button>
+            <div id="mapTutorialDots"></div>
+            <div id="mapTutorialDesc"></div>
+            <div id="mapTutCanvasSlot"></div>
+        </div>
+        <div id="experimentIntroScreen"><button id="toExperimentBtn"></button></div>
+        <div id="phase2IntroScreen"><button id="toPhase2StartBtn"></button></div>
+        <div id="practiceIntroScreen"></div>
+        <div id="observerPracticeIntroScreen"><button id="toObserverPracticeBtn"></button></div>
+        <button id="toPracticeBtn"></button>
+        <button id="practiceBtn"></button>
+        <div id="practiceOver">
+            <span id="practiceScore"></span>
+            <p id="practiceFailMsg"></p>
+            <button id="retryPracticeBtn"></button>
+            <button id="startExperimentBtn"></button>
+        </div>
+        <div class="experiment-panel" id="experimentPanel">
+            <div class="trial-order" id="trialOrder"></div>
+        </div>
+        <div class="condition-selector" id="conditionSelector">
+            <select id="conditionSelect"><option value="">--</option></select>
+            <span class="condition-status" id="conditionStatus"></span>
+        </div>
+        <button id="setParticipantBtn"></button>
+        <div class="game-over" id="gameOver">
+            <p></p><p></p>
+            <span id="finalScore"></span>
+            <button id="toQuestionnaire"></button>
+        </div>
+    </div>
+
+    <!-- ゲーム本体（本実験と同じファイル。順番が大事） -->
+    <script src="js/config.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/constants.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/drawing.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/agent.js"></script>
+    <script src="js/guide_salience.js"></script>
+    <script src="js/observer.js"></script>
+    <script src="js/orders.js"></script>
+    <script src="js/game.js"></script>
+    <!-- Salience Check の流れ -->
+    <script>document.write('<script src="' + SC_SELF + 'salience_check.js"><\/script>');</script>
+</body>
+</html>

@@ -1,0 +1,264 @@
+1
+00:00:00,160 --> 00:00:04,480
+Hello everyone. Today I'll be talking
+
+2
+00:00:02,320 --> 00:00:07,200
+about trust spillover between multiple
+
+3
+00:00:04,480 --> 00:00:09,280
+AI agents in cooperative games. The key
+
+4
+00:00:07,200 --> 00:00:11,519
+question is when you play a game with
+
+5
+00:00:09,280 --> 00:00:14,639
+two different AIs, does your trust in
+
+6
+00:00:11,519 --> 00:00:16,480
+one affect your trust in the other?
+
+7
+00:00:14,639 --> 00:00:18,960
+Modern games increasingly feature
+
+8
+00:00:16,480 --> 00:00:21,760
+multiple AI agents in different roles?
+
+9
+00:00:18,960 --> 00:00:23,840
+For example, in Mobus, you might have AI
+
+10
+00:00:21,760 --> 00:00:26,320
+teammates fighting alongside you and an
+
+11
+00:00:23,840 --> 00:00:28,720
+AI coach giving you strategic advice.
+
+12
+00:00:26,320 --> 00:00:31,119
+But most research on trust in human AI
+
+13
+00:00:28,720 --> 00:00:34,320
+teaming only looks at one human and one
+
+14
+00:00:31,119 --> 00:00:36,559
+AI. So we don't know when multiple AIs
+
+15
+00:00:34,320 --> 00:00:39,440
+with different roles coexist, how does
+
+16
+00:00:36,559 --> 00:00:42,320
+trust propagate between them?
+
+17
+00:00:39,440 --> 00:00:44,480
+To investigate this, we used Overcooked,
+
+18
+00:00:42,320 --> 00:00:47,039
+a cooperative cooking game. The human
+
+19
+00:00:44,480 --> 00:00:49,760
+player works with two AIs. The teammate
+
+20
+00:00:47,039 --> 00:00:51,920
+AI, shown in pink, cooks alongside you
+
+21
+00:00:49,760 --> 00:00:55,039
+in the kitchen. It directly affects your
+
+22
+00:00:51,920 --> 00:00:57,360
+gameplay. The guide AI shown in yellow
+
+23
+00:00:55,039 --> 00:00:59,520
+watches the game and provides textbased
+
+24
+00:00:57,360 --> 00:01:01,520
+advice at the top of the screen like
+
+25
+00:00:59,520 --> 00:01:04,159
+deliver the salad to the counter. We
+
+26
+00:01:01,520 --> 00:01:07,119
+manipulated each AI's quality high or
+
+27
+00:01:04,159 --> 00:01:10,080
+low in a 2x two within subjects design
+
+28
+00:01:07,119 --> 00:01:12,400
+with 23 participants.
+
+29
+00:01:10,080 --> 00:01:14,159
+Here you can see actual gameplay. The
+
+30
+00:01:12,400 --> 00:01:16,159
+player on the left side controls the
+
+31
+00:01:14,159 --> 00:01:18,640
+blue character chopping and plating
+
+32
+00:01:16,159 --> 00:01:21,119
+ingredients. The teammate AI on the
+
+33
+00:01:18,640 --> 00:01:22,799
+right side is independently cooking. You
+
+34
+00:01:21,119 --> 00:01:25,439
+can see it picking up ingredients and
+
+35
+00:01:22,799 --> 00:01:27,520
+moving around. And at the top, the guide
+
+36
+00:01:25,439 --> 00:01:30,080
+AI is displaying advice about what
+
+37
+00:01:27,520 --> 00:01:32,560
+action to take next. Each trial lasted
+
+38
+00:01:30,080 --> 00:01:35,119
+90 seconds and participants completed
+
+39
+00:01:32,560 --> 00:01:38,240
+all four conditions.
+
+40
+00:01:35,119 --> 00:01:40,320
+We found two main results. First, trust
+
+41
+00:01:38,240 --> 00:01:42,880
+spillover was asymmetric. When the
+
+42
+00:01:40,320 --> 00:01:45,360
+teammate AI was competent, participants
+
+43
+00:01:42,880 --> 00:01:47,439
+also trusted the guide AI more, even
+
+44
+00:01:45,360 --> 00:01:50,240
+though the guide AI's accuracy hadn't
+
+45
+00:01:47,439 --> 00:01:52,799
+changed. But the reverse did not happen.
+
+46
+00:01:50,240 --> 00:01:55,600
+The guide AI's accuracy had zero effect
+
+47
+00:01:52,799 --> 00:01:57,920
+on trust in the teammate AI. So trust
+
+48
+00:01:55,600 --> 00:02:01,200
+flows one way from the visible
+
+49
+00:01:57,920 --> 00:02:03,360
+actionoriented AI to the advisory AI.
+
+50
+00:02:01,200 --> 00:02:05,759
+Second, the mere presence of the guide
+
+51
+00:02:03,360 --> 00:02:07,840
+AI improved perceived operability and
+
+52
+00:02:05,759 --> 00:02:09,840
+game scores regardless of whether its
+
+53
+00:02:07,840 --> 00:02:11,920
+advice was accurate or not. This
+
+54
+00:02:09,840 --> 00:02:14,080
+suggests that even an imperfect advisory
+
+55
+00:02:11,920 --> 00:02:16,720
+AI can serve as a kind of cognitive
+
+56
+00:02:14,080 --> 00:02:19,200
+support during game play.
+
+57
+00:02:16,720 --> 00:02:21,599
+To summarize, three takeaways for game
+
+58
+00:02:19,200 --> 00:02:23,840
+designers. First, the quality of the
+
+59
+00:02:21,599 --> 00:02:26,239
+teammate AI shapes trust in the entire
+
+60
+00:02:23,840 --> 00:02:29,280
+system. So, prioritize your execution
+
+61
+00:02:26,239 --> 00:02:32,160
+AI. Second, a guide AI can facilitate
+
+62
+00:02:29,280 --> 00:02:34,239
+gameplay just by being there. And third,
+
+63
+00:02:32,160 --> 00:02:36,560
+aligning the quality across AIs
+
+64
+00:02:34,239 --> 00:02:38,640
+increases the sense of team cohesion.
+
+65
+00:02:36,560 --> 00:02:41,519
+That's all for my presentation. Thank
+
+66
+00:02:38,640 --> 00:02:41,519
+you for listening.
+

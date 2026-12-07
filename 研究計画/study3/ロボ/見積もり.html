@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ひょっこりシェフ 見積もり</title>
+<style>
+  :root { --bg: #f5f0e8; --ink: #23263a; --muted: #5b6078; --line: #d9cfbd; --card: #fff;
+          --ok: #2e9e6a; --est: #8a8f99; --accent: #c98a00; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Yu Gothic UI", "Meiryo", sans-serif; line-height: 1.7; }
+  main { max-width: 1100px; margin: 0 auto; padding: 28px 16px 48px; }
+  h1 { margin: 0 0 4px; font-size: 26px; }
+  h2 { font-size: 20px; margin: 36px 0 10px; }
+  .meta { color: var(--muted); margin: 0 0 6px; font-size: 14px; }
+  a { color: #2f6fb8; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 20px 0 8px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card .label { font-size: 13px; color: var(--muted); }
+  .card .value { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .card .sub { font-size: 12.5px; color: var(--muted); }
+  .card.total { border: 2px solid var(--accent); }
+  .card.total .value { color: #a87200; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13.5px; color: var(--muted); margin: 8px 0 0; }
+  .tbl { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 14px; }
+  th, td { padding: 9px 12px; border-bottom: 1px solid #eee6d8; text-align: left; vertical-align: top; }
+  th { background: #faf6ee; font-size: 13px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+  td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  td.c { text-align: center; white-space: nowrap; }
+  tr.sum td { font-weight: 800; background: #fff8e6; border-bottom: 0; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #fff; border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
+  .tag.ok { background: var(--ok); } .tag.est { background: var(--est); }
+  .why { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  ul li { margin-bottom: 4px; }
+  .nav { font-size: 14px; margin-bottom: 14px; }
+  @media print { body { background: #fff; } .nav { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="nav"><a href="index.html">← 図面集に戻る</a>　|　<a href="要件定義書.md">要件定義書.md</a>　|　<a href="見積もり.md">見積もり.md（同じ内容）</a>　|　<a href="旧_強化版/見積もり.html">詳細版の見積もり（旧）</a></div>
+  <h1>ひょっこりシェフ（仮）見積もり（簡単版）</h1>
+  <p class="meta">作成日 2026-12-01 ／ Arduino Uno＋サーボ RB90＋棒＋紙の顔、1台分</p>
+
+  <div class="cards">
+    <div class="card total"><div class="label">A. 必須（Arduino Uno・サーボ RB90・ブレッドボードは手持ち）</div><div class="value">約 2,000〜4,700円</div><div class="sub">2,000〜4,700円</div></div>
+    <div class="card"><div class="label">B. 任意（外部電源・予備サーボ）</div><div class="value">約 1,600〜3,800円</div><div class="sub">1,550〜3,800円</div></div>
+  </div>
+  <div class="legend">
+    <span><span class="tag ok">確認済み</span> 国内の販売ページで税込価格を確認</span>
+    <span><span class="tag est">見積もり</span> 相場からの推定</span>
+  </div>
+
+  <h2>A. 必須</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>部品</th><th>用途</th><th>数量</th><th>金額の目安</th><th>根拠</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Arduino Uno</td><td>PC から指令を受け、サーボを動かす</td><td class="c">1</td><td class="num"><b>0円（手持ち）</b></td><td><span class="why">参考：買う場合 Uno R4 Minima 3,850円（スイッチサイエンス、確認済み）</span></td></tr>
+      <tr><td>2</td><td>サーボ RB90（茶・赤・黄の線）</td><td>レバーを 180° 回す</td><td class="c">1</td><td class="num"><b>0円（手持ち）</b></td><td><span class="why">ブレッドボードも手持ち</span></td></tr>
+      <tr><td>3</td><td>ジャンパー線（オス–メス・オス–オス）</td><td>Arduino とサーボをつなぐ</td><td class="c">数本</td><td class="num">300〜500円</td><td><span class="tag est">見積もり</span></td></tr>
+      <tr><td>4</td><td>USB ケーブル（R4 は USB-C、R3 は USB-B）</td><td>PC と Arduino をつなぐ</td><td class="c">1</td><td class="num">0〜500円</td><td><span class="tag est">見積もり</span><span class="why">手持ちで可</span></td></tr>
+      <tr><td>5</td><td>塩ビパイプ（内径 13 mm、1 m 物を切る）</td><td>棒のガイド</td><td class="c">1</td><td class="num">300〜500円</td><td><span class="tag est">見積もり</span><span class="why">ホームセンター</span></td></tr>
+      <tr><td>6</td><td>木の丸棒（φ8 mm、90 cm 物を切る）</td><td>顔を付ける棒</td><td class="c">1</td><td class="num">100〜300円</td><td><span class="tag est">見積もり</span><span class="why">ホームセンター・100円ショップ</span></td></tr>
+      <tr><td>7</td><td>レバーとリンクの材料（プラ板・アイスの棒・針金）</td><td>回転を上下の動きに変える</td><td class="c">一式</td><td class="num">300〜500円</td><td><span class="tag est">見積もり</span></td></tr>
+      <tr><td>8</td><td>小ネジ・ナット（M2〜M3）</td><td>リンクの両端を回るように留める</td><td class="c">一式</td><td class="num">300〜600円</td><td><span class="tag est">見積もり</span></td></tr>
+      <tr><td>9</td><td>取り付け板（MDF 3 mm やプラ板、A4 程度）</td><td>部品をまとめる</td><td class="c">1</td><td class="num">200〜500円</td><td><span class="tag est">見積もり</span></td></tr>
+      <tr><td>10</td><td>強力両面テープ・結束バンド</td><td>板をモニターに、パイプを板に固定</td><td class="c">一式</td><td class="num">500〜1,000円</td><td><span class="tag est">見積もり</span></td></tr>
+      <tr><td>11</td><td>厚紙（ケント紙・白ボール紙）</td><td>顔と帽子</td><td class="c">少し</td><td class="num">0〜300円</td><td><span class="tag est">見積もり</span><span class="why">顔はマスコット画像を印刷</span></td></tr>
+      <tr class="sum"><td></td><td colspan="3">小計</td><td class="num">2,000〜4,700円</td><td></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>B. 任意（必要になったら）</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>部品</th><th>用途</th><th>数量</th><th>金額の目安</th><th>根拠</th></tr></thead>
+    <tbody>
+      <tr><td>12</td><td>9V ACアダプター（中心プラス、Arduino の DC ジャック用）</td><td>サーボが動くと Arduino がリセットされるとき（USB と併用）</td><td class="c">1</td><td class="num">1,000〜1,500円</td><td><span class="tag est">見積もり</span></td></tr>
+      <tr><td>13</td><td>電解コンデンサ 470 µF</td><td>サーボの電源の揺れ対策</td><td class="c">1</td><td class="num">50〜100円</td><td><span class="tag est">見積もり</span></td></tr>
+      <tr><td>14</td><td>予備のサーボ（RB90 か、同じ大きさの 9g サーボ。例: SG90）</td><td>故障・個体差（音の小さい個体を選ぶ）対策</td><td class="c">2</td><td class="num">500〜2,200円</td><td><span class="tag ok">確認済み</span><span class="why">SG90 の単価（¥246〜¥1,053.80）× 2</span></td></tr>
+      <tr class="sum"><td></td><td colspan="3">小計</td><td class="num">1,550〜3,800円</td><td></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>メモ</h2>
+  <ul>
+    <li>9g クラスの小型サーボは個体によって音やガタつきの差が大きい。予備を用意して、<b>静かな個体を使う</b>と安心。</li>
+    <li>3Dプリンターは不要。工具はカッター、のこぎり（パイプと丸棒を切る）、ドライバー、ドリル（板とレバーの穴あけ）程度。</li>
+    <li>詳細版（約 3.6〜5.9 万円）と比べて、1/10 以下の費用。</li>
+  </ul>
+
+  <h2>価格の出典（2026-11-30〜12-01 に検索）</h2>
+  <ul>
+    <li><a href="https://www.switch-science.com/products/9000">スイッチサイエンス：Arduino Uno R4 Minima</a></li>
+    <li><a href="https://waveshare.com/directory/currency/switch/currency/JPY/uenc/aHR0cHM6Ly93d3cud2F2ZXNoYXJlLmNvbS9wcm9kdWN0L3JvYm90aWNzL21vdG9ycy1zZXJ2b3Mvc2c5MC1zZXJ2by5odG0,">Waveshare：SG90 Micro Servo（円表示、予備の参考価格）</a></li>
+    <li><a href="https://jp.rs-online.com/web/p/educational-robot-motion-components/2153180">RS Components：Kitronik SG90（予備の参考価格）</a></li>
+  </ul>
+</main>
+</body>
+</html>

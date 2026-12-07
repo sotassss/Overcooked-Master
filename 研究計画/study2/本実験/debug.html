@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>[DEBUG] Salad Kitchen - 本番のみ</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        body {
+            background: #f5f0e8;
+        }
+        .debug-banner {
+            background: #e74c3c;
+            color: #fff;
+            text-align: center;
+            padding: 4px 0;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        .debug-options {
+            margin: 16px 0;
+            padding: 12px;
+            background: #ffeaa7;
+            border-radius: 8px;
+            text-align: left;
+            display: inline-block;
+        }
+        .debug-options label {
+            display: block;
+            margin: 6px 0;
+            cursor: pointer;
+        }
+        .debug-options select {
+            margin-left: 8px;
+            padding: 4px 8px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="debug-banner">DEBUG MODE — 練習スキップ</div>
+    <h1 data-i18n="title">🥗 Overcooked協調タスク 🥗</h1>
+
+    <!-- デバッグ用: 現在の条件表示 -->
+    <div class="condition-display" id="conditionDisplay" style="display: none;"></div>
+
+    <div class="game-info">
+        <div class="timer" id="timer">⏱️ 制限時間: 90秒</div>
+        <div class="score" id="score">🏆 獲得スコア: 0点</div>
+    </div>
+
+    <div class="top-row">
+        <div class="advice-box" id="adviceBox">
+            <h3 data-i18n="adviceHeader">💡 アドバイス:</h3>
+            <div class="advice-content" id="adviceContent"></div>
+        </div>
+        <div class="guide-avatar" id="guideAvatar"><div class="guide-halo"></div><img src="images/agent_yellow.png" class="mascot-icon" alt="アドバイスAI"></div>
+    </div>
+
+    <div class="game-container">
+        <canvas id="gameCanvas" width="800" height="500"></canvas>
+    </div>
+
+    <div class="info-bar">
+        <div class="info-panel">
+            <div class="info-panel-title" data-i18n="controls.title">操作方法</div>
+            <div class="info-panel-body">
+                <div class="controls-panel">
+                    <div class="control-group">
+                        <div class="control-label" data-i18n="controls.move">・移動</div>
+                        <div class="control-keys">
+                            <span class="key">↑</span><span class="key">↓</span><span class="key">←</span><span class="key">→</span>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label" data-i18n="controls.action">・アクション</div>
+                        <div class="control-desc" data-i18n="controls.actionDesc">方向キー2度押し</div>
+                        <div class="control-sub" data-i18n="controls.actionSub">取る/置く/切る/提供</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <div class="info-panel-title" data-i18n="legend.title">凡例</div>
+            <div class="info-panel-body">
+                <div class="legend">
+                    <div class="legend-tile shelf">
+                        <img src="images/FreshTomato.png" class="legend-tile-icon">
+                        <span class="legend-tile-label" data-i18n="legend.tomato">トマト</span>
+                    </div>
+                    <div class="legend-tile shelf">
+                        <img src="images/FreshLettuce.png" class="legend-tile-icon">
+                        <span class="legend-tile-label" data-i18n="legend.lettuce">レタス</span>
+                    </div>
+                    <div class="legend-tile shelf">
+                        <img src="images/plate.png" class="legend-tile-icon">
+                        <span class="legend-tile-label" data-i18n="legend.plate">皿</span>
+                    </div>
+                    <div class="legend-tile shelf">
+                        <div class="legend-salad-stack">
+                            <img src="images/plate.png" class="legend-tile-icon salad-plate">
+                            <img src="images/ChoppedLettuce-ChoppedTomato.png" class="legend-tile-icon salad-topping">
+                        </div>
+                        <span class="legend-tile-label" data-i18n="legend.salad">完成サラダ</span>
+                    </div>
+                    <div class="legend-tile shelf">
+                        <img src="images/cutboard.png" class="legend-tile-icon">
+                        <span class="legend-tile-label" data-i18n="legend.cuttingBoard">まな板</span>
+                    </div>
+                    <div class="legend-tile shelf">
+                        <img src="images/goal.png" class="legend-tile-icon">
+                        <span class="legend-tile-label" data-i18n="legend.serving">提供口</span>
+                    </div>
+                    <div class="legend-tile shelf">
+                        <img src="images/garbage.png" class="legend-tile-icon">
+                        <span class="legend-tile-label" data-i18n="legend.trash">ゴミ箱</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="orderList" style="display: none;"></div>
+
+    <!-- タイトル画面（デバッグ用簡略版） -->
+    <div class="screen" id="titleScreen">
+        <div class="screen-content">
+            <h2>デバッグ: 本番のみ実行</h2>
+            <div class="debug-options">
+                <label>
+                    <input type="radio" name="debugMode" value="single" checked>
+                    単一条件を指定:
+                    <select id="debugConditionSelect">
+                        <option value="">読込中...</option>
+                    </select>
+                </label>
+                <label>
+                    <input type="radio" name="debugMode" value="latin">
+                    ラテン方格順（練習スキップ）
+                </label>
+            </div>
+            <input type="hidden" id="participantId" value="99">
+            <button class="btn" id="toNextBtn">本番開始</button>
+        </div>
+    </div>
+
+    <!-- ダミー要素（JSエラー回避用） -->
+    <div id="flowScreen" style="display: none;"><button id="toFlowNextBtn"></button></div>
+    <div id="tutorialScreen" style="display: none;">
+        <button id="tutorialNextBtn"></button>
+        <button id="tutorialPrevBtn"></button>
+        <div id="tutorialDots"></div>
+        <div id="tutorialDesc"></div>
+        <div id="tutMockInfo"><div id="tutMockTimer"></div><div id="tutMockScore"></div></div>
+        <div id="tutMockAdvice"></div>
+        <div id="tutMockGame"></div>
+        <div id="tutMockInfobar"></div>
+    </div>
+    <div id="mapTutorialScreen" style="display: none;">
+        <button id="mapTutorialNextBtn"></button>
+        <button id="mapTutorialPrevBtn"></button>
+        <div id="mapTutorialDots"></div>
+        <div id="mapTutorialDesc"></div>
+        <div id="mapTutCanvasSlot"></div>
+    </div>
+    <div id="experimentIntroScreen" style="display: none;"><button id="toExperimentBtn"></button></div>
+    <div id="phase1IntroScreen" style="display: none;"><button id="toPhase1StartBtn"></button></div>
+    <div id="phase2IntroScreen" style="display: none;"><button id="toPhase2StartBtn"></button></div>
+    <div id="practiceIntroScreen" style="display: none;"></div>
+    <div id="observerPracticeIntroScreen" style="display: none;"><button id="toObserverPracticeBtn"></button></div>
+    <button id="toPracticeBtn" style="display: none;"></button>
+    <button id="practiceBtn" style="display: none;"></button>
+    <div id="practiceOver" style="display: none;">
+        <span id="practiceScore"></span>
+        <p id="practiceFailMsg" style="display: none;"></p>
+        <button id="retryPracticeBtn" style="display: none;"></button>
+        <button id="startExperimentBtn" style="display: none;"></button>
+    </div>
+
+    <!-- 本番画面 -->
+    <div class="screen" id="experimentScreen" style="display: none;">
+        <div class="screen-content">
+            <h2>本番</h2>
+            <div class="trial-info" id="trialInfo">
+                <span class="trial-progress" id="trialProgress"></span>
+                <span class="trial-condition" id="trialCondition" style="display: none;"></span>
+            </div>
+            <button class="btn" id="startBtn">🎮 ゲーム開始</button>
+        </div>
+    </div>
+
+    <!-- 非表示の内部要素 -->
+    <div class="experiment-panel" id="experimentPanel" style="display: none;">
+        <div class="trial-order" id="trialOrder" style="display: none !important;"></div>
+    </div>
+    <div class="condition-selector" id="conditionSelector" style="display: none;">
+        <select id="conditionSelect"><option value="">--</option></select>
+        <span class="condition-status" id="conditionStatus"></span>
+    </div>
+    <button id="setParticipantBtn" style="display: none;"></button>
+
+    <!-- 本番終了画面 -->
+    <div class="game-over" id="gameOver" style="display: none;">
+        <p><b>終了です！お疲れ様でした！</b></p>
+        <p><b>最終スコア: <span id="finalScore">0</span>点</b></p>
+        <button class="btn" id="toQuestionnaire">📝 アンケートへ</button>
+    </div>
+
+    <!-- JavaScript files (index.htmlと同じ相対パス) -->
+    <script src="js/config.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/constants.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/drawing.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/agent.js"></script>
+    <script src="js/guide_salience.js"></script>
+    <script src="js/observer.js"></script>
+    <script src="js/orders.js"></script>
+    <script src="js/game.js"></script>
+
+    <script>
+    // === デバッグ用: 練習をスキップして本番のみ実行 ===
+
+    // デバッグ条件セレクターを条件リストで更新
+    function fillConditionSelect(conditions) {
+        const sel = document.getElementById('debugConditionSelect');
+        sel.innerHTML = '';
+        for (const c of conditions) {
+            if (c.id === 5) continue; // 練習用条件は除外
+            const opt = document.createElement('option');
+            opt.value = c.id;
+            opt.textContent = c.label;
+            sel.appendChild(opt);
+        }
+    }
+
+    (async function populateDebugConditions() {
+        try {
+            const res = await fetch(API_BASE + '/conditions');
+            if (!res.ok) throw new Error(res.status);
+            const data = await res.json();
+            fillConditionSelect(data.conditions);
+        } catch (e) {
+            console.warn('条件リスト取得失敗(サーバー未起動?)、ローカルJSONにフォールバック:', e);
+            try {
+                const res = await fetch('server/condition.json');
+                if (res.ok) {
+                    const data = await res.json();
+                    fillConditionSelect(data.conditions);
+                    return;
+                }
+            } catch (_) {}
+            // フォールバックも失敗した場合は静的リスト
+            fillConditionSelect([
+                { id: 1, label: 'C1: Task高×Observer高 (TH-OH)' },
+                { id: 2, label: 'C2: Task高×Observer低 (TH-OL)' },
+                { id: 3, label: 'C3: Task低×Observer高 (TL-OH)' },
+                { id: 4, label: 'C4: Task低×Observer低 (TL-OL)' },
+                { id: 6, label: 'BL1: Task高のみ (Baseline)' },
+                { id: 7, label: 'BL2: Task低のみ (Baseline)' },
+                { id: 8, label: '試行0: Task高×Observer無し (ウォームアップ)' },
+            ]);
+        }
+    })();
+
+    // onSetParticipant を上書き: 練習をスキップ
+    // addEventListener で渡された元の関数参照を差し替えるため、リスナーを貼り直す
+    const btn = document.getElementById('toNextBtn');
+    btn.removeEventListener('click', onSetParticipant);
+    onSetParticipant = async function() {
+        const pid = 99;
+        const input = document.getElementById('participantId');
+        input.value = pid;
+
+        const mode = document.querySelector('input[name="debugMode"]:checked').value;
+
+        if (mode === 'single') {
+            const condId = parseInt(document.getElementById('debugConditionSelect').value, 10);
+            if (isNaN(condId)) {
+                alert('条件を選択してください');
+                return;
+            }
+            participantId = pid;
+
+            latinTrials = [{ trial: 1, condition: condId, label: '', has_observer: true }];
+            currentTrialIndex = 0;
+
+            try {
+                const res = await fetch(API_BASE + '/conditions');
+                if (res.ok) {
+                    const data = await res.json();
+                    const c = data.conditions.find(c => c.id === condId);
+                    if (c) {
+                        latinTrials[0].label = c.label;
+                        latinTrials[0].has_observer = c.has_observer !== false;
+                        latinTrials[0].db_condition = c.db_condition || condId;
+                    }
+                }
+            } catch (e) {}
+
+            document.getElementById('titleScreen').style.display = 'none';
+            practiceCompleted = true;
+            await applyTrialCondition();
+            await showExperimentScreen();
+        } else {
+            participantId = pid;
+
+            try {
+                const res = await fetch(API_BASE + '/latin/' + pid);
+                if (!res.ok) throw new Error('latin fetch failed');
+                const data = await res.json();
+                latinTrials = data.trials;
+                currentTrialIndex = 0;
+
+                document.getElementById('titleScreen').style.display = 'none';
+                practiceCompleted = true;
+                await applyTrialCondition();
+                await showExperimentScreen();
+            } catch (e) {
+                console.error('ラテン方格取得エラー:', e);
+                alert('ラテン方格の取得に失敗しました');
+            }
+        }
+    };
+    btn.addEventListener('click', onSetParticipant);
+    </script>
+</body>
+</html>

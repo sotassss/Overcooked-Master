@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ひょっこりシェフ 見積もり</title>
+<style>
+  :root { --bg: #f5f0e8; --ink: #23263a; --muted: #5b6078; --line: #d9cfbd; --card: #fff;
+          --ok: #2e9e6a; --conv: #3a86d9; --est: #8a8f99; --accent: #c98a00; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Yu Gothic UI", "Meiryo", sans-serif; line-height: 1.7; }
+  main { max-width: 1100px; margin: 0 auto; padding: 28px 16px 48px; }
+  h1 { margin: 0 0 4px; font-size: 26px; }
+  h2 { font-size: 20px; margin: 36px 0 10px; }
+  .meta { color: var(--muted); margin: 0 0 6px; font-size: 14px; }
+  a { color: #2f6fb8; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 20px 0 8px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card .label { font-size: 13px; color: var(--muted); }
+  .card .value { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .card .sub { font-size: 12.5px; color: var(--muted); }
+  .card.total { border: 2px solid var(--accent); }
+  .card.total .value { color: #a87200; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13.5px; color: var(--muted); margin: 8px 0 0; }
+  .tbl { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 14px; }
+  th, td { padding: 9px 12px; border-bottom: 1px solid #eee6d8; text-align: left; vertical-align: top; }
+  th { background: #faf6ee; font-size: 13px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+  td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  td.c { text-align: center; white-space: nowrap; }
+  tr.sum td { font-weight: 800; background: #fff8e6; border-bottom: 0; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #fff; border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
+  .tag.ok { background: var(--ok); } .tag.conv { background: var(--conv); } .tag.est { background: var(--est); }
+  .why { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .note { font-size: 13.5px; color: var(--muted); margin: 8px 0 0; }
+  ol li, ul li { margin-bottom: 4px; }
+  .nav { font-size: 14px; margin-bottom: 14px; }
+  @media print { body { background: #fff; } .nav { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="nav"><a href="index.html">← 図面集に戻る</a>　|　<a href="要件定義書.md">要件定義書.md</a>　|　<a href="見積もり.md">見積もり.md（同じ内容）</a></div>
+  <h1>ひょっこりシェフ（仮）見積もり</h1>
+  <p class="meta">作成日 2026-11-30 ／ 垂直スライド式、1台分 ／ 為替の仮定：1ドル ≈ 150円、1ユーロ ≈ 160円、1ポンド ≈ 190円（作成時点のレートは未確認）</p>
+
+  <div class="cards">
+    <div class="card"><div class="label">A. 必須（1軸で動く最小構成）</div><div class="value">2.1〜3.4 万円</div><div class="sub">20,539〜33,739円</div></div>
+    <div class="card"><div class="label">B. 追加（首振り・検証・予備）</div><div class="value">1.5〜2.5 万円</div><div class="sub">騒音計なしなら 1.2〜2.0 万円</div></div>
+    <div class="card total"><div class="label">合計（A＋B）</div><div class="value">3.6〜5.9 万円</div><div class="sub">騒音計なしなら 3.3〜5.4 万円</div></div>
+  </div>
+  <div class="legend">
+    <span><span class="tag ok">確認済み</span> 国内の販売ページで税込価格を確認</span>
+    <span><span class="tag conv">海外換算</span> 海外ストアの価格を円に換算（送料・関税は含まない）</span>
+    <span><span class="tag est">見積もり</span> 相場からの推定</span>
+  </div>
+
+  <h2>A. 必須（1軸で動く最小構成）</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>部品</th><th>用途</th><th>数量</th><th>金額の目安</th><th>根拠</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>制御基板 ROBOTIS OpenRB-150</td><td>PCとの通信、サーボと液晶の制御</td><td class="c">1</td><td class="num">4,000〜7,000円</td><td><span class="tag conv">海外換算</span><span class="why">ドイツ Funduino で €42.77（税込・送料別）</span></td></tr>
+      <tr><td>2</td><td>上下用サーボ DYNAMIXEL XL330-M077-T（高速型）</td><td>顔を上下に動かす</td><td class="c">1</td><td class="num">4,000〜6,000円</td><td><span class="tag conv">海外換算</span><span class="why">ROBOTIS US で $27.49（売り切れ表示）、英国 Robosavvy で £22.67</span></td></tr>
+      <tr><td>3</td><td>1.28インチ丸型LCD（Waveshare、GC9A01、240×240、表示部 φ32.4 mm）</td><td>顔の表示</td><td class="c">1</td><td class="num"><b>2,739円</b></td><td><span class="tag ok">確認済み</span><span class="why">スイッチサイエンス、税込。時期により在庫切れ</span></td></tr>
+      <tr><td>4</td><td>リニアガイド MGN9（レール 約150 mm＋ブロック1個）</td><td>支柱をまっすぐ上下させる</td><td class="c">1組</td><td class="num">2,000〜4,000円</td><td><span class="tag est">見積もり</span><span class="why">互換品。ミスミ等の純正品は 5,000〜10,000円程度</span></td></tr>
+      <tr><td>5</td><td>ラック＆ピニオン（モジュール1、POM製。ピニオン24歯、ラック 約150 mm）</td><td>回転を上下の動きに変える</td><td class="c">1組</td><td class="num">2,500〜4,000円</td><td><span class="tag est">見積もり</span><span class="why">小原歯車などの規格品</span></td></tr>
+      <tr><td>6</td><td>ホールセンサー＋小型ネオジム磁石</td><td>隠れ位置にいるかの確認</td><td class="c">1組</td><td class="num">300〜500円</td><td><span class="tag est">見積もり</span></td></tr>
+      <tr><td>7</td><td>非常停止ボタン（赤、押すと固定されるタイプ）</td><td>サーボの電源を物理的に切る</td><td class="c">1</td><td class="num">1,000〜2,000円</td><td><span class="tag est">見積もり</span></td></tr>
+      <tr><td>8</td><td>USB-C PD トリガー基板（5 V）＋ 5 V 3 A ACアダプター</td><td>サーボ用の電源</td><td class="c">1</td><td class="num">1,500〜3,000円</td><td><span class="tag est">見積もり</span></td></tr>
+      <tr><td>9</td><td>3Dプリント用の樹脂（PLA／PETG）</td><td>頭部、帽子、支柱、カバー</td><td class="c">一式</td><td class="num">約1,000円</td><td><span class="tag est">見積もり</span><span class="why">研究室の3Dプリンターを使う前提</span></td></tr>
+      <tr><td>10</td><td>取り付け金具（VESAネジ、M4ボルト）</td><td>モニター背面への固定</td><td class="c">一式</td><td class="num">500〜1,500円</td><td><span class="tag est">見積もり</span></td></tr>
+      <tr><td>11</td><td>配線、ネジ類（M2／M2.5）、防音用フェルト</td><td></td><td class="c">一式</td><td class="num">1,000〜2,000円</td><td><span class="tag est">見積もり</span></td></tr>
+      <tr class="sum"><td></td><td colspan="3">小計</td><td class="num">20,539〜33,739円</td><td>約 2.1〜3.4 万円</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>B. 追加（必要になったら）</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>部品</th><th>用途</th><th>数量</th><th>金額の目安</th><th>根拠</th></tr></thead>
+    <tbody>
+      <tr><td>12</td><td>首振り用サーボ DYNAMIXEL XL330-M288-T</td><td>首をかしげる動き（フェーズ2、FR-06）</td><td class="c">1</td><td class="num">4,000〜6,000円</td><td><span class="tag est">見積もり</span><span class="why">M077 と同程度の価格帯</span></td></tr>
+      <tr><td>13</td><td>フォトダイオード（光センサーモジュール）</td><td>画面表示とロボットの動きのずれを測る（NFR-04）</td><td class="c">1</td><td class="num">300〜1,000円</td><td><span class="tag est">見積もり</span></td></tr>
+      <tr><td>14</td><td>騒音計（研究室にない場合）</td><td>動作音の確認（NFR-05）</td><td class="c">1</td><td class="num">3,000〜5,000円</td><td><span class="tag est">見積もり</span></td></tr>
+      <tr><td>15</td><td>予備：上下用サーボ＋制御基板</td><td>実験期間中の故障対策</td><td class="c">各1</td><td class="num">8,000〜13,000円</td><td><span class="tag est">見積もり</span><span class="why">#1・#2 の合計</span></td></tr>
+      <tr class="sum"><td></td><td colspan="3">小計</td><td class="num">15,300〜25,000円</td><td>約 1.5〜2.5 万円（騒音計なしなら 1.2〜2.0 万円）</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>発注前に確認すること</h2>
+  <ol>
+    <li><b>#1・#2 の国内価格と在庫。</b>海外ストアでは売り切れの表示もあった。国内の ROBOTIS 代理店で見積もりを取るのが確実。海外から取り寄せる場合は、送料と届くまでの日数が加わる。</li>
+    <li><b>XL330-M077 の回転数とトルク。</b>120 mm を 0.3〜0.5 秒で動かせるかを仕様表で確認する（要件定義書 §8）。</li>
+    <li><b>#4・#5 は互換品か純正品か。</b>価格が2〜3倍変わる。試作なら互換品で十分。</li>
+    <li><b>3Dプリンター。</b>ない場合は外部の出力サービスで 5,000〜15,000円程度かかる（見積もり）。</li>
+    <li><b>研究費の費目。</b>消耗品か備品か（金額の区分）を、所属機関のルールで確認する。</li>
+  </ol>
+
+  <h2>価格の出典（2026-11-30 に検索）</h2>
+  <ul>
+    <li><a href="https://www.switch-science.com/products/7347">スイッチサイエンス：1.28インチ 丸型LCD（Waveshare）</a></li>
+    <li><a href="https://www.robotis.us/dynamixel-xl330-m077-t">ROBOTIS US：DYNAMIXEL XL330-M077-T</a></li>
+    <li><a href="https://robosavvy.co.uk/robotis-dynamixel-xl330-m077-t.html">Robosavvy：DYNAMIXEL XL330-M077-T</a></li>
+    <li><a href="https://funduinoshop.com/en/robotics/robotis/motoren/dynamixel-xl330-m077-t">Funduino：DYNAMIXEL XL330-M077-T</a></li>
+    <li><a href="https://funduinoshop.com/en/detail/index/sArticle/5333">Funduino：OpenRB-150</a></li>
+  </ul>
+  <p class="note">内容は 見積もり.md と同じ。どちらかを更新したら、もう一方も合わせて直すこと。</p>
+</main>
+</body>
+</html>

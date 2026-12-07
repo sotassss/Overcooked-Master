@@ -1,0 +1,98 @@
+{
+  "low_idle": {
+    "spectral_residual": {
+      "area_share": 0.0429,
+      "mass_share": 0.0705,
+      "lift": 1.645,
+      "nss_roi": 0.546,
+      "peak_in_roi": false
+    },
+    "itti_contrast": {
+      "area_share": 0.0429,
+      "mass_share": 0.0889,
+      "lift": 2.075,
+      "nss_roi": 0.891,
+      "peak_in_roi": false
+    },
+    "umsi": {
+      "area_share": 0.0429,
+      "mass_share": 0.1006,
+      "lift": 2.347,
+      "nss_roi": 1.063,
+      "peak_in_roi": true,
+      "class": "#0（0.54）"
+    }
+  },
+  "low_pop": {
+    "spectral_residual": {
+      "area_share": 0.0429,
+      "mass_share": 0.0715,
+      "lift": 1.669,
+      "nss_roi": 0.581,
+      "peak_in_roi": false
+    },
+    "itti_contrast": {
+      "area_share": 0.0429,
+      "mass_share": 0.0887,
+      "lift": 2.069,
+      "nss_roi": 0.889,
+      "peak_in_roi": false
+    },
+    "umsi": {
+      "area_share": 0.0429,
+      "mass_share": 0.0978,
+      "lift": 2.281,
+      "nss_roi": 1.005,
+      "peak_in_roi": true,
+      "class": "#0（0.55）"
+    }
+  },
+  "high_idle": {
+    "spectral_residual": {
+      "area_share": 0.0653,
+      "mass_share": 0.1278,
+      "lift": 1.958,
+      "nss_roi": 0.849,
+      "peak_in_roi": false
+    },
+    "itti_contrast": {
+      "area_share": 0.0653,
+      "mass_share": 0.1273,
+      "lift": 1.95,
+      "nss_roi": 0.78,
+      "peak_in_roi": false
+    },
+    "umsi": {
+      "area_share": 0.0653,
+      "mass_share": 0.2309,
+      "lift": 3.536,
+      "nss_roi": 1.819,
+      "peak_in_roi": true,
+      "class": "#0（0.66）"
+    }
+  },
+  "high_pop": {
+    "spectral_residual": {
+      "area_share": 0.0653,
+      "mass_share": 0.119,
+      "lift": 1.822,
+      "nss_roi": 0.737,
+      "peak_in_roi": false
+    },
+    "itti_contrast": {
+      "area_share": 0.0653,
+      "mass_share": 0.14,
+      "lift": 2.144,
+      "nss_roi": 0.955,
+      "peak_in_roi": false
+    },
+    "umsi": {
+      "area_share": 0.0653,
+      "mass_share": 0.2632,
+      "lift": 4.031,
+      "nss_roi": 2.133,
+      "peak_in_roi": true,
+      "class": "#0（0.60）"
+    }
+  }
+}

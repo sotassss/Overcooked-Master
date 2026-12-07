@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>アンケート - Overcooked協調タスク</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="questionnaire-wrapper">
+        <div class="questionnaire-container">
+            <h1>アンケート</h1>
+            <div class="experiment-info" id="experimentInfo"></div>
+            <p class="score-display" id="scoreDisplay"></p>
+
+        <!-- Progress indicator -->
+        <div class="step-indicator" id="stepIndicator">
+            <div class="step active" id="step1Indicator">
+                <img src="../images/agent_magenta.png" alt="CPU" class="step-icon">
+                <span class="step-label">質問1：CPU</span>
+            </div>
+            <div class="step-line" id="stepLine1"></div>
+            <div class="step" id="step2Indicator">
+                <img src="../images/agent_yellow.png" alt="アドバイスAI" class="step-icon">
+                <span class="step-label">質問2：アドバイスAI</span>
+            </div>
+            <div class="step-line" id="stepLine2"></div>
+            <div class="step" id="step3Indicator">
+                <span class="step-icon-text">PENS</span>
+                <span class="step-label">質問3：ゲーム体験</span>
+            </div>
+        </div>
+
+        <!-- Step 1: CPU Trust -->
+        <div id="step1" class="step-content">
+            <div class="section-header">質問1: CPUについて</div>
+            <div class="observer-intro">
+                <img src="../images/agent_magenta.png" alt="CPU" class="observer-icon">
+                <p class="description">この CPU について、以下の各項目にお答えください。</p>
+            </div>
+            <form id="form1">
+                <div id="magentaQuestions"></div>
+                <button type="submit" class="submit-btn">回答して次へ進む</button>
+            </form>
+        </div>
+
+        <!-- Step 2: Observer AI Trust -->
+        <div id="step2" class="step-content" style="display: none;">
+            <div class="section-header">質問2: アドバイスAIについて</div>
+            <div class="observer-intro">
+                <img src="../images/agent_yellow.png" alt="アドバイスAI" class="observer-icon">
+                <p class="description">画面上部にアドバイスを表示していた アドバイスAI について、以下の各項目にお答えください。</p>
+            </div>
+            <form id="form2">
+                <div id="observerQuestions"></div>
+                <button type="submit" class="submit-btn">回答して次へ進む</button>
+            </form>
+        </div>
+
+        <!-- Step 3: PENS -->
+        <div id="step3" class="step-content" style="display: none;">
+            <div class="section-header">質問3: ゲーム体験について（PENS）</div>
+            <p class="description" style="text-align: center; margin-bottom: 20px;">ゲームプレイ中の体験について、以下の各項目にお答えください。</p>
+            <form id="form3">
+                <div id="pensQuestions"></div>
+                <button type="submit" class="submit-btn">回答を送信する</button>
+            </form>
+        </div>
+
+        <!-- Thank you -->
+        <div id="thankYou" class="thank-you" style="display: none;">
+            <h2>お疲れ様でした！</h2>
+            <p>すべての回答が記録されました。ご協力ありがとうございました。</p>
+        </div>
+        </div>
+
+        <!-- 過去のスコア表示サイドバー（右側） -->
+        <div class="score-sidebar" id="scoreSidebar" style="display: none;">
+            <div class="score-sidebar-title">スコア履歴</div>
+            <div class="score-sidebar-list" id="scoreList"></div>
+        </div>
+    </div>
+
+    <script src="../js/config.js"></script>
+    <script src="questionnaire.js"></script>
+</body>
+</html>

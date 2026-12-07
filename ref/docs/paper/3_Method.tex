@@ -1,0 +1,173 @@
+\section{METHOD}
+
+\subsection{Experimental Design}
+We employed a $2 \times 2$ within-subjects factorial design manipulating Teammate AI ability (T+: high vs.\ T-: low) and Guide AI accuracy (G+: high vs.\ G-: low).
+These factors yielded four conditions (\textbf{T+/G+}, \textbf{T+/G-}, \textbf{T-/G+}, \textbf{T-/G-}).
+AI performance quality is a primary factor in trust formation~\cite{jacovi2021formalizing, zhao2021evaluation}, so manipulating AI ability enables inducing trust differences.
+Two baseline conditions without Guide AI (\textbf{T+/G0} and \textbf{T-/G0}) preceded the main experiment, serving as a manipulation check to confirm that ability differences produced distinguishable trust levels.
+
+A within-subjects design was chosen because trust in AI is strongly influenced by individual differences~\cite{hoff2015trust, lazar2017research}, and investigating trust spillover requires that the same participant experience varying combinations so that within-person trust fluctuations can be compared.
+
+\subsection{Game Design}
+\subsubsection{Overcooked Game Environment}
+
+We developed a web-based cooperative cooking game modeled after Overcooked (Figure~\ref{fig:teaser}a), a widely adopted platform for studying human--AI coordination~\cite{carroll2019utility, fontaine2021importance, strouse2021collaborating}.
+We chose Overcooked because task success depends directly on player--AI coordination, making Teammate AI ability differences immediately perceptible.
+Real-time decision-making also creates opportunities for Guide AI advice to influence action selection.
+Furthermore, the rules are intuitive regardless of gaming experience~\cite{ashktorab2020human}.
+
+The participant (blue character) and the Teammate AI (magenta character) cooperate on a split kitchen map to prepare and serve salads.
+We adopted the Asymmetric Advantages layout~\cite{carroll2019utility}, which requires strategic role division and ingredient passing, enabling examination of adaptation to partner capabilities.
+The map is divided into two zones by a central counter, and each agent can only move within its own zone.
+The salad preparation workflow (Figure~\ref{fig:salad_workflow}) consists of:
+(1)~obtain an ingredient (tomato or lettuce),
+(2)~chop it on a cutting board,
+(3)~combine the chopped ingredients,
+(4)~plate the salad, and
+(5)~deliver the plate to the serving counter.
+Each completed salad awards 20 points over a 90-second time limit, consistent with prior studies using 60--80 seconds~\cite{carroll2019utility, strouse2021collaborating}.
+Controls consist of arrow keys for movement and the space bar for interactions.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=.7\linewidth]{img/salad_workflow.png}
+    \caption{Salad preparation workflow. Players must chop both a tomato and a lettuce, combine them, plate the salad, and deliver it to the serving counter.}
+    \Description{A flowchart showing the five-step salad preparation process. Step 1: a whole tomato is chopped with a knife into sliced tomato. Step 2: a whole lettuce is chopped with a knife into sliced lettuce. Step 3: the chopped tomato and lettuce are combined into a salad. Step 4: the salad is placed on a plate. Step 5: the plated salad is delivered to the serving counter, indicated by a gold star icon.}
+    \label{fig:salad_workflow}
+\end{figure}
+
+\subsubsection{Teammate AI}
+
+The Teammate AI behavior is characterized by two components: decision quality (selecting appropriate subtasks) and execution quality (carrying out chosen tasks accurately).
+
+Decision quality is controlled by a Boltzmann policy~\cite{sutton2018reinforcement} with temperature parameter $\tau$.
+The probability of selecting subtask $i$ is:
+\begin{equation}
+  p_i = \frac{\exp(s_i \,/\, \tau)}{\sum_{j=1}^{n} \exp(s_j \,/\, \tau)}
+  \label{eq:boltzmann}
+\end{equation}
+where $s_i$ is the utility score.
+Low $\tau$ yields near-optimal subtask selection; high $\tau$ causes frequent suboptimal choices.
+Execution quality is controlled by four parameters: $p_{\mathrm{acc}}$ (accuracy), $p_{\mathrm{opt}}$ (optimal action rate), $p_{\mathrm{hes}}$ (hesitation rate), and $p_{\mathrm{det}}$ (detour rate).
+
+We conducted a pilot study ($N = 5$) with a 3 $\times$ 3 design crossing three levels of decision quality ($\tau$ = 3, 15, 35) and execution quality (high, medium, low).
+After each trial, participants rated perceived Teammate AI ability and completed a trust questionnaire~\cite{jian2000foundations}.
+We selected parameter combinations that maintained playable cooperation while producing distinguishable ability levels: \textbf{T+} ($\tau = 3$, $p_{\mathrm{acc}} = .92$, $p_{\mathrm{opt}} = .85$, $p_{\mathrm{hes}} = .05$, $p_{\mathrm{det}} = .05$) and \textbf{T-} ($\tau = 35$, $p_{\mathrm{acc}} = .40$, $p_{\mathrm{opt}} = .45$, $p_{\mathrm{hes}} = .45$, $p_{\mathrm{det}} = .25$).
+
+\subsubsection{Guide AI}
+
+The Guide AI monitors the game state and provides text-based advice displayed at the top of the screen, without directly participating in gameplay.
+This role separation enables examination of trust spillover between AI agents with distinct functions.
+
+The Guide AI generates advice based on a priority hierarchy, prioritizing in order: serving completed salads, plating chopped ingredients, chopping ingredients, and retrieving ingredients.
+Advice updates whenever the player performs an action (e.g., picking up or chopping an ingredient) and includes status updates (e.g., ``\textit{Teammate is chopping tomato}'') and action suggestions (e.g., ``\textit{You should get lettuce}'').
+In \textbf{G+} conditions, correct advice was presented verbatim ($p_{\mathrm{err}} = .00$).
+In \textbf{G-} conditions, ingredient references were swapped with $p_{\mathrm{err}} = .40$ probability (e.g., ``\textit{Teammate is chopping tomato}'' became ``\textit{Teammate is chopping lettuce}''), yielding 60\% reliability, below the 0.70 threshold at which automation becomes counterproductive~\cite{wickens2007imperfect}.
+Error frequency has been shown to influence trust in human-robot collaboration~\cite{vrst2025errors}.
+The error rate was calibrated through user testing to ensure distinguishable accuracy levels while maintaining playable cooperation.
+Syntactic structure was preserved to ensure errors reflected content inaccuracy rather than system malfunction.
+
+\subsection{Participants}
+
+We recruited 24 participants (16 male, 8 female; $M_{\mathrm{age}} = 23.6$, $SD = 2.3$) through social media.
+This sample size was determined based on a power analysis using G*Power~\cite{faul2007gpower} for a $2 \times 2$ repeated-measures design ($f = 0.25$, $\alpha = .05$, power $= .80$).
+Eligibility criteria were being 18 years or older, having normal color vision, and ability to operate a keyboard.
+Participants received approximately \$10 USD Amazon gift card for the 60-minute experiment.
+One participant was excluded due to a technical failure that prevented data recording, leaving 23 participants for analysis.
+The experimental protocol was approved by the institutional ethics committee.
+
+\subsection{Procedure}
+
+Participants signed an informed consent form without being told that AI ability and accuracy varied across conditions~\cite{orne1962social}.
+As shown in Figure~\ref{fig:procedure}, the experiment consisted of three phases.
+
+\begin{figure*}
+    \centering
+    \includegraphics[width=\textwidth]{img/experiment_procedure.png}
+    \caption{Experiment procedure. Condition order was counterbalanced using a Williams Design Latin Square.}
+    \Description{A horizontal timeline diagram showing the four-phase experiment procedure spanning approximately 60 minutes, bookended by consent and interview. Phase 0 (Tutorial): briefing on game controls and map overview with a screenshot of the game interface. Phase 1 (Practice): 60-second solo play requiring a score of at least 60 to proceed. Phase 2 (Baseline): three 90-second cooperative play trials with the Player and Teammate AI but no Guide AI advice, each followed by a questionnaire measuring trust in Teammate AI and PENS. Phase 3 (Experimental): four 90-second cooperative play trials with Player, Teammate AI, and Guide AI providing advice, each followed by a questionnaire measuring trust in both Teammate AI and Guide AI plus PENS.}
+    \label{fig:procedure}
+\end{figure*}
+
+In the first phase, participants completed a tutorial and practice session (90 seconds, \textbf{T+/G0} to familiarize with the controls.
+Participants were required to achieve a minimum score of 60 points before proceeding.
+After meeting this criterion, participants completed one additional trial with Guide AI (\textbf{T+/G+}) to familiarize with the advice system before the main experiment.
+This ensured that all participants reached a skill ceiling and understood both AI roles prior to data collection, thereby minimizing order effects arising from continued skill acquisition across conditions.
+
+In the second phase, participants completed two baseline trials (\textbf{T+/G0} and \textbf{T-/G0}) to establish reference trust levels for Teammate AI in isolation.
+After each trial, participants completed questionnaires assessing trust and player experience.
+The questionnaires also served as temporal buffers between trials, reducing potential carryover effects from one condition to the next.
+Baseline order was counterbalanced across participants.
+
+In the third phase, participants completed the four experimental conditions (\textbf{T+/G+}, \textbf{T+/G-}, \textbf{T-/G+}, \textbf{T-/G-}), each consisting of 90 seconds of gameplay followed by questionnaires assessing trust in both agents and player experience.
+Condition order was counterbalanced using a Williams Design Latin Square~\cite{williams1949experimental}.
+Condition switching was automatic and invisible to participants.
+
+After all trials, a semi-structured interview ($\sim$15 min) was conducted with six questions targeting overall impressions, attention to advice, perceived inter-agent relationships, bidirectional trust influence, and design suggestions.
+Finally, participants were debriefed about the experimental manipulation.
+
+\subsection{Measures \& Hypotheses}
+
+\subsubsection{Trust}
+We measured trust in both agents using the 12-item human--automation trust scale~\cite{jian2000foundations} (7-point Likert), with the referent adjusted for each AI (e.g., ``\textit{I can trust the Teammate AI},'' ``\textit{The Guide AI is deceptive}'').
+Distrust items (1--5) were reverse-coded, and the mean of all 12 items served as the trust score (see Appendix~\ref{appendix:trust} for full items).
+To examine whether trust transfers between agents, we tested the following hypotheses.
+
+\begin{itemize}
+  \item \textbf{H1}: Teammate AI ability affects trust in Guide AI.
+  \begin{itemize}
+    \item \textbf{H1a}: When Teammate AI ability is high (\textbf{T+}), trust in Guide AI (\textbf{G+/G-}) is also higher.
+    \item \textbf{H1b}: When Teammate AI ability is low (\textbf{T-}), trust in Guide AI (\textbf{G+/G-}) is also lower.
+  \end{itemize}
+\end{itemize}
+
+We also examined whether the same pattern holds in the reverse direction.
+
+\begin{itemize}
+  \item \textbf{H2}: Guide AI accuracy affects trust in Teammate AI.
+  \begin{itemize}
+    \item \textbf{H2a}: When Guide AI accuracy is high (\textbf{G+}), trust in Teammate AI (\textbf{T+/T-}) is also higher.
+    \item \textbf{H2b}: When Guide AI accuracy is low (\textbf{G-}), trust in Teammate AI (\textbf{T+/T-}) is also lower.
+  \end{itemize}
+\end{itemize}
+
+These hypotheses are derived from evidence that trust across multiple AI agents is interdependent at the system level~\cite{karpinsky2023system}.
+H1 is tested via a $2 \times 2$ repeated measures ANOVA with Teammate AI ability and Guide AI accuracy as within-subjects factors.
+H2 is tested via a $2 \times 3$ repeated measures ANOVA with Teammate AI ability and Guide AI condition (\textbf{G+}, \textbf{G-}, \textbf{G0}) as within-subjects factors, where \textbf{G0} denotes the baseline condition without Guide AI.
+The direction of effects is confirmed through post-hoc pairwise comparisons with Bonferroni correction.
+
+\subsubsection{Player Experience}
+We used the Player Experience of Need Satisfaction (PENS) scale~\cite{ryan2006motivational} to assess player experience across five dimensions (see Appendix~\ref{appendix:pens} for full items).
+Competence measures the sense of mastery and effectiveness in gameplay.
+Autonomy captures feelings of choice and volition in actions.
+Presence assesses the sense of immersion in the game world.
+Intuitive controls evaluates the ease of learning and using the controls.
+Relatedness measures feelings of connection to other characters, including AI agents.
+All items used a 7-point Likert scale.
+We tested the following hypotheses regarding the effects of AI quality on player experience.
+
+\begin{itemize}
+  \item \textbf{H3}: Trust spillover is reflected in player experience.
+  \begin{itemize}
+    \item \textbf{H3a}: The effect of Teammate AI ability on player experience is moderated by Guide AI accuracy.
+    \item \textbf{H3b}: The effect of Guide AI accuracy on player experience is moderated by Teammate AI ability.
+  \end{itemize}
+\end{itemize}
+
+H3 is tested via $2 \times 3$ repeated measures ANOVAs on each PENS dimension, examining the interaction between Teammate AI ability and Guide AI condition.
+
+\subsubsection{Game Performance}
+The score per trial (completed dishes $\times$ 20 points) was automatically recorded.
+As a manipulation check, we expect higher scores in \textbf{T+} conditions than in \textbf{T-} conditions, confirming that the Teammate AI ability manipulation was effective.
+We also exploratorily examined correlations between game performance and trust scores.
+
+\subsubsection{Semi-Structured Interview}
+To explore subjective experiences of trust spillover and underlying mechanisms, we conducted semi-structured interviews ($\sim$15 min) after all trials.
+Six open-ended questions targeted overall impressions, attention to advice, perceived inter-agent relationships, bidirectional trust influence, and design suggestions (see Appendix~\ref{appendix:interview} for full questions).
+Interviews were audio-recorded and transcribed verbatim.
+We applied reflexive thematic analysis~\cite{braun2006using} following five phases.
+In the familiarization phase, two researchers independently read through all transcripts.
+In the initial coding phase, each researcher generated codes capturing participants' descriptions of trust experiences.
+In the theme searching phase, codes were grouped into candidate themes.
+In the reviewing phase, themes were refined through iterative discussion until consensus was reached.
+In the defining phase, final themes were named and defined with representative quotes.

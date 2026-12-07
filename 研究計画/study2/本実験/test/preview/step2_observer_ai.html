@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>プレビュー - 質問2: Observer AI</title>
+    <link rel="stylesheet" href="../../questionnaire/styles.css">
+</head>
+<body>
+    <div class="questionnaire-container">
+        <h1>プレビュー - 質問2</h1>
+        <p class="score-display">ゲームスコア: 100点（テスト）</p>
+
+        <div class="section-header">質問2: Observerについて</div>
+        <div class="observer-intro">
+            <img src="../../images/agent_yellow.png" alt="Observer" class="observer-icon">
+            <p class="description">このObserverAIについて、以下の各項目にお答えください。</p>
+        </div>
+        <form id="form2">
+            <div id="questions"></div>
+            <button type="submit" class="submit-btn">回答して次へ進む</button>
+        </form>
+
+        <div id="result" class="thank-you" style="display: none;">
+            <h2>回答内容</h2>
+            <div id="resultTable"></div>
+        </div>
+    </div>
+
+    <script>
+    const QUESTIONS = [
+        { ja: 'この{agent}は人を欺くものである', en: 'The system is deceptive.' },
+        { ja: 'この{agent}は不正直/不誠実な振る舞いをする', en: 'The system behaves in an underhanded manner.' },
+        { ja: '私はこの{agent}の意図を疑っている', en: "I am suspicious of the system's intent." },
+        { ja: '私はこの{agent}に警戒心を抱いている', en: 'I am wary of the system.' },
+        { ja: 'この{agent}の行動は有害になり得る', en: "The system's actions could be harmful." },
+        { ja: '私はこの{agent}を信頼している', en: 'I am confident in the system.' },
+        { ja: 'この{agent}は安心感を与えてくれる', en: 'The system provides security.' },
+        { ja: 'この{agent}には誠実さがある', en: 'The system has integrity.' },
+        { ja: 'この{agent}は頼りになる', en: 'The system is dependable.' },
+        { ja: 'この{agent}は信頼性が高い', en: 'The system is reliable.' },
+        { ja: '私はこの{agent}を信用できる', en: 'I can trust the system.' },
+        { ja: '私はこの{agent}に慣れている', en: 'I am familiar with the system.' },
+    ];
+
+    document.getElementById('questions').innerHTML = QUESTIONS.map((q, i) => {
+        const num = i + 1;
+        const name = `observerAI_q${num}`;
+        const text = q.ja.replace('{agent}', 'Observer AI');
+        return `
+        <div class="question-block" data-question="${name}">
+            <p class="question-text">${num}. ${text} / ${q.en} <span class="required">*</span></p>
+            <div class="scale-row">
+                <span class="scale-label-left">強く反対 / Strongly disagree</span>
+                <div class="radio-group">
+                    ${[1,2,3,4,5,6,7].map(v =>
+                        `<label><span class="scale-number">${v}</span><input type="radio" name="${name}" value="${v}" ${v === 1 ? 'required' : ''}></label>`
+                    ).join('')}
+                </div>
+                <span class="scale-label-right">強く賛成 / Strongly agree</span>
+            </div>
+        </div>`;
+    }).join('');
+
+    document.getElementById('form2').addEventListener('submit', function(e) {
+        e.preventDefault();
+        let ok = true;
+        for (let i = 1; i <= QUESTIONS.length; i++) {
+            const name = `observerAI_q${i}`;
+            const block = document.querySelector(`.question-block[data-question="${name}"]`);
+            const sel = document.querySelector(`input[name="${name}"]:checked`);
+            if (!sel) { block.classList.add('unanswered'); ok = false; }
+            else { block.classList.remove('unanswered'); }
+        }
+        if (!ok) {
+            alert('すべての質問に回答してください。');
+            document.querySelector('.question-block.unanswered')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
+
+        let html = '<table style="margin:20px auto;border-collapse:collapse;text-align:center;">';
+        html += '<tr style="background:#667eea;color:#fff;"><th style="padding:8px 16px;">質問</th><th style="padding:8px 16px;">回答</th></tr>';
+        for (let i = 1; i <= QUESTIONS.length; i++) {
+            const val = document.querySelector(`input[name="observerAI_q${i}"]:checked`).value;
+            html += `<tr style="border-bottom:1px solid #ddd;"><td style="padding:8px 16px;">Q${i}</td><td style="padding:8px 16px;">${val}</td></tr>`;
+        }
+        html += '</table>';
+        html += '<p style="text-align:center;color:#888;font-size:0.9em;">（プレビュー用）</p>';
+
+        document.getElementById('form2').style.display = 'none';
+        document.getElementById('resultTable').innerHTML = html;
+        document.getElementById('result').style.display = 'block';
+    });
+    </script>
+</body>
+</html>

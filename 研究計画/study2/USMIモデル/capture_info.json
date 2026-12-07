@@ -1,0 +1,32 @@
+{
+  "captured_at": "2026-12-03 12:33:25",
+  "condition": 1,
+  "viewport": [
+    1440,
+    1000
+  ],
+  "pages": [
+    {
+      "level": "low",
+      "url": "http://localhost:8765/debug.html?salience=low",
+      "roi_px": [
+        364.9375,
+        147.734375,
+        710.125,
+        88.09375
+      ],
+      "advice": "AIにレタスを任せて、トマトを切りましょう！"
+    },
+    {
+      "level": "high",
+      "url": "http://localhost:8765/debug.html?salience=high",
+      "roi_px": [
+        385.5625,
+        142.203125,
+        668.875,
+        141.078125
+      ],
+      "advice": "AIにレタスを任せて、トマトを切りましょう！"
+    }
+  ]
+}

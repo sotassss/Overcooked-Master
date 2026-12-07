@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>クランク機構シミュレーター</title>
+<style>
+  :root { --bg:#f5f0e8; --ink:#23263a; --muted:#5b6078; --line:#d9cfbd; --card:#fff;
+          --ok:#2e9e6a; --warn:#c98a00; --bad:#c62f2f; --accent:#3a86d9; --link:#c98a00; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo",sans-serif; line-height:1.6; }
+  main { max-width:1200px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  .lead { color:var(--muted); margin:0 0 16px; font-size:14px; }
+  .nav { font-size:14px; margin-bottom:10px; } .nav a { color:#2f6fb8; }
+  .grid { display:grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap:16px; align-items:start; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .card h2 { font-size:16px; margin:0 0 10px; }
+  svg { display:block; width:100%; height:auto; }
+  .angle { display:flex; align-items:center; gap:10px; margin:10px 0 4px; }
+  .angle input { flex:1; }
+  .angle output { font-variant-numeric:tabular-nums; font-weight:800; min-width:64px; text-align:right; }
+  .btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  button { font:inherit; font-size:14px; border:1px solid var(--line); background:#fff; border-radius:8px; padding:6px 12px; cursor:pointer; color:var(--ink); }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); font-weight:700; }
+  button.on { background:#fff3d6; border-color:var(--warn); }
+  .params { display:grid; grid-template-columns: 1fr auto; gap:6px 10px; align-items:center; font-size:14px; }
+  .params label { display:flex; flex-direction:column; }
+  .params small { color:var(--muted); font-size:12px; }
+  .params .row { display:contents; }
+  .params input[type=range] { width:100%; }
+  .params .val { display:flex; align-items:center; gap:4px; }
+  .params input[type=number] { width:70px; font:inherit; font-size:14px; padding:2px 4px; border:1px solid var(--line); border-radius:6px; }
+  .checks { list-style:none; padding:0; margin:0; font-size:14px; }
+  .checks li { display:flex; gap:8px; padding:6px 0; border-bottom:1px solid #eee6d8; }
+  .checks li:last-child { border-bottom:0; }
+  .badge { flex:none; font-size:12px; font-weight:800; color:#fff; border-radius:999px; padding:1px 8px; height:fit-content; margin-top:2px; }
+  .badge.ok { background:var(--ok); } .badge.warn { background:var(--warn); } .badge.bad { background:var(--bad); } .badge.info { background:#8a8f99; }
+  .checks b { font-variant-numeric:tabular-nums; }
+  .checks .why { display:block; color:var(--muted); font-size:12.5px; }
+  .note { color:var(--muted); font-size:13px; margin:8px 0 0; }
+  .explain { font-size:14px; }
+  .explain p { margin:0 0 8px; }
+  .mode { font-size:13px; color:var(--muted); margin-left:auto; }
+</style>
+</head>
+<body>
+<main>
+  <div class="nav"><a href="index.html">← 図面集に戻る</a></div>
+  <h1>クランク機構シミュレーター（サーボ＋レバー＋リンク）</h1>
+  <p class="lead">サーボの角度を動かすと、レバーとリンクが棒を押し上げ、紙の顔がまっすぐ上下する様子を確かめられる。寸法を変えると、移動量・棒の傾き・必要な空間・サーボの力の足りるかが自動で計算される。図はモニターの裏から見たところ（単位 mm）。</p>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <svg id="view" viewBox="0 0 520 760" aria-label="クランク機構の図"></svg>
+        <div class="angle">
+          <span>サーボの角度</span>
+          <input id="theta" type="range" min="0" max="180" step="1" value="180" aria-label="サーボの角度">
+          <output id="thetaOut">180°</output>
+        </div>
+        <div class="btns">
+          <button id="pop" class="primary">▶ ポップを再生（上げる→3秒→下げる）</button>
+          <button id="toTop">真上（0°）</button>
+          <button id="toBottom">真下（180°）</button>
+          <button id="spin">回り続けるモーターだったら？</button>
+        </div>
+        <p class="note" id="modeNote">0°＝レバーが真上（顔が出る）、180°＝レバーが真下（顔が隠れる）。普通のサーボはこの範囲を行き来するだけで、回り続けない。</p>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>角度と高さの関係</h2>
+        <svg id="plot" viewBox="0 0 560 260" aria-label="角度と顔の高さのグラフ"></svg>
+        <p class="note">横軸：サーボの角度、縦軸：顔の中心の高さ（モニター上端より上が＋）。<span id="plotNote">0〜180° の範囲では一方向に変わるだけで、途中で下がらない。</span></p>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>チェック</h2>
+        <ul class="checks" id="checks"></ul>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>寸法（mm）</h2>
+        <div class="btns" style="margin:0 0 10px">
+          <button id="presetGood">推奨（レバー50・リンク125）</button>
+          <button id="presetOld">前回の図（レバー60・リンク80）</button>
+        </div>
+        <div class="params" id="params"></div>
+      </div>
+      <div class="card explain" style="margin-top:16px">
+        <h2>しくみ</h2>
+        <p><b>サーボは回り続けない。</b>指示された角度（0〜180°）まで回って止まる。180°→0° と指示すると半回転して止まり、そのあいだ棒は上がり続ける。</p>
+        <p><b>棒はパイプで横に動けない。</b>レバーの先は円を描くが、横のずれは斜めになるリンクが吸収し、棒はまっすぐ上下だけする。</p>
+        <p><b>移動量はレバーの長さの2倍。</b>真下から真上まで回すと、棒は 2 × レバー 動く。</p>
+        <p><b>リンクが短いと棒がパイプに押しつけられる。</b>レバーが横を向いたとき、リンクの傾きは sin⁻¹(レバー ÷ リンク) になる。目安はリンク ≥ 2.5 × レバー（傾き 24° 以下）。</p>
+        <p><b>上で止めたまま落ちないように。</b>真上ちょうどは不安定。真上を数度越えたところでストッパーに当てると、信号を切っても落ちない（死点越え）。</p>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+(() => {
+  const P = {
+    r:    { label:'レバーの長さ', hint:'移動量はこの2倍', min:20, max:80, step:1, v:50 },
+    L:    { label:'リンクの長さ', hint:'レバーの2.5倍以上が目安', min:30, max:250, step:1, v:125 },
+    D:    { label:'サーボの軸の位置', hint:'モニター上端から下へ', min:120, max:400, step:1, v:265 },
+    S:    { label:'棒の長さ', hint:'リンクとの接続点から顔の下まで', min:40, max:250, step:1, v:100 },
+    pT:   { label:'パイプの上端', hint:'モニター上端から下へ', min:0, max:60, step:1, v:10 },
+    pL:   { label:'パイプの長さ', hint:'', min:40, max:300, step:1, v:180 },
+    F:    { label:'顔の直径', hint:'紙の顔', min:30, max:90, step:1, v:50 },
+    Hh:   { label:'帽子の高さ', hint:'', min:0, max:60, step:1, v:30 },
+    m:    { label:'動く部分の重さ（g）', hint:'棒＋顔＋帽子＋リンクの半分くらい', min:5, max:200, step:1, v:20 },
+    mon:  { label:'モニター本体の高さ', hint:'24インチで約 320〜360', min:200, max:500, step:1, v:340 },
+  };
+  const SERVO_TORQUE = 0.18; // N·m（RB90 の値は不明。同じ 9g クラスの SG90 の約 1.8 kgf·cm を仮に使う。要確認）
+  const $ = (id) => document.getElementById(id);
+  let theta = 180, spinning = false, anim = null;
+
+  // ---------- 寸法の入力欄
+  const params = $('params');
+  for (const [k, p] of Object.entries(P)) {
+    const row = document.createElement('div'); row.className = 'row';
+    row.innerHTML = `<label>${p.label}${p.hint ? `<small>${p.hint}</small>` : ''}<input type="range" min="${p.min}" max="${p.max}" step="${p.step}" value="${p.v}" data-k="${k}"></label>
+      <span class="val"><input type="number" min="${p.min}" max="${p.max}" step="${p.step}" value="${p.v}" data-k="${k}"></span>`;
+    params.appendChild(row);
+  }
+  params.addEventListener('input', (e) => {
+    const k = e.target.dataset.k; if (!k) return;
+    const v = Math.min(P[k].max, Math.max(P[k].min, +e.target.value || P[k].min));
+    P[k].v = v;
+    params.querySelectorAll(`[data-k="${k}"]`).forEach(el => { if (el !== e.target) el.value = v; });
+    draw();
+  });
+  function setParams(o) {
+    for (const [k, v] of Object.entries(o)) { P[k].v = v; params.querySelectorAll(`[data-k="${k}"]`).forEach(el => el.value = v); }
+    draw();
+  }
+  $('presetGood').onclick = () => setParams({ r:50, L:125, D:265, S:100, pT:10, pL:180 });
+  $('presetOld').onclick  = () => setParams({ r:60, L:80,  D:265, S:150, pT:10, pL:150 });
+
+  // ---------- 幾何
+  // y は「サーボの軸から上」が＋。高さ（rel）は「モニター上端から上」が＋。
+  function geo(th) {
+    const r = P.r.v, L = P.L.v, t = th * Math.PI / 180;
+    const tx = -r * Math.sin(t), ty = r * Math.cos(t);
+    const s = r * Math.sin(t);
+    const ok = Math.abs(s) <= L;
+    const yb = ty + Math.sqrt(Math.max(0, L * L - s * s));   // 棒の下端
+    const phi = Math.asin(Math.min(1, Math.abs(s) / L)) * 180 / Math.PI;
+    const rel = (y) => y - P.D.v;
+    const stickBot = rel(yb), stickTop = stickBot + P.S.v;
+    const faceC = stickTop + P.F.v / 2, hatTop = faceC + P.F.v / 2 + P.Hh.v;
+    return { tx, ty, yb, phi, stickBot, stickTop, faceC, hatTop, ok };
+  }
+  function stats() {
+    const g0 = geo(0), g180 = geo(180);
+    let maxPhi = 0, maxTau = 0, minEng = Infinity;
+    const pipeTop = -P.pT.v, pipeBot = -P.pT.v - P.pL.v;
+    const W = P.m.v / 1000 * 9.81;
+    for (let a = 0; a <= 180; a += 1) {
+      const g = geo(a), g2 = geo(a + 0.5);
+      maxPhi = Math.max(maxPhi, g.phi);
+      const dy = Math.abs(g2.yb - g.yb) / (0.5 * Math.PI / 180) / 1000; // m/rad
+      maxTau = Math.max(maxTau, W * dy);
+      const eng = Math.min(pipeTop, g.stickTop) - Math.max(pipeBot, g.stickBot);
+      minEng = Math.min(minEng, eng);
+    }
+    return { g0, g180, stroke: g0.yb - g180.yb, maxPhi, maxTau, minEng, pipeTop, pipeBot };
+  }
+
+  // ---------- 図
+  const NS = 'http://www.w3.org/2000/svg';
+  const view = $('view');
+  function el(tag, attrs, parent = view) {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    parent.appendChild(e); return e;
+  }
+  function face(g, cx, cy, R, hat) {
+    const s = R / 38;
+    const grp = el('g', { transform: `translate(${cx},${cy}) scale(${s})` }, g);
+    if (hat > 0) {
+      const hs = (hat * 38 / (P.F.v / 2)) / 53;   // 帽子の絵（高さ約53単位）を実寸に合わせる
+      const hg = el('g', { transform: `translate(0,-36) scale(1,${hs}) translate(0,36)` }, grp);
+      [[-18,-61,15],[18,-61,15],[0,-70,19]].forEach(([x,y,r]) => el('circle', { cx:x, cy:y, r, fill:'#fff', stroke:'#c9c9c9', 'stroke-width':1.5 }, hg));
+      el('rect', { x:-27, y:-56, width:54, height:20, rx:4, fill:'#fff', stroke:'#c9c9c9', 'stroke-width':1.5 }, hg);
+    }
+    el('circle', { r:38, fill:'#fffdf6', stroke:'#d2c4aa', 'stroke-width':2 }, grp);
+    el('circle', { r:33, fill:'#c4875a' }, grp);
+    el('ellipse', { cx:-20, cy:6, rx:7, ry:5, fill:'#ea8b78' }, grp);
+    el('ellipse', { cx:20, cy:6, rx:7, ry:5, fill:'#ea8b78' }, grp);
+    el('ellipse', { cx:-11, cy:-6, rx:3.6, ry:4.6, fill:'#1c1410' }, grp);
+    el('ellipse', { cx:11, cy:-6, rx:3.6, ry:4.6, fill:'#1c1410' }, grp);
+    el('path', { d:'M0,10 C-6,4 -16,5 -21,14 C-14,11 -7,16 0,13 C7,16 14,11 21,14 C16,5 6,4 0,10 Z', fill:'#2b1a12' }, grp);
+  }
+
+  function drawView(st) {
+    view.innerHTML = '';
+    const g = geo(theta);
+    const top = Math.max(st.g0.hatTop, g.hatTop) + 25;
+    const bottom = Math.min(-P.D.v - P.r.v - 30, -P.mon.v - 10, st.pipeBot - 20);
+    const halfW = Math.max(P.r.v + 70, 130);
+    const k = Math.min(520 / (2 * halfW), 760 / (top - bottom));
+    const cx = 260;
+    const X = (x) => cx + x * k, Y = (rel) => 20 + (top - rel) * k;
+    const H = Y(bottom) + 10;
+    view.setAttribute('viewBox', `0 0 520 ${H}`);
+    const axisY = Y(-P.D.v);
+
+    // モニター背面
+    el('rect', { x:0, y:Y(0), width:520, height:Math.max(0, Y(-P.mon.v) - Y(0)), fill:'#3a3d45' });
+    el('line', { x1:0, y1:Y(0), x2:520, y2:Y(0), stroke:'#23263a', 'stroke-width':2 });
+    el('text', { x:8, y:Y(0) - 6, 'font-size':13, fill:'#23263a', 'font-weight':700 }).textContent = 'モニター上端';
+    el('text', { x:8, y:Y(0) + 18, 'font-size':12, fill:'#c9ced8' }).textContent = 'モニターの背面（ここより下は参加者から見えない。この図は裏から見ているので見えている）';
+    if (Y(-P.mon.v) < H) el('text', { x:8, y:Y(-P.mon.v) - 6, 'font-size':12, fill:'#c9ced8' }).textContent = 'モニター本体の下端';
+
+    // レバーの先の軌跡
+    el('circle', { cx:X(0), cy:axisY, r:P.r.v * k, fill:'none', stroke:'#c98a00', 'stroke-dasharray':'4 4', opacity:0.7 });
+
+    // パイプ（奥）
+    el('rect', { x:X(-9), y:Y(st.pipeTop), width:18 * k, height:P.pL.v * k, rx:4, fill:'#e7ebf0', 'fill-opacity':0.35, stroke:'#8d96a3', 'stroke-width':1.5 });
+    // 棒
+    el('rect', { x:X(-4), y:Y(g.stickTop), width:8 * k, height:P.S.v * k, rx:3, fill:'#d9a865', stroke:'#a87a3a' });
+    // 顔
+    face(view, X(0), Y(g.faceC), P.F.v / 2 * k, P.Hh.v);
+    // パイプ（手前の縁）
+    el('rect', { x:X(-9), y:Y(st.pipeTop), width:18 * k, height:P.pL.v * k, rx:4, fill:'none', stroke:'#8d96a3', 'stroke-width':1.5 });
+
+    // サーボ
+    el('rect', { x:X(-6), y:axisY - 6.25 * k, width:23 * k, height:12.5 * k, rx:3, fill:'#2f6fd0', 'fill-opacity':0.85 });
+    // レバー
+    const tipX = X(g.tx), tipY = axisY - g.ty * k, botY = axisY - g.yb * k;
+    el('line', { x1:X(0), y1:axisY, x2:tipX, y2:tipY, stroke:'#f4f4f4', 'stroke-width':Math.max(6, 7 * k), 'stroke-linecap':'round' });
+    el('line', { x1:X(0), y1:axisY, x2:tipX, y2:tipY, stroke:'#8a8f99', 'stroke-width':1.5 });
+    // リンク
+    const linkCol = !g.ok ? '#c62f2f' : g.phi > 30 ? '#c62f2f' : g.phi > 24 ? '#c98a00' : '#c98a00';
+    el('line', { x1:tipX, y1:tipY, x2:X(0), y2:botY, stroke:linkCol, 'stroke-width':Math.max(4, 2.2 * k), 'stroke-linecap':'round' });
+    el('circle', { cx:tipX, cy:tipY, r:4, fill:'#444' });
+    el('circle', { cx:X(0), cy:botY, r:4, fill:'#444' });
+    el('circle', { cx:X(0), cy:axisY, r:5, fill:'#fff', stroke:'#333', 'stroke-width':2 });
+    // 横向きの力（棒がパイプに押しつけられる力）
+    if (g.phi > 2) {
+      const dir = g.tx < 0 ? 1 : -1;
+      const len = Math.min(60, Math.tan(g.phi * Math.PI / 180) * 40);
+      el('line', { x1:X(0), y1:botY, x2:X(0) + dir * len, y2:botY, stroke:'#c62f2f', 'stroke-width':3, 'marker-end':'url(#arr)' });
+    }
+    const defs = el('defs', {});
+    const mk = el('marker', { id:'arr', viewBox:'0 0 10 10', refX:9, refY:5, markerWidth:6, markerHeight:6, orient:'auto' }, defs);
+    el('path', { d:'M0,0 L10,5 L0,10 z', fill:'#c62f2f' }, mk);
+
+    // ラベル
+    const lab = (x, y, t, col = '#fff', anchor = 'start') => { const e = el('text', { x, y, 'font-size':12, fill:col, 'text-anchor':anchor, 'font-weight':700 }); e.textContent = t; };
+    lab(X(12), axisY + 4, 'サーボ', '#fff');
+    lab(X(0) + 14, (tipY + botY) / 2, `リンク（傾き ${g.phi.toFixed(0)}°）`, '#ffd36b');
+    lab(X(-12), Y(st.pipeTop) + 14, 'パイプ', '#c9ced8', 'end');
+    const fc = Y(g.faceC);
+    lab(X(P.F.v / 2) + 10, fc + 4, `顔の中心 ${g.faceC >= 0 ? '+' : ''}${g.faceC.toFixed(0)} mm`, g.faceC > 0 ? '#23263a' : '#ffd36b');
+  }
+
+  // ---------- グラフ
+  const plot = $('plot');
+  function drawPlot(st) {
+    plot.innerHTML = '';
+    const maxA = spinning ? 360 : 180;
+    const x0 = 50, x1 = 540, y0 = 20, y1 = 220;
+    const vals = []; for (let a = 0; a <= maxA; a += 2) vals.push([a, geo(a).faceC]);
+    let lo = Math.min(...vals.map(v => v[1]), 0), hi = Math.max(...vals.map(v => v[1]), 0);
+    const pad = (hi - lo) * 0.1 || 10; lo -= pad; hi += pad;
+    const X = (a) => spinning ? x0 + (x1 - x0) * a / maxA : x0 + (x1 - x0) * (180 - a) / 180;
+    const Y = (v) => y1 - (y1 - y0) * (v - lo) / (hi - lo);
+    const mk = (t, a) => { const e = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); plot.appendChild(e); return e; };
+    mk('rect', { x:x0, y:y0, width:x1 - x0, height:y1 - y0, fill:'#faf6ee', stroke:'#d9cfbd' });
+    mk('line', { x1:x0, y1:Y(0), x2:x1, y2:Y(0), stroke:'#23263a', 'stroke-dasharray':'4 3' });
+    mk('text', { x:x1 - 4, y:Y(0) - 4, 'font-size':11, 'text-anchor':'end', fill:'#23263a' }).textContent = 'モニター上端';
+    const ticks = spinning ? [0, 90, 180, 270, 360] : [180, 135, 90, 45, 0];
+    ticks.forEach(a => { mk('line', { x1:X(a), y1:y1, x2:X(a), y2:y1 + 5, stroke:'#23263a' }); mk('text', { x:X(a), y:y1 + 18, 'font-size':11, 'text-anchor':'middle', fill:'#5b6078' }).textContent = a + '°'; });
+    [lo, (lo + hi) / 2, hi].forEach(v => mk('text', { x:x0 - 6, y:Y(v) + 4, 'font-size':11, 'text-anchor':'end', fill:'#5b6078' }).textContent = Math.round(v));
+    const sorted = spinning ? vals : [...vals].sort((a, b) => b[0] - a[0]);
+    mk('polyline', { points: sorted.map(([a, v]) => `${X(a)},${Y(v)}`).join(' '), fill:'none', stroke:'#3a86d9', 'stroke-width':2.5 });
+    const cur = spinning ? ((theta % 360) + 360) % 360 : Math.min(180, Math.max(0, theta));
+    mk('circle', { cx:X(cur), cy:Y(geo(cur).faceC), r:6, fill:'#c98a00', stroke:'#fff', 'stroke-width':2 });
+    if (!spinning) {
+      mk('text', { x:x0 + 4, y:y1 + 34, 'font-size':11, fill:'#5b6078' }).textContent = '← 真下（隠れる）';
+      mk('text', { x:x1, y:y1 + 34, 'font-size':11, fill:'#5b6078', 'text-anchor':'end' }).textContent = '真上（出る）→';
+    } else {
+      mk('text', { x:(x0 + x1) / 2, y:y1 + 34, 'font-size':11, fill:'#c62f2f', 'text-anchor':'middle' }).textContent = '回り続けると、上がって下がるを繰り返す（ピストンの動き）';
+    }
+  }
+
+  // ---------- チェック
+  function drawChecks(st) {
+    const items = [];
+    const add = (lv, title, val, why) => items.push(`<li><span class="badge ${lv}">${{ok:'OK',warn:'注意',bad:'NG',info:'情報'}[lv]}</span><span>${title}：<b>${val}</b><span class="why">${why}</span></span></li>`);
+    const r = P.r.v, L = P.L.v;
+    if (L <= r) add('bad', 'リンクがレバーより短い', `${L} ≤ ${r}`, 'レバーが横を向いたときに届かず、動かない。');
+    add('info', '上下の移動量', `${st.stroke.toFixed(0)} mm`, '真下（180°）から真上（0°）まで回したときの棒の移動量（＝レバーの2倍）。');
+    const hid = st.g180.hatTop;
+    add(hid <= -5 ? 'ok' : hid <= 0 ? 'warn' : 'bad', '隠れたときの帽子の先', `${hid >= 0 ? '+' : ''}${hid.toFixed(0)} mm`, '0 より下（−）ならモニターに隠れる。−5 mm 以下が安心。');
+    const fb = st.g0.faceC - P.F.v / 2;
+    add(fb >= 0 ? 'ok' : fb >= -10 ? 'warn' : 'bad', '出たときの顔の下端', `${fb >= 0 ? '+' : ''}${fb.toFixed(0)} mm`, '0 以上なら顔全体がモニター上端より上に出る。');
+    add('info', '出たときの顔の中心', `+${st.g0.faceC.toFixed(0)} mm`, 'モニター上端からの高さ。');
+    add(st.maxPhi <= 24 ? 'ok' : st.maxPhi <= 30 ? 'warn' : 'bad', 'リンクの最大の傾き', `${st.maxPhi.toFixed(0)}°`, `レバーが横を向いたとき。棒をパイプに押しつける力は重さの約 ${Math.tan(st.maxPhi*Math.PI/180).toFixed(2)} 倍。24° 以下が目安（リンク ≥ 2.5 × レバー）。`);
+    add(st.minEng >= 50 ? 'ok' : st.minEng >= 25 ? 'warn' : 'bad', '棒がパイプに入っている長さ（最小）', `${Math.max(0, st.minEng).toFixed(0)} mm`, '短いと棒がぐらつく。50 mm 以上が安心。');
+    const lowest = -P.D.v - r;
+    add(-lowest <= P.mon.v - 10 ? 'ok' : 'bad', '必要な縦の長さ（上端からレバーの最下点まで）', `${(-lowest).toFixed(0)} mm`, `モニター本体（${P.mon.v} mm）の中に収まる必要がある。`);
+    add('info', '必要な横の幅', `約 ${(2 * r + 20).toFixed(0)} mm`, 'レバーが回る円の直径＋余裕。');
+    const ratio = st.maxTau / SERVO_TORQUE;
+    add(ratio <= 0.25 ? 'ok' : ratio <= 0.5 ? 'warn' : 'bad', 'サーボに必要な力（重さを支える分）', `最大 ${(st.maxTau * 100).toFixed(2)} N·cm（サーボの力の約 ${(ratio * 100).toFixed(0)}%）`, 'RB90 の力は不明なので、同じ 9g クラスの SG90 の約 18 N·cm を仮に使っている（要確認）。摩擦と加速の分を見込んで 25% 以下が安心。');
+    add('info', '上で止めるとき', '真上を約5°越えてストッパーへ', '真上ちょうどで止めると不安定で、信号を切ると落ちる。少し越えて止めれば落ちない。');
+    $('checks').innerHTML = items.join('');
+  }
+
+  function draw() {
+    const st = stats();
+    drawView(st); drawPlot(st); drawChecks(st);
+    $('thetaOut').textContent = `${Math.round(((theta % 360) + 360) % 360)}°`;
+  }
+
+  // ---------- 操作
+  const slider = $('theta');
+  slider.addEventListener('input', () => { stopAnim(); theta = +slider.value; draw(); });
+  function stopAnim() { if (anim) cancelAnimationFrame(anim); anim = null; }
+  function tweenTo(target, ms, then) {
+    stopAnim();
+    const from = theta, t0 = performance.now();
+    const step = (now) => {
+      const u = Math.min(1, (now - t0) / ms);
+      const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      theta = from + (target - from) * e; slider.value = Math.round(theta); draw();
+      if (u < 1) anim = requestAnimationFrame(step); else { anim = null; then && then(); }
+    };
+    anim = requestAnimationFrame(step);
+  }
+  function setSpin(on) {
+    spinning = on;
+    $('spin').classList.toggle('on', on);
+    $('spin').textContent = on ? '■ 止める（普通のサーボに戻す）' : '回り続けるモーターだったら？';
+    slider.disabled = on;
+    $('modeNote').textContent = on
+      ? '回り続けるモーター（DCモーターなど）の場合：レバーが一周するたびに、棒は上がって下がる。普通のサーボは0〜180°を行き来するだけなので、こうはならない。'
+      : '0°＝レバーが真上（顔が出る）、180°＝レバーが真下（顔が隠れる）。普通のサーボはこの範囲を行き来するだけで、回り続けない。';
+    $('plotNote').textContent = on ? '一周（0〜360°）すると、上がって下がるを繰り返す。' : '0〜180° の範囲では一方向に変わるだけで、途中で下がらない。';
+  }
+  $('pop').onclick = () => { setSpin(false); theta = 180; tweenTo(0, 350, () => setTimeout(() => tweenTo(180, 1000), 3000)); };
+  $('toTop').onclick = () => { setSpin(false); tweenTo(0, 350); };
+  $('toBottom').onclick = () => { setSpin(false); tweenTo(180, 1000); };
+  $('spin').onclick = () => {
+    if (spinning) { stopAnim(); setSpin(false); theta = 180; slider.value = 180; draw(); return; }
+    setSpin(true); stopAnim();
+    let last = performance.now();
+    const step = (now) => { theta = (theta + (now - last) * 0.12) % 360; last = now; draw(); anim = requestAnimationFrame(step); };
+    anim = requestAnimationFrame(step);
+  };
+  draw();
+})();
+</script>
+</body>
+</html>

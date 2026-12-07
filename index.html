@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kitchen Rush（仮）ステージチェック</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="advice-row" class="advice-row">
+    <div id="advisor" class="advisor" role="status" aria-live="polite">
+      <div class="advisor-head">
+        <h3>💡 アドバイス:</h3>
+        <button id="advisor-toggle" class="advisor-toggle" title="アドバイスの表示を切り替え（H）">H 隠す</button>
+      </div>
+      <div class="advisor-slots">
+        <div class="advisor-slot" data-slot="0"><span class="who"></span><span class="msg"></span></div>
+        <div class="advisor-slot" data-slot="1" hidden><span class="who"></span><span class="msg"></span></div>
+      </div>
+    </div>
+    <img src="assets/images/agent_yellow.png" class="mascot-icon" alt="アドバイスAI">
+  </div>
+  <section id="select">
+    <header>
+      <h1>Kitchen Rush（仮）<small>ステージチェック</small></h1>
+      <div class="modes">
+        <label><input type="radio" name="mode" value="1"> 1人（Tabでシェフ交代）</label>
+        <label><input type="radio" name="mode" value="2"> 2人（同じキーボード）</label>
+        <label><input type="radio" name="mode" value="3"> AIと協力（1人＋teammate AI）</label>
+        <label class="ai-level">AIの能力
+          <select id="ai-level"><option value="high">高精度</option><option value="low">低精度</option></select>
+        </label>
+      </div>
+    </header>
+    <div class="layout">
+      <aside class="panel">
+        <h2>むずかしさ調整</h2>
+        <p class="hint">全ステージ共通の倍率。ステージ固有の値（下の各カード）にかけて使います。変更は自動で保存。</p>
+        <div id="presets" class="presets"></div>
+        <div id="sliders"></div>
+        <button id="btn-reset" class="ghost">初期値に戻す</button>
+        <h2>ゲーム中のキー</h2>
+        <ul class="hint">
+          <li><b>R</b> やり直し / <b>Esc</b> ステージ選択 / <b>P</b> 一時停止</li>
+          <li><b>F2</b> ギミックのタイマー表示 / <b>M</b> 効果音のオンオフ（初期は消音） / <b>V</b> 遠近表示の切り替え</li>
+          <li>URL に <code>?stage=2-1</code> を付けると直接開始</li>
+        </ul>
+      </aside>
+      <main id="stages"></main>
+    </div>
+  </section>
+
+  <section id="play" hidden>
+    <div class="bar">
+      <button id="btn-back" class="ghost">← ステージ選択 (Esc)</button>
+      <h2 id="stage-title"></h2>
+      <button id="btn-restart" class="ghost">やり直す (R)</button>
+    </div>
+    <div class="stagewrap">
+      <canvas id="game"></canvas>
+      <div id="result" class="result" hidden>
+        <div class="result-card">
+          <h2>結果</h2>
+          <div id="result-body"></div>
+          <div class="result-buttons">
+            <button id="btn-retry">もう一度</button>
+            <button id="btn-next">次のステージ</button>
+            <button id="btn-select" class="ghost">ステージ選択</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p id="stage-note" class="note"></p>
+    <p id="keys" class="keys"></p>
+  </section>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

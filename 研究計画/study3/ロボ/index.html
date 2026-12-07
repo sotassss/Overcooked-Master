@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ひょっこりシェフ 図面集</title>
+<style>
+  :root { --bg: #f5f0e8; --ink: #23263a; --muted: #5b6078; --line: #d9cfbd; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Yu Gothic UI", "Meiryo", sans-serif; line-height: 1.7; }
+  header, main { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+  header { padding-top: 28px; }
+  h1 { margin: 0 0 4px; font-size: 26px; }
+  .lead { color: var(--muted); margin: 0 0 12px; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 8px; }
+  nav a { font-size: 14px; text-decoration: none; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; }
+  section { margin: 28px 0 40px; }
+  h2 { font-size: 20px; margin: 0 0 4px; }
+  p { margin: 0 0 10px; color: var(--muted); }
+  figure { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px; overflow: auto; }
+  figure img { display: block; width: 100%; height: auto; }
+  .doc { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ひょっこりシェフ（仮）図面集（簡単版）</h1>
+  <p class="lead">Study 2：ガイドAIの salience を物理ロボットで操作する。文章の仕様は <a href="要件定義書.md">要件定義書.md</a>、部品の金額は <a href="見積もり.html">見積もり</a>、レバーとリンクの寸法の確認は <a href="クランク機構シミュレーター.html">クランク機構シミュレーター</a>、組み立てとゲームへの接続の手順は <a href="作り方.html">作り方</a>、3Dプリンターで作る機構の部品は <a href="3Dプリント部品.html">3Dプリント部品</a>、Arduino のプログラムは <code>arduino/hyokkori/</code>。図は <code>figs/</code>（PNG）、元の SVG と作図スクリプトは <code>図の元データ/</code>。液晶・DYNAMIXEL を使う詳細版は <code>旧_強化版/</code>。</p>
+  <nav>
+    <a href="#f1">イメージ図</a><a href="#f5">絵コンテ</a><a href="#f3">機構図</a><a href="#f2">システム構成</a><a href="#f4">配線図</a><a href="#f6">タイミング</a>
+  </nav>
+</header>
+<main>
+  <section id="f1"><h2>1. イメージ図</h2><p>高 salience 条件で、助言と同時に画面の裏から紙の顔が出る場面。</p><figure><img src="figs/fig1_concept.png" alt="モニターの右上から棒の先の紙の顔が出るイメージ図"></figure></section>
+  <section id="f5"><h2>2. 絵コンテ</h2><p>1回のポップの流れ（①〜⑦）と、同じ場面の低 salience 条件（⑧）。</p><figure><img src="figs/fig5_storyboard.png" alt="8コマの絵コンテ"></figure></section>
+  <section id="f3"><h2>3. 機構図</h2><p>サーボのレバーとリンクで、パイプの中の棒を 100 mm 押し上げる（レバー 50 mm・リンク 125 mm）。左はモニターの裏から見た図、右は参加者から見た図。</p><figure><img src="figs/fig3_mechanism.png" alt="側面図と正面図"></figure></section>
+  <section id="f2"><h2>4. システム構成図</h2><p>ブラウザのゲームから USB で Arduino に1行送るだけ。</p><figure><img src="figs/fig2_system.png" alt="システム構成図"></figure></section>
+  <section id="f4"><h2>5. 配線図と部品のイメージ</h2><p>線は3本（5V・GND・9番ピン）だけ。下段は配線しない部品（パイプ、棒、紙の顔、レバーとリンク、取り付け板）。</p><figure><img src="figs/fig4_wiring.png" alt="配線図"></figure></section>
+  <section id="f6"><h2>6. タイミング図</h2><p>ポップ予定表（両条件で同じ時刻）と、1回のポップの内訳。</p><figure><img src="figs/fig6_timing.png" alt="タイミング図"></figure></section>
+</main>
+</body>
+</html>

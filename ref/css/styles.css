@@ -1,0 +1,1314 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #667eea;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    overflow: hidden;
+}
+
+h1 {
+    color: white;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    margin-bottom: 10px;
+}
+
+.game-info {
+    display: flex;
+    gap: 30px;
+    margin-bottom: 15px;
+    color: white;
+    font-size: 1.2em;
+}
+
+.timer {
+    background: #e74c3c;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 1.1em;
+    min-width: 120px;
+    text-align: center;
+}
+
+.timer.warning {
+    animation: pulse 0.5s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { background: #e74c3c; }
+    50% { background: #c0392b; }
+}
+
+.score {
+    background: #27ae60;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 1.1em;
+}
+
+.top-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.top-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.mascot-icon {
+    width: 100px;
+    height: 100px;
+}
+
+.advice-box {
+    background: rgba(255,255,255,0.9);
+    padding: 10px 15px;
+    border-radius: 10px;
+    flex: 1;
+    min-width: 500px;
+    height: 80px;
+    overflow: hidden;
+}
+
+.advice-box h3 {
+    margin-bottom: 5px;
+    color: #333;
+}
+
+.advice-content {
+    font-size: 1.15em;
+    color: #000;
+    font-weight: bold;
+}
+
+.advice-box.inactive {
+    background: rgba(220, 220, 220, 0.7);
+}
+
+.advice-box.inactive h3 {
+    color: #aaa;
+}
+
+.advice-content.advice-inactive {
+    color: #aaa;
+    font-weight: normal;
+    font-style: italic;
+}
+
+.advice-content.advice-urgent {
+    color: #000;
+}
+
+.advice-content.advice-action {
+    color: #000;
+}
+
+.game-container {
+    background: #8B4513;
+    border: 8px solid #5D3A1A;
+    border-radius: 15px;
+    padding: 10px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+#gameCanvas {
+    display: block;
+    border-radius: 8px;
+}
+
+.info-bar {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.info-panel {
+    background: #C0C0C0;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 5px solid #888;
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+.info-panel-title {
+    font-weight: bold;
+    font-size: 1.1em;
+    padding: 6px 12px;
+    color: #333;
+    border-bottom: 1px solid #ddd;
+}
+
+.info-panel-body {
+    padding: 10px 16px;
+}
+
+.controls-panel {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 30px;
+    color: #333;
+    white-space: nowrap;
+}
+
+.control-group {
+    display: flex;
+    flex-direction: column;
+    align-items: left;
+    justify-content: flex-start;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.control-label {
+    font-weight: bold;
+    font-size: 0.95em;
+}
+
+.control-keys {
+    display: flex;
+    gap: 4px;
+}
+
+.key {
+    background: #e8e8e8;
+    color: #333;
+    padding: 3px 9px;
+    border-radius: 4px;
+    font-weight: bold;
+    font-size: 1em;
+    box-shadow: 0 2px 3px rgba(0,0,0,0.15);
+    border: 1px solid #ccc;
+}
+
+.control-desc {
+    font-size: 0.95em;
+}
+
+.control-sub {
+    font-size: 0.8em;
+    opacity: 0.85;
+}
+
+.legend {
+    display: flex;
+    gap: 0;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.legend-tile {
+    width: 70px;
+    height: 80px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    border: 1px solid #b08c5e;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.legend-tile {
+    background: #C69E6E;
+}
+
+.legend-tile-icon {
+    width: 42px;
+    height: 42px;
+}
+
+.legend-tile-label {
+    font-size: 11px;
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.legend-salad-stack {
+    position: relative;
+    width: 42px;
+    height: 42px;
+}
+
+.legend-salad-stack .salad-plate {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 42px;
+    height: 42px;
+}
+
+.legend-salad-stack .salad-topping {
+    position: absolute;
+    top: 5px;
+    left: 7px;
+    width: 28px;
+    height: 28px;
+}
+
+.experiment-panel {
+    background: rgba(255,255,255,0.95);
+    padding: 12px 20px;
+    border-radius: 10px;
+    margin-top: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+}
+
+.participant-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.participant-row label {
+    font-weight: bold;
+    color: #333;
+    font-size: 1.05em;
+    white-space: nowrap;
+}
+
+.participant-row input {
+    font-size: 1.05em;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 2px solid #3498db;
+    width: 80px;
+    text-align: center;
+}
+
+.participant-row input:disabled {
+    opacity: 0.5;
+    background: #eee;
+}
+
+.btn-small {
+    background: #3498db;
+    color: white;
+    border: none;
+    padding: 6px 16px;
+    font-size: 1em;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-small:hover {
+    background: #2980b9;
+}
+
+.btn-small:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.trial-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.1em;
+}
+
+.trial-progress {
+    font-weight: bold;
+    color: #2c3e50;
+}
+
+.trial-condition {
+    color: #2980b9;
+    font-weight: bold;
+}
+
+.trial-order {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.trial-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8em;
+    font-weight: bold;
+    border: 2px solid #bdc3c7;
+    color: #7f8c8d;
+    background: white;
+}
+
+.trial-badge.current {
+    border-color: #3498db;
+    background: #3498db;
+    color: white;
+}
+
+.trial-badge.done {
+    border-color: #27ae60;
+    background: #27ae60;
+    color: white;
+}
+
+.trial-badge.baseline {
+    border-style: dashed;
+    font-size: 10px;
+}
+
+.trial-badge.baseline.current {
+    border-style: dashed;
+    border-color: #3498db;
+}
+
+.trial-badge.baseline.done {
+    border-style: dashed;
+    border-color: #27ae60;
+}
+
+.condition-selector {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 15px;
+    background: rgba(255,255,255,0.9);
+    padding: 10px 20px;
+    border-radius: 10px;
+}
+
+.condition-selector label {
+    font-weight: bold;
+    color: #333;
+    font-size: 1.05em;
+    white-space: nowrap;
+}
+
+.condition-selector select {
+    font-size: 1.05em;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 2px solid #3498db;
+    background: white;
+    cursor: pointer;
+    min-width: 240px;
+}
+
+.condition-selector select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.condition-status {
+    font-size: 0.9em;
+    color: #27ae60;
+    font-weight: bold;
+}
+
+.btn {
+    background: #3498db;
+    color: white;
+    border: none;
+    padding: 15px 30px;
+    font-size: 1.2em;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-top: 15px;
+    transition: transform 0.1s, background 0.2s;
+}
+
+.btn:hover {
+    background: #2980b9;
+    transform: scale(1.05);
+}
+
+.game-over {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.8);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    z-index: 1000;
+}
+
+.game-over h2 {
+    font-size: 3em;
+    margin-bottom: 20px;
+}
+
+.game-over p {
+    font-size: 2.2em;
+    margin-bottom: 30px;
+}
+
+.status-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.player-status {
+    background: rgba(255,255,255,0.9);
+    padding: 8px 16px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: bold;
+    font-size: 1.1em;
+    min-width: 180px;
+}
+
+.player-status.human {
+    border: 3px solid #3498db;
+}
+
+.player-status.agent {
+    border: 3px solid #e67e22;
+}
+
+.player-icon {
+    width: 36px;
+    height: 36px;
+}
+
+/* ====== 画面切り替え用スクリーン ====== */
+.screen {
+    background: rgba(255,255,255,0.95);
+    padding: 30px 40px;
+    border-radius: 15px;
+    margin-top: 20px;
+    text-align: center;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+}
+
+.screen h2 {
+    color: #2c3e50;
+    margin-bottom: 20px;
+    font-size: 1.8em;
+}
+
+.screen p {
+    color: #555;
+    margin-bottom: 15px;
+    font-size: 1.1em;
+}
+
+.screen .participant-row {
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.screen .trial-info {
+    justify-content: center;
+    margin-bottom: 15px;
+}
+
+.screen .btn {
+    margin-top: 10px;
+}
+
+/* ====== 説明タイル ====== */
+.intro-tiles-row {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-bottom: 15px;
+}
+
+.intro-tile {
+    background: white;
+    border-radius: 12px;
+    width: 280px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.intro-tile-full {
+    width: 580px;
+    margin: 0 auto 20px auto;
+}
+
+.intro-coop-body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+}
+
+.intro-player-icon {
+    width: 80px;
+    height: 80px;
+}
+
+.intro-coop-list {
+    text-align: left;
+    margin: 0;
+    padding-left: 24px;
+    font-size: 1.05em;
+    font-weight: bold;
+    color: #333;
+}
+
+.intro-coop-list li {
+    margin-bottom: 6px;
+}
+
+.intro-coop-list li:last-child {
+    margin-bottom: 0;
+}
+
+.intro-tile-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.intro-tile-icon {
+    font-size: 1.4em;
+}
+
+.intro-tile-title {
+    font-weight: bold;
+    font-size: 1em;
+}
+
+.intro-tile-body {
+    padding: 15px;
+    text-align: left;
+}
+
+.intro-rule-desc {
+    font-size: 0.9em;
+    font-weight: bold;
+    color: #667eea;
+    text-align: center;
+    margin: 0 0 12px 0;
+}
+
+.intro-tile-body-center {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.intro-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 0.9em;
+    color: #333;
+}
+
+.intro-item:last-child {
+    margin-bottom: 0;
+}
+
+.intro-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding: 6px 8px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.intro-step:last-child {
+    margin-bottom: 0;
+}
+
+.intro-step-images {
+    display: flex;
+    gap: 4px;
+    min-width: 50px;
+    justify-content: center;
+}
+
+.intro-step-icon {
+    width: 28px;
+    height: 28px;
+}
+
+.intro-step-text {
+    font-size: 0.85em;
+    color: #333;
+}
+
+.intro-bullet {
+    background: #667eea;
+    color: white;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75em;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.intro-control-list ul {
+    margin: 0;
+    padding-left: 22px;
+}
+
+.intro-control-list li {
+    margin-bottom: 18px;
+}
+
+.intro-control-list li:last-child {
+    margin-bottom: 0;
+}
+
+.intro-control-label {
+    font-weight: bold;
+    color: #333;
+    font-size: 1.15em;
+    margin-right: 10px;
+}
+
+.intro-control-inline {
+    font-size: 1.05em;
+    color: #555;
+}
+
+.intro-keys {
+    display: inline-flex;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.intro-key {
+    background: #e9ecef;
+    color: #333;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 1.1em;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    border: 1px solid #ced4da;
+}
+
+.intro-control-desc {
+    font-size: 0.8em;
+    color: #555;
+    background: #f8f9fa;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+.intro-gauge-example {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 8px 0;
+}
+
+.intro-gauge-icon {
+    width: 36px;
+    height: 36px;
+}
+
+.intro-gauge-bar {
+    width: 100px;
+    height: 16px;
+    background: #e9ecef;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid #ced4da;
+}
+
+.intro-gauge-fill {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #27ae60, #2ecc71);
+    border-radius: 6px;
+}
+
+.intro-player-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.intro-player-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.intro-player-icon {
+    width: 40px;
+    height: 40px;
+}
+
+.intro-player-label {
+    font-weight: bold;
+    font-size: 0.95em;
+    padding: 4px 12px;
+    border-radius: 15px;
+}
+
+.intro-player-you {
+    background: #3498db;
+    color: white;
+}
+
+.intro-player-cpu {
+    background: #e74c3c;
+    color: white;
+}
+
+.intro-player-advice {
+    background: #f39c12;
+    color: white;
+}
+
+.intro-coop-note {
+    color: #e74c3c;
+    font-size: 0.8em;
+    line-height: 1.3;
+    margin: 10px 0 4px 0;
+    text-align: center;
+    font-weight: bold;
+}
+
+.intro-coop-text {
+    color: #555;
+    font-size: 0.85em;
+    line-height: 1.4;
+    margin: 4px 0 0 0;
+    text-align: center;
+}
+
+/* 本番画面: 試行情報とボタンを横並び */
+#experimentScreen .screen-content {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+}
+
+#experimentScreen .screen-content h2 {
+    margin-bottom: 0;
+}
+
+#experimentScreen .trial-info {
+    margin-bottom: 0;
+}
+
+#experimentScreen .btn {
+    margin-top: 0;
+}
+
+/* ====== 流れ説明画面 ====== */
+.experiment-intro-lead {
+    font-size: 1.15em;
+    color: #444;
+    margin-bottom: 5px;
+}
+
+.flow-steps {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    margin: 6px 0 10px;
+}
+
+.flow-step {
+    background: #fff;
+    border-radius: 12px;
+    width: 460px;
+    text-align: left;
+    border: 2px solid #e0e0e0;
+    overflow: hidden;
+}
+
+.flow-step-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 16px;
+    background: #f5f5f5;
+    border-bottom: 1px solid #eee;
+}
+
+.flow-step-number {
+    background: #667eea;
+    color: white;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 0.85em;
+    flex-shrink: 0;
+}
+
+.flow-step-title {
+    font-weight: bold;
+    font-size: 1.05em;
+    color: #2c3e50;
+}
+
+.flow-step-tag {
+    font-size: 0.75em;
+    font-weight: bold;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-left: auto;
+}
+
+.flow-tag--gray {
+    background: #e0e0e0;
+    color: #666;
+}
+
+.flow-tag--blue {
+    background: #667eea;
+    color: #fff;
+}
+.flow-tag--green {
+    background: #27ae60;
+    color: #fff;
+}
+
+.flow-step--done {
+    opacity: 0.55;
+}
+
+.flow-step-content {
+    padding: 8px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.flow-step-icons {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.flow-icon-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.flow-icon {
+    width: 40px;
+    height: 40px;
+}
+
+.flow-icon--dimmed {
+    opacity: 0.3;
+    filter: grayscale(100%);
+}
+
+.flow-icon-label {
+    font-size: 0.7em;
+    font-weight: bold;
+    padding: 2px 8px;
+    border-radius: 10px;
+    white-space: nowrap;
+}
+
+.flow-label--you {
+    background: #3498db;
+    color: #fff;
+}
+
+.flow-label--cpu {
+    background: #e74c3c;
+    color: #fff;
+}
+
+.flow-label--advice {
+    background: #f39c12;
+    color: #fff;
+}
+
+.flow-label--off {
+    background: #ccc;
+    color: #888;
+}
+
+.flow-icon-plus {
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #bbb;
+}
+
+.flow-step-desc {
+    font-size: 0.9em;
+    color: #666;
+    line-height: 1.4;
+    text-align: center;
+}
+
+.flow-step-footer {
+    background: #fafafa;
+    border-top: 1px solid #eee;
+    padding: 5px 16px;
+    font-size: 0.8em;
+    color: #888;
+    text-align: center;
+}
+
+.flow-footer-icon {
+    font-size: 0.9em;
+}
+
+.flow-step--tutorial {
+    border-color: #ce93d8;
+}
+.flow-step--tutorial .flow-step-header {
+    background: linear-gradient(135deg, #f3e5f5, #e1bee7);
+}
+.flow-step--tutorial .flow-step-number {
+    background: #ab47bc;
+}
+
+.flow-step--practice {
+    border-color: #81d4fa;
+}
+.flow-step--practice .flow-step-header {
+    background: linear-gradient(135deg, #e1f5fe, #b3e5fc);
+}
+.flow-step--practice .flow-step-number {
+    background: #29b6f6;
+}
+
+.flow-step--baseline {
+    border-color: #bcaaa4;
+}
+.flow-step--baseline .flow-step-header {
+    background: linear-gradient(135deg, #efebe9, #d7ccc8);
+}
+.flow-step--baseline .flow-step-number {
+    background: #8d6e63;
+}
+
+.flow-step--advice {
+    border-color: #b39ddb;
+}
+.flow-step--advice .flow-step-header {
+    background: linear-gradient(135deg, #ede7f6, #d1c4e9);
+}
+.flow-step--advice .flow-step-number {
+    background: #7e57c2;
+}
+
+.flow-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    margin: 1px 0;
+}
+
+.flow-arrow-line {
+    width: 2px;
+    height: 5px;
+    background: #ccc;
+}
+
+.flow-arrow-head {
+    color: #ccc;
+    font-size: 0.8em;
+    line-height: 1;
+}
+
+/* ====== チュートリアル画面 ====== */
+.tutorial-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.tutorial-mockup {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 16px;
+    background: #667eea;
+    border-radius: 12px;
+    width: 520px;
+}
+
+/* モック: 制限時間 & スコア */
+.tutorial-mock-info {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    transition: opacity 0.3s;
+}
+
+.tutorial-mock-timer {
+    background: #e74c3c;
+    color: white;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 0.95em;
+}
+
+.tutorial-mock-score {
+    background: #27ae60;
+    color: white;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 0.95em;
+}
+
+/* モック: アドバイスAI行 */
+.tutorial-mock-advice-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    transition: opacity 0.3s;
+}
+
+.tutorial-mock-advice-box {
+    background: rgba(255,255,255,0.9);
+    padding: 8px 12px;
+    border-radius: 8px;
+    flex: 1;
+    text-align: left;
+}
+
+.tutorial-mock-advice-title {
+    font-weight: bold;
+    font-size: 0.85em;
+    color: #333;
+}
+
+.tutorial-mock-advice-text {
+    font-size: 0.85em;
+    color: #000;
+    font-weight: bold;
+    margin-left: 4px;
+}
+
+.tutorial-mock-mascot {
+    width: 64px;
+    height: 64px;
+}
+
+/* モック: ゲームエリア */
+.tutorial-mock-game {
+    background: #8B4513;
+    border: 6px solid #5D3A1A;
+    border-radius: 10px;
+    width: 100%;
+    height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 60px;
+    position: relative;
+    transition: opacity 0.3s;
+}
+
+.tutorial-mock-player {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.tutorial-mock-player-icon {
+    width: 48px;
+    height: 48px;
+}
+
+.tutorial-mock-player-label {
+    font-size: 0.75em;
+    font-weight: bold;
+    padding: 2px 10px;
+    border-radius: 10px;
+    color: white;
+}
+
+.tutorial-label-blue {
+    background: #3498db;
+}
+
+.tutorial-label-red {
+    background: #e74c3c;
+}
+
+/* モック: 操作方法バー */
+.tutorial-mock-infobar {
+    background: #C0C0C0;
+    border: 4px solid #888;
+    border-radius: 8px;
+    padding: 8px 14px;
+    width: 100%;
+    text-align: center;
+    font-size: 0.85em;
+    color: #333;
+    transition: opacity 0.3s;
+}
+
+.tutorial-mock-infobar-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.tutorial-mock-infobar .key {
+    display: inline-block;
+    background: #e8e8e8;
+    color: #333;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-weight: bold;
+    font-size: 0.9em;
+    border: 1px solid #ccc;
+    margin: 0 1px;
+}
+
+/* ハイライト & 半透明 */
+.tutorial-highlight {
+    opacity: 1 !important;
+    box-shadow: 0 0 0 3px #f1c40f, 0 0 16px 4px rgba(241,196,15,0.5);
+    border-radius: 10px;
+    position: relative;
+    z-index: 1;
+}
+
+.tutorial-dim {
+    opacity: 0.3;
+}
+
+/* 説明パネル */
+.tutorial-desc {
+    background: #fffde7;
+    border: 2px solid #f1c40f;
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: 1.1em;
+    font-weight: bold;
+    color: #333;
+    height: 64px;
+    width: 520px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.3s;
+}
+
+/* 進捗ドット + ナビ */
+.tutorial-nav {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.tutorial-dots {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.tutorial-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ccc;
+    transition: background 0.3s;
+}
+
+.tutorial-dot.active {
+    background: #f1c40f;
+}
+
+.tutorial-dot.done {
+    background: #27ae60;
+}
+
+/* ====== チュートリアル ナビボタン ====== */
+.tutorial-btns {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.btn-back {
+    background: #95a5a6;
+}
+
+.btn-back:hover {
+    background: #7f8c8d;
+}
+
+/* ====== デバッグ用: 条件表示 ====== */
+.condition-display {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    background: rgba(0, 0, 0, 0.8);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.85em;
+    font-weight: bold;
+    z-index: 9999;
+    line-height: 1.5;
+    font-family: monospace;
+}

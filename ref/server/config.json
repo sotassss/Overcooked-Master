@@ -1,0 +1,73 @@
+{
+    "personality": {
+        "think_time_base": {
+            "value": 0.3,
+            "range": [
+                0.15,
+                0.45
+            ],
+            "description": "反応速度のベース（秒）。低い=速い"
+        },
+        "think_time_variance": {
+            "value": 0.3,
+            "range": [
+                0.1,
+                0.4
+            ],
+            "description": "反応速度のランダム幅（秒）"
+        },
+        "accuracy": {
+            "value": 0.92,
+            "description": "判断力（0.0=ミスだらけ, 1.0=完璧）"
+        },
+        "optimal_rate": {
+            "value": 0.85,
+            "description": "最適行動を取る確率（残りは次善策を選ぶ）"
+        },
+        "hesitation_rate": {
+            "value": 0.05,
+            "description": "タスク切替時に迷う確率"
+        },
+        "detour_rate": {
+            "value": 0.05,
+            "description": "寄り道する確率（最短ルートを外れる）"
+        },
+        "side_preference": {
+            "value": 0.5,
+            "description": "キッチンの好み（0.0=左側, 1.0=右側, 0.5=均等）"
+        },
+        "urgency_threshold": {
+            "value": 12,
+            "description": "焦り始める注文残り秒数"
+        },
+        "panic_error_bonus": {
+            "value": 0.15,
+            "description": "焦り時のミス増加率"
+        },
+        "hl_boltzmann_rational": {
+            "value": true,
+            "description": "高レベル（タスク選択）にボルツマン合理性を適用するか"
+        },
+        "ll_boltzmann_rational": {
+            "value": true,
+            "description": "低レベル（移動・タイル選択）にボルツマン合理性を適用するか"
+        },
+        "hl_temp": {
+            "value": 3,
+            "description": "高レベル温度（低い=合理的, 高い=ランダム）"
+        },
+        "ll_temp": {
+            "value": 3,
+            "description": "低レベル温度（高い=効率的, 低い=非効率）"
+        }
+    },
+    "randomize": false,
+    "map": "test2",
+    "spawn": true,
+    "time_limit": 90,
+    "observer_enabled": true,
+    "observer_accuracy": "high",
+    "observer_error_rate": 0.3,
+    "condition_display": false,
+    "language": "japanese"
+}

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ひょっこりシェフ 3Dプリント部品</title>
+<style>
+  :root { --bg:#f5f0e8; --ink:#23263a; --muted:#5b6078; --line:#d9cfbd; --card:#fff; --warn:#c98a00; --bad:#c62f2f; --ok:#2e9e6a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo",sans-serif; line-height:1.75; }
+  main { max-width:1000px; margin:0 auto; padding:24px 16px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  h2 { font-size:20px; margin:36px 0 10px; padding-top:8px; border-top:2px solid var(--line); }
+  .lead { color:var(--muted); margin:0 0 12px; }
+  .nav { font-size:14px; margin-bottom:10px; } a { color:#2f6fb8; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 16px; margin:10px 0; }
+  img { display:block; width:100%; height:auto; border-radius:8px; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th, td { padding:7px 10px; border-bottom:1px solid #eee6d8; text-align:left; vertical-align:top; }
+  th { background:#faf6ee; color:var(--muted); font-size:13px; white-space:nowrap; }
+  code { font-family:Consolas,monospace; background:#fff; border:1px solid var(--line); border-radius:4px; padding:0 5px; font-size:13px; }
+  .warn { border-left:4px solid var(--warn); background:#fff8e6; padding:8px 12px; border-radius:6px; margin:10px 0; font-size:14px; }
+  .bad { border-left:4px solid var(--bad); background:#fff1f1; padding:8px 12px; border-radius:6px; margin:10px 0; font-size:14px; }
+  ol li { margin-bottom:8px; }
+  .muted { color:var(--muted); font-size:13.5px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="nav"><a href="index.html">← 図面集</a>　|　<a href="作り方.html">作り方</a>　|　<a href="クランク機構シミュレーター.html">クランク機構シミュレーター</a></div>
+  <h1>3Dプリント部品（ひょっこりシェフ）</h1>
+  <p class="lead">ThinkPad X の天板（画面の裏）に貼れる小型版。顔は直径 20 mm。顔の付いた板がレールの中をまっすぐ 44 mm 上下し、サーボのレバー（22 mm）とリンク（55 mm）で押し上げる。全体は幅 50 × 高さ約 170 mm（顔が出たとき）、天板から約 40 mm 出っぱる。</p>
+
+  <div class="bad"><b>設計を変えた理由</b>：以前の「パイプの中を丸棒が動く」案には2つの問題があった。①顔がパイプより大きいため、隠れるときにパイプの上端にぶつかる。②丸棒は回ってしまい、顔が正面を向き続けない。新しい案では、<b>顔と一体の板が、両側のレール（引き出しのような溝）の中を動く</b>ので、どちらも起きない。</div>
+
+  <h2>1. 組み立てたときの形</h2>
+  <div class="card"><img src="3Dプリント/preview/assembly.png" alt="組み立ての確認図。出た位置、途中、隠れた位置"></div>
+  <p class="muted">画面（天板）の裏側から見た図。灰色の面が画面の上端。顔プレートは 44 mm 上下し、隠れた位置では帽子の先が上端より 8 mm 下になる。5つの角度で、動く部品と固定部品がぶつからないことを計算で確かめた。</p>
+
+  <h2>2. 印刷する部品（STL）</h2>
+  <div class="card"><img src="3Dプリント/preview/parts.png" alt="印刷する6つの部品"></div>
+  <table>
+    <tr><th>ファイル</th><th>部品</th><th>大きさ（mm）</th><th>メモ</th></tr>
+    <tr><td><a href="3Dプリント/stl/01_upper_base_rail.stl">01_upper_base_rail.stl</a></td><td>上ベース（レール付き）</td><td>50 × 79 × 8</td><td>レールの「つば」（3 mm の張り出し）はサポートなしで印刷できる</td></tr>
+    <tr><td><a href="3Dプリント/stl/02_lower_base_servo.stl">02_lower_base_servo.stl</a></td><td>下ベース（サーボ台）</td><td>50 × 62 × 19</td><td>上の「あり」（台形の出っぱり）を上ベースの「あり溝」にはめる</td></tr>
+    <tr><td><a href="3Dプリント/stl/03_face_plate.stl">03_face_plate.stl</a></td><td>顔プレート（動く板）</td><td>24 × 75 × 6</td><td>上に紙の顔を貼る。下の穴の裏側に、ネジ頭を沈めるくぼみがある</td></tr>
+    <tr><td><a href="3Dプリント/stl/04_lever.stl">04_lever.stl</a></td><td>レバー（22 mm）</td><td>15 × 35 × 3</td><td>裏のくぼみにサーボのホーン（腕）を入れ、結束バンドで固定</td></tr>
+    <tr><td><a href="3Dプリント/stl/05_link.stl">05_link.stl</a></td><td>リンク（55 mm）</td><td>9 × 64 × 3</td><td></td></tr>
+    <tr><td><a href="3Dプリント/stl/06_spacers_washers.stl">06_spacers_washers.stl</a></td><td>スペーサー（22/24/26/28/30 mm）と座金4枚</td><td>52 × 20 × 30</td><td>細長いので<b>ブリム</b>を付けて印刷。使うのは1本（たぶん 26 mm＋座金1枚）</td></tr>
+  </table>
+
+  <h3>印刷の設定（目安）</h3>
+  <table>
+    <tr><th>材料</th><td>PLA（PETG でも可）</td></tr>
+    <tr><th>積層ピッチ</th><td>0.2 mm</td></tr>
+    <tr><th>壁（外周）</th><td>3 周</td></tr>
+    <tr><th>充填率</th><td>20〜30%（顔プレート・レバー・リンクは 40% 以上だと丈夫）</td></tr>
+    <tr><th>サポート</th><td>なし（すべて平らな面を下にして置く）</td></tr>
+    <tr><th>向き</th><td>STL のまま（平らな面が下）</td></tr>
+  </table>
+
+  <h2>3. 印刷しないで用意するもの</h2>
+  <table>
+    <tr><th>もの</th><th>数</th><th>使うところ</th></tr>
+    <tr><td>M3 × 40 mm のボルト（六角ボルトか鍋ネジ）</td><td>1</td><td>顔プレートの穴 → スペーサー → リンク。頭は顔プレートの裏のくぼみに入る</td></tr>
+    <tr><td>M3 × 12 mm のネジ</td><td>1</td><td>レバーの先 → リンク</td></tr>
+    <tr><td>M3 ナイロンナット（ゆるみ止め付き）</td><td>2</td><td>上の2本に。<b>締めすぎず、リンクが軽く回るところで止める</b></td></tr>
+    <tr><td>サーボに付属の小ネジ（M2）と、ホーン（片側だけの腕）</td><td>—</td><td>小ネジは軸の側の柱に 1 本だけ使う（配線側の柱は溝で割れている）。ホーンはレバーの裏に入れる</td></tr>
+    <tr><td>細い結束バンド（幅 2.5 mm）</td><td>2</td><td>レバーとホーンを固定（瞬間接着剤を足してもよい）</td></tr>
+    <tr><td>はがせる両面テープ（3M コマンドタブなど）</td><td>少し</td><td>ベース2枚を天板に貼る。<b>ノートPCの天板を傷めないよう、はがせるものを使う</b></td></tr>
+    <tr><td>紙の顔（<a href="3Dプリント/顔の型紙.svg">顔の型紙.svg</a> を実寸で印刷）</td><td>1</td><td>顔プレートの上の部分に貼る</td></tr>
+  </table>
+
+  <h2>4. 組み立て</h2>
+  <ol>
+    <li><b>顔プレートがレールの中を動くか確かめる</b>：顔プレートを上ベースのレールに上の端から差し込み、指で上下させる。固いときは、プレートの両端を紙やすりで少し削る。</li>
+    <li><b>サーボを下ベースに付ける</b>：サーボ本体を2本の柱のあいだに入れ、耳（取り付け板）を柱に載せて、軸の側の耳を付属の M2 ネジで留める。<b>出力軸が上ベースの側（台形の出っぱりの側）に来る向き</b>にする。配線は先に<b>配線側の柱（軸と反対側）の縦の溝</b>に通してからサーボを下ろし、柱の下の窓と床の切り欠き（ベースの板を貫通してベースの端まで抜けている）から外へ出す。<b>ネジは軸の側の 1 本だけ</b>（配線側の柱は溝で割れている）。</li>
+    <li><b>角度を合わせる</b>：Arduino につないで、シリアルモニタから <code>C180</code> を送る。この状態で、ホーンが<b>真下（上ベースと反対の向き）</b>を向くように挿す（<a href="作り方.html#calib">作り方の「角度を合わせる」</a>）。</li>
+    <li><b>レバーを付ける</b>：レバーの裏のくぼみにホーンの腕を入れ、結束バンド2本で締める。中央の穴からホーンのネジに届く。</li>
+    <li><b>2枚のベースをつなぐ</b>：下ベースの台形の出っぱりを、上ベースの下の溝に上からはめる。机の上で平らに並べる。</li>
+    <li><b>リンクをつなぐ</b>
+      <ul>
+        <li>顔プレートの裏のくぼみに M3×40 の頭を入れ、表から出たネジに<b>スペーサー → リンク → 座金 → ナイロンナット</b>の順に通す。</li>
+        <li>リンクのもう一方の端を、レバーの先に M3×12 とナイロンナットでつなぐ。</li>
+        <li>どちらも<b>締めすぎず、リンクが軽く回る</b>ところで止める。</li>
+      </ul></li>
+    <li><b>スペーサーの長さを合わせる</b>：リンクがレバーの上に水平に乗る長さを選ぶ（計算上は約 26.7 mm。26 mm＋座金1枚）。斜めになるなら長さを変える。</li>
+    <li><b>机の上で動かす</b>：<code>T</code> を何回か送り、引っかからずに 44 mm 上下するか確かめる。顔が出たとき、真上で止まったまま落ちてこないかも見る（落ちるときは <code>UP_DEG</code> を真上から数度越えた値に）。</li>
+    <li><b>紙の顔を貼る</b>：<a href="3Dプリント/顔の型紙.svg">顔の型紙</a>を実寸で印刷し、切り抜いて顔プレートの上の部分に貼る。</li>
+    <li><b>天板に貼る</b>：ノートPCを開いた状態で、ベース2枚の裏にはがせる両面テープを貼り、天板の裏の<b>右上</b>に付ける（中央上はカメラがあるので避ける）。<b>上ベースの上端が画面の上端から 5 mm 下</b>。ケーブルが天板の動き（開け閉め）で引っ張られないよう、たるませておく。</li>
+    <li><b>見え方を確かめる</b>：参加者の席に座り、隠れているとき（<code>C180</code>）に帽子の先が見えないこと、出たとき（<code>T</code>）に顔全体が上端から出ることを確かめる。</li>
+  </ol>
+
+  <div class="warn"><b>天板の角度</b>：ノートPCの画面は少し後ろに傾いているので、顔も同じ角度で出る。開く角度を実験中は変えないように、印を付けておく。重さは部品とサーボを合わせて約 40 g。</div>
+  <div class="warn"><b>サーボの寸法を確かめる</b>：設計は RB90 を SG90 と同じ大きさ（本体 22.8 × 12.4 mm、取り付け穴の間隔 27.6 mm、本体の底から耳まで 15.9 mm）と仮定している。実物を定規で測り、違っていたら <code>3Dプリント/make_parts.py</code> の冒頭の値を直して作り直す（<code>pip install manifold3d numpy</code> のあと <code>python make_parts.py</code>）。下ベースだけ先に印刷して、サーボがはまるか試すと失敗が少ない。</div>
+
+  <h2>5. 寸法の考え方</h2>
+  <table>
+    <tr><th>項目</th><th>値</th><th>理由</th></tr>
+    <tr><td>上下の移動量</td><td>44 mm</td><td>レバー 22 mm × 2</td></tr>
+    <tr><td>リンク</td><td>55 mm</td><td>レバーの 2.5 倍。最大の傾きは約 24°（<a href="クランク機構シミュレーター.html">シミュレーター</a>で確認）</td></tr>
+    <tr><td>出た位置</td><td>顔の中心が画面の上端から 14 mm 上</td><td>顔（直径 20 mm）の全体が上端より上に出る（顔の下端が 4 mm 上）</td></tr>
+    <tr><td>隠れた位置</td><td>帽子の先が画面の上端から 8 mm 下</td><td>参加者から見えない</td></tr>
+    <tr><td>サーボの軸</td><td>画面の上端から 111 mm 下</td><td>全体は上端から 134 mm 下まで（ThinkPad X の天板の高さ約 20 cm に収まる）</td></tr>
+    <tr><td>レールにかかる長さ</td><td>出た位置でも 33 mm</td><td>顔プレートがぐらつかない</td></tr>
+  </table>
+</main>
+</body>
+</html>

@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>Observer AI ゴールデンテスト 全50パターン（マップ付き）</title>
+<style>
+  body { font-family: 'Segoe UI','Hiragino Sans',sans-serif; margin: 16px; background: #667eea; color: #fff; }
+  h1 { font-size: 20px; margin-bottom: 4px; text-shadow: 1px 1px 3px rgba(0,0,0,0.3); }
+  h2 { font-size: 15px; background: #333; color: #ffc107; padding: 6px 12px; border-radius: 6px; margin: 20px 0 8px; }
+  p.desc { color: rgba(255,255,255,0.8); margin: 0 0 12px; font-size: 13px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; color: #fff; font-size: 12px; font-weight: bold; }
+  .badge-urgent { background: #e74c3c; }
+  .badge-action { background: #3498db; }
+
+  /* カードグリッド */
+  .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  @media (max-width: 900px) { .card-grid { grid-template-columns: 1fr; } }
+
+  .pattern-card {
+    background: #fff; border-radius: 10px; padding: 10px; color: #333;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .card-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .card-num { font-weight: bold; font-size: 15px; color: #333; }
+  .card-canvas { display: block; border-radius: 6px; border: 3px solid #8B6914; width: 100%; image-rendering: auto; }
+  .card-desc { font-size: 11px; color: #666; margin: 6px 0; line-height: 1.4; }
+
+  /* ミニアドバイスプレビュー */
+  .mini-preview { display: flex; align-items: center; gap: 6px; }
+  .mini-advice-box {
+    background: rgba(255,255,255,0.92); padding: 5px 8px; border-radius: 8px;
+    flex: 1; border: 1px solid #ccc;
+  }
+  .mini-h3 { font-size: 10px; color: #333; font-weight: bold; margin-bottom: 1px; }
+  .mini-text { font-size: 11px; color: #000; font-weight: bold; line-height: 1.3; }
+  .mini-mascot { width: 32px; height: 32px; flex-shrink: 0; }
+
+  /* 凡例 */
+  .legend-box {
+    background: #fff; color: #333; border-radius: 10px; padding: 12px 16px;
+    margin: 12px 0; display: flex; gap: 16px; flex-wrap: wrap; align-items: center;
+    font-size: 12px;
+  }
+  .legend-item { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .legend-icon { width: 24px; height: 24px; }
+  .legend-swatch { width: 18px; height: 18px; border-radius: 3px; border: 1px solid #999; }
+
+  /* カバレッジ */
+  .summary { margin: 16px 0; padding: 12px; background: #fff; border: 2px solid #333; border-radius: 8px; color: #333; }
+  .summary table { border-collapse: collapse; width: 100%; font-size: 12px; }
+  .summary th { background: #0f3460; color: #fff; padding: 4px 8px; text-align: left; }
+  .summary td { border: 1px solid #ddd; padding: 4px 8px; }
+</style>
+</head>
+<body>
+
+<h1>Observer AI ゴールデンテスト 全50パターン</h1>
+<p class="desc"><code>observer_ai.py</code> の全分岐を網羅。各パターンのゲーム状態マップ + アドバイスUI表示。</p>
+
+<div class="legend-box">
+  <b>凡例:</b>
+  <span class="legend-item"><img src="../../images/agent_blue.png" class="legend-icon"> 人間</span>
+  <span class="legend-item"><img src="../../images/agent_magenta.png" class="legend-icon"> AI</span>
+  <span class="legend-item"><img src="../../images/FreshTomato.png" class="legend-icon"> トマト(生)</span>
+  <span class="legend-item"><img src="../../images/FreshLettuce.png" class="legend-icon"> レタス(生)</span>
+  <span class="legend-item"><img src="../../images/ChoppedTomato.png" class="legend-icon"> カットT</span>
+  <span class="legend-item"><img src="../../images/ChoppedLettuce.png" class="legend-icon"> カットL</span>
+  <span class="legend-item"><img src="../../images/plate.png" class="legend-icon"> 皿</span>
+  <span class="legend-item"><div class="legend-swatch" style="background:gold;"></div> 完成サラダ</span>
+  <span class="legend-item"><div class="legend-swatch" style="background:#aaa;"></div> 所持品(白丸)</span>
+</div>
+
+<div id="patterns"></div>
+
+<!-- カバレッジ -->
+<div class="summary">
+<h2 style="margin-top:0">条件分岐カバレッジ</h2>
+<table>
+<thead><tr><th>分岐</th><th>パターン#</th></tr></thead>
+<tbody>
+<tr><td>holding == SALAD (完成)</td><td>1, 2, 46</td></tr>
+<tr><td>holding == SALAD (不完全) + カット到達可</td><td>13, 14</td></tr>
+<tr><td>holding == SALAD (不完全) + カット到達不可</td><td>47, 48</td></tr>
+<tr><td>holding == PLATE + カット到達可</td><td>9, 10, 11, 12</td></tr>
+<tr><td>holding == PLATE + カット到達不可</td><td>26</td></tr>
+<tr><td>holding == TOMATO_CUT</td><td>15, 17</td></tr>
+<tr><td>holding == LETTUCE_CUT</td><td>16, 18</td></tr>
+<tr><td>holding == TOMATO (生)</td><td>4, 22, 31, 44</td></tr>
+<tr><td>holding == LETTUCE (生)</td><td>7, 23, 30, 45</td></tr>
+<tr><td>holding == None</td><td>3, 19-21, 24-29, 32-43, 49, 50</td></tr>
+<tr><td>_has_completed_salad == True</td><td>3-8</td></tr>
+<tr><td>covered_t && covered_l</td><td>19-26</td></tr>
+<tr><td>ai_on_t && !need_l (受け取り)</td><td>27, 29, 30, 32, 34</td></tr>
+<tr><td>ai_on_l && !need_t (受け取り)</td><td>28, 31, 33</td></tr>
+<tr><td>ai_on_t && need_l (切る)</td><td>35, 37, 39</td></tr>
+<tr><td>ai_on_l && need_t (切る)</td><td>36, 38, 40</td></tr>
+<tr><td>need_t (AI関与なし)</td><td>41, 43, 45</td></tr>
+<tr><td>need_l (AI関与なし)</td><td>42, 44</td></tr>
+</tbody>
+</table>
+</div>
+
+<script>
+// ====== 定数 ======
+const T = 24; // タイルサイズ
+const MW = 16, MH = 10;
+const CW = MW * T, CH = MH * T;
+const IB = '../../images/';
+
+// マップ定義 (0=floor,1=wall,2=tomato,3=lettuce,4=cutting,5=plate,6=serving,7=trash)
+const MAP = [
+  [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+  [1,2,1,0,0,0,0,0,0,0,0,0,0,1,3,1],
+  [1,0,1,0,0,0,0,0,0,0,0,0,0,1,0,1],
+  [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+  [1,7,0,0,0,0,0,0,0,0,0,0,0,0,7,1],
+  [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+  [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+  [1,5,1,0,0,0,0,0,0,0,0,0,0,1,5,1],
+  [1,0,1,0,0,0,0,0,0,0,0,0,0,1,0,1],
+  [1,1,1,1,4,4,4,6,6,4,4,4,1,1,1,1],
+];
+
+// ====== 画像読み込み ======
+const imgs = {};
+const imgDefs = {
+  human:'agent_blue.png', agent:'agent_magenta.png', mascot:'agent_yellow.png',
+  T:'FreshTomato.png', L:'FreshLettuce.png',
+  TC:'ChoppedTomato.png', LC:'ChoppedLettuce.png',
+  PL:'plate.png', SA:'ChoppedLettuce-ChoppedTomato.png',
+  cutboard:'cutboard.png', goal:'goal.png', garbage:'garbage.png',
+};
+let imgLoaded = 0;
+const imgTotal = Object.keys(imgDefs).length;
+
+function loadImages(cb) {
+  for (const [k, f] of Object.entries(imgDefs)) {
+    const im = new Image();
+    im.onload = im.onerror = () => { imgLoaded++; if (imgLoaded >= imgTotal) cb(); };
+    im.src = IB + f;
+    imgs[k] = im;
+  }
+}
+
+// ====== 描画 ======
+const TILE_BG = {0:'#f2e8d5',1:'#C69E6E',2:'#C69E6E',3:'#C69E6E',4:'#C69E6E',5:'#C69E6E',6:null,7:'#C69E6E'};
+const TILE_STROKE = {0:'#e5d9c3',1:'#b08c5e',2:'#b08c5e',3:'#b08c5e',4:'#b08c5e',5:'#b08c5e',6:'#b08c5e',7:'#b08c5e'};
+const TILE_ICON = {2:'T',3:'L',4:'cutboard',5:'PL',7:'garbage'};
+
+function drawBase(ctx) {
+  for (let y = 0; y < MH; y++) {
+    for (let x = 0; x < MW; x++) {
+      const t = MAP[y][x];
+      if (t === 6 && imgs.goal) {
+        ctx.drawImage(imgs.goal, x*T, y*T, T, T);
+      } else {
+        ctx.fillStyle = TILE_BG[t];
+        ctx.fillRect(x*T, y*T, T, T);
+        ctx.strokeStyle = TILE_STROKE[t] || '#b08c5e';
+        ctx.lineWidth = t === 0 ? 0.5 : 1.5;
+        ctx.strokeRect(x*T, y*T, T, T);
+      }
+      const ik = TILE_ICON[t];
+      if (ik && imgs[ik]) {
+        const s = T * 0.85;
+        ctx.drawImage(imgs[ik], x*T+(T-s)/2, y*T+(T-s)/2, s, s);
+      }
+    }
+  }
+}
+
+function itemImg(code) {
+  if (code === 'TC') return imgs.TC;
+  if (code === 'LC') return imgs.LC;
+  if (code === 'T') return imgs.T;
+  if (code === 'L') return imgs.L;
+  if (code === 'PL') return imgs.PL;
+  return null;
+}
+
+function drawStationItem(ctx, posStr, item) {
+  const [x, y] = posStr.split(',').map(Number);
+  const s = T * 0.75;
+  const ox = x*T + (T-s)/2, oy = y*T + (T-s)/2;
+  if (item === 'SC' || item === 'ST' || item === 'SL') {
+    // サラダ: 皿 + トッピング
+    if (imgs.PL) ctx.drawImage(imgs.PL, ox, oy, s, s);
+    const ts = s * 0.7, to = (s - ts) / 2;
+    if (item === 'SC' && imgs.SA) ctx.drawImage(imgs.SA, ox+to, oy+to-1, ts, ts);
+    else if (item === 'ST' && imgs.TC) ctx.drawImage(imgs.TC, ox+to, oy+to-1, ts, ts);
+    else if (item === 'SL' && imgs.LC) ctx.drawImage(imgs.LC, ox+to, oy+to-1, ts, ts);
+    // 金枠（完成サラダ）
+    if (item === 'SC') {
+      ctx.strokeStyle = '#FFD700'; ctx.lineWidth = 2;
+      ctx.strokeRect(x*T+1, y*T+1, T-2, T-2);
+    }
+    return;
+  }
+  const im = itemImg(item);
+  if (im) ctx.drawImage(im, ox, oy, s, s);
+}
+
+function drawPlayer(ctx, pos, type) {
+  const [x, y] = pos;
+  const im = imgs[type];
+  if (im) {
+    const s = T * 0.9;
+    ctx.drawImage(im, x*T+(T-s)/2, y*T+(T-s)/2, s, s);
+  }
+}
+
+function drawHolding(ctx, pos, item) {
+  if (!item) return;
+  const [px, py] = pos;
+  const s = T * 0.55;
+  const ox = px*T + T - s*0.2;
+  const oy = py*T - s*0.35;
+  // 白丸背景
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(ox+s/2, oy+s/2, s/2+2, 0, Math.PI*2);
+  ctx.fill();
+  ctx.strokeStyle = '#555'; ctx.lineWidth = 1.5; ctx.stroke();
+
+  if (item === 'SC' || item === 'ST' || item === 'SL') {
+    if (imgs.PL) ctx.drawImage(imgs.PL, ox, oy, s, s);
+    const ts = s*0.65, to = (s-ts)/2;
+    if (item === 'SC' && imgs.SA) ctx.drawImage(imgs.SA, ox+to, oy+to, ts, ts);
+    else if (item === 'ST' && imgs.TC) ctx.drawImage(imgs.TC, ox+to, oy+to, ts, ts);
+    else if (item === 'SL' && imgs.LC) ctx.drawImage(imgs.LC, ox+to, oy+to, ts, ts);
+    return;
+  }
+  const im = itemImg(item);
+  if (im) ctx.drawImage(im, ox, oy, s, s);
+}
+
+function render(cid, p) {
+  const c = document.getElementById(cid);
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  drawBase(ctx);
+  for (const [pos, item] of Object.entries(p.si || {})) drawStationItem(ctx, pos, item);
+  drawPlayer(ctx, p.hp, 'human');
+  drawPlayer(ctx, p.ap, 'agent');
+  drawHolding(ctx, p.hp, p.hh);
+  drawHolding(ctx, p.ap, p.ah);
+}
+
+// ====== パターンデータ (50件) ======
+const P = [
+  // --- 優先度1: 完成サラダ提供 (A, B) ---
+  {id:1, hp:[5,5],hh:'SC',ap:[10,5],ah:null,si:{},
+   desc:'人間: 完成サラダ(T+L) / AI: 待機中',aid:'A',at:'urgent',txt:'完成サラダを提供口へ届けましょう！'},
+  {id:2, hp:[5,5],hh:'SC',ap:[10,8],ah:null,si:{'5,9':'TC'},
+   desc:'人間: 完成サラダ(T+L) / 盤面: カットT / AI: Lを切り中',aid:'A',at:'urgent',txt:'完成サラダを提供口へ届けましょう！'},
+  {id:3, hp:[6,4],hh:null,ap:[10,5],ah:null,si:{'7,0':'SC'},
+   desc:'人間: なし / 盤面: 完成サラダ(カウンター) / AI: 待機中',aid:'B',at:'urgent',txt:'完成サラダがあります！提供口へ届けましょう！'},
+  {id:4, hp:[6,4],hh:'T',ap:[10,5],ah:null,si:{'7,0':'SC'},
+   desc:'人間: トマト(生) / 盤面: 完成サラダ / AI: 待機中',aid:'B',at:'urgent',txt:'完成サラダがあります！提供口へ届けましょう！'},
+  {id:5, hp:[6,4],hh:'PL',ap:[10,5],ah:null,si:{'7,0':'SC'},
+   desc:'人間: 皿 / 盤面: 完成サラダ / AI: 待機中',aid:'B',at:'urgent',txt:'完成サラダがあります！提供口へ届けましょう！'},
+  {id:6, hp:[6,4],hh:'TC',ap:[10,5],ah:null,si:{'7,0':'SC'},
+   desc:'人間: カットT / 盤面: 完成サラダ / AI: 待機中',aid:'B',at:'urgent',txt:'完成サラダがあります！提供口へ届けましょう！'},
+  {id:7, hp:[6,4],hh:'L',ap:[1,2],ah:'T',si:{'7,0':'SC'},
+   desc:'人間: レタス(生) / 盤面: 完成サラダ / AI: Tを切りに移動中',aid:'B',at:'urgent',txt:'完成サラダがあります！提供口へ届けましょう！'},
+  {id:8, hp:[6,4],hh:'SL',ap:[10,5],ah:null,si:{'7,0':'SC'},
+   desc:'人間: 不完全サラダ(L) / 盤面: 完成サラダ / AI: 待機中',aid:'B',at:'urgent',txt:'完成サラダがあります！提供口へ届けましょう！'},
+
+  // --- 優先度2: 皿/サラダ + カット食材を乗せる (C, D) ---
+  {id:9, hp:[5,7],hh:'PL',ap:[10,5],ah:null,si:{'5,9':'TC'},
+   desc:'人間: 皿 / 盤面: カットT(到達可) / AI: 待機中',aid:'C',at:'action',txt:'カットトマトを皿に乗せましょう！'},
+  {id:10,hp:[5,7],hh:'PL',ap:[10,5],ah:null,si:{'6,9':'LC'},
+   desc:'人間: 皿 / 盤面: カットL(到達可) / AI: 待機中',aid:'D',at:'action',txt:'カットレタスを皿に乗せましょう！'},
+  {id:11,hp:[5,7],hh:'PL',ap:[10,5],ah:null,si:{'5,9':'TC','6,9':'LC'},
+   desc:'人間: 皿 / 盤面: カットT+L両方 / AI: 待機中',aid:'C',at:'action',txt:'カットトマトを皿に乗せましょう！'},
+  {id:12,hp:[5,7],hh:'PL',ap:[10,8],ah:null,si:{'5,9':'TC'},
+   desc:'人間: 皿 / 盤面: カットT / AI: Lを切り中',aid:'C',at:'action',txt:'カットトマトを皿に乗せましょう！'},
+  {id:13,hp:[5,7],hh:'SL',ap:[10,5],ah:null,si:{'5,9':'TC'},
+   desc:'人間: 不完全サラダ(L) / 盤面: カットT(到達可) / AI: 待機中',aid:'C',at:'action',txt:'カットトマトを皿に乗せましょう！'},
+  {id:14,hp:[5,7],hh:'ST',ap:[10,5],ah:null,si:{'6,9':'LC'},
+   desc:'人間: 不完全サラダ(T) / 盤面: カットL(到達可) / AI: 待機中',aid:'D',at:'action',txt:'カットレタスを皿に乗せましょう！'},
+
+  // --- 優先度2b: カット済み食材を所持 (C, D) ---
+  {id:15,hp:[5,5],hh:'TC',ap:[10,5],ah:null,si:{},
+   desc:'人間: カットT / 盤面: — / AI: 待機中',aid:'C',at:'action',txt:'カットトマトを皿に乗せましょう！'},
+  {id:16,hp:[5,5],hh:'LC',ap:[10,5],ah:null,si:{},
+   desc:'人間: カットL / 盤面: — / AI: 待機中',aid:'D',at:'action',txt:'カットレタスを皿に乗せましょう！'},
+  {id:17,hp:[5,5],hh:'TC',ap:[10,5],ah:null,si:{'10,9':'LC'},
+   desc:'人間: カットT / 盤面: カットL / AI: 待機中',aid:'C',at:'action',txt:'カットトマトを皿に乗せましょう！'},
+  {id:18,hp:[5,5],hh:'LC',ap:[10,8],ah:'T',si:{'5,9':'TC'},
+   desc:'人間: カットL / 盤面: カットT / AI: T所持(切り中)',aid:'D',at:'action',txt:'カットレタスを皿に乗せましょう！'},
+
+  // --- 優先度3: 両方確保済み (C) ---
+  {id:19,hp:[5,5],hh:null,ap:[10,5],ah:null,si:{'5,9':'TC','10,9':'LC'},
+   desc:'人間: なし / 盤面: カットT+カットL / AI: 待機中',aid:'C',at:'action',txt:'カットトマトを皿に乗せましょう！'},
+  {id:20,hp:[5,5],hh:null,ap:[10,5],ah:null,si:{'5,9':'TC','11,9':'L'},
+   desc:'人間: なし / 盤面: カットT+レタス(生) / AI: 待機中',aid:'C',at:'action',txt:'カットトマトを皿に乗せましょう！'},
+  {id:21,hp:[5,5],hh:null,ap:[10,5],ah:null,si:{'10,9':'LC','4,9':'T'},
+   desc:'人間: なし / 盤面: カットL+トマト(生) / AI: 待機中',aid:'C',at:'action',txt:'カットトマトを皿に乗せましょう！'},
+  {id:22,hp:[5,5],hh:'T',ap:[10,5],ah:null,si:{'6,9':'LC'},
+   desc:'人間: トマト(生) / 盤面: カットL / AI: 待機中',aid:'C',at:'action',txt:'カットトマトを皿に乗せましょう！'},
+  {id:23,hp:[5,5],hh:'L',ap:[10,5],ah:null,si:{'5,9':'TC'},
+   desc:'人間: レタス(生) / 盤面: カットT / AI: 待機中',aid:'C',at:'action',txt:'カットトマトを皿に乗せましょう！'},
+  {id:24,hp:[5,5],hh:null,ap:[10,5],ah:null,si:{'4,9':'T','9,9':'L'},
+   desc:'人間: なし / 盤面: T(生)+L(生) / AI: 待機中',aid:'C',at:'action',txt:'カットトマトを皿に乗せましょう！'},
+  {id:25,hp:[5,5],hh:null,ap:[10,5],ah:null,si:{'7,0':'ST','9,9':'L'},
+   desc:'人間: なし / 盤面: 不完全サラダ(T)+L(生) / AI: 待機中',aid:'C',at:'action',txt:'カットトマトを皿に乗せましょう！'},
+  {id:26,hp:[5,7],hh:'PL',ap:[10,5],ah:null,si:{'4,9':'T','9,9':'L'},
+   desc:'人間: 皿 / 盤面: T(生)+L(生) カット済なし / AI: 待機中',aid:'C',at:'action',txt:'カットトマトを皿に乗せましょう！'},
+
+  // --- 優先度4a: AI担当+確保済み → 受け取る (E) ---
+  {id:27,hp:[5,5],hh:null,ap:[10,8],ah:'T',si:{'6,9':'LC'},
+   desc:'人間: なし / 盤面: カットL / AI: T切り中',aid:'E',at:'action',txt:'AIから受け取りましょう！'},
+  {id:28,hp:[5,5],hh:null,ap:[10,8],ah:'L',si:{'5,9':'TC'},
+   desc:'人間: なし / 盤面: カットT / AI: L切り中',aid:'E',at:'action',txt:'AIから受け取りましょう！'},
+  {id:29,hp:[5,5],hh:null,ap:[10,5],ah:'T',si:{'9,9':'L'},
+   desc:'人間: なし / 盤面: L(生) / AI: T(生)所持',aid:'E',at:'action',txt:'AIから受け取りましょう！'},
+  {id:30,hp:[5,5],hh:'L',ap:[10,8],ah:'T',si:{},
+   desc:'人間: L(生) / AI: T切り中',aid:'E',at:'action',txt:'AIから受け取りましょう！'},
+  {id:31,hp:[5,5],hh:'T',ap:[10,8],ah:'L',si:{},
+   desc:'人間: T(生) / AI: L切り中',aid:'E',at:'action',txt:'AIから受け取りましょう！'},
+  {id:32,hp:[5,5],hh:null,ap:[10,5],ah:'T',si:{'6,9':'LC'},
+   desc:'人間: なし / 盤面: カットL / AI: T(生)所持',aid:'E',at:'action',txt:'AIから受け取りましょう！'},
+  {id:33,hp:[5,5],hh:null,ap:[10,5],ah:'L',si:{'5,9':'TC'},
+   desc:'人間: なし / 盤面: カットT / AI: L(生)所持',aid:'E',at:'action',txt:'AIから受け取りましょう！'},
+  {id:34,hp:[5,5],hh:null,ap:[1,2],ah:null,si:{'9,9':'L'},
+   desc:'人間: なし / 盤面: L(生) / AI: Tを取りに移動中',aid:'E',at:'action',txt:'AIから受け取りましょう！'},
+
+  // --- 優先度4b: AI担当+未着手 → 人間が切る (F, G) ---
+  {id:35,hp:[5,5],hh:null,ap:[10,8],ah:'T',si:{},
+   desc:'人間: なし / 盤面: — / AI: T切り中',aid:'G',at:'action',txt:'レタスを切りましょう！'},
+  {id:36,hp:[5,5],hh:null,ap:[10,8],ah:'L',si:{},
+   desc:'人間: なし / 盤面: — / AI: L切り中',aid:'F',at:'action',txt:'トマトを切りましょう！'},
+  {id:37,hp:[5,5],hh:null,ap:[10,5],ah:'T',si:{},
+   desc:'人間: なし / 盤面: — / AI: T(生)所持',aid:'G',at:'action',txt:'レタスを切りましょう！'},
+  {id:38,hp:[5,5],hh:null,ap:[10,5],ah:'L',si:{},
+   desc:'人間: なし / 盤面: — / AI: L(生)所持',aid:'F',at:'action',txt:'トマトを切りましょう！'},
+  {id:39,hp:[5,5],hh:null,ap:[1,2],ah:null,si:{},
+   desc:'人間: なし / 盤面: — / AI: Tを取りに移動中',aid:'G',at:'action',txt:'レタスを切りましょう！'},
+  {id:40,hp:[5,5],hh:null,ap:[14,2],ah:null,si:{},
+   desc:'人間: なし / 盤面: — / AI: Lを取りに移動中',aid:'F',at:'action',txt:'トマトを切りましょう！'},
+
+  // --- 優先度4c: AI関与なし → 人間が切る (F, G) ---
+  {id:41,hp:[5,5],hh:null,ap:[10,5],ah:null,si:{},
+   desc:'人間: なし / 盤面: — / AI: 待機中',aid:'F',at:'action',txt:'トマトを切りましょう！'},
+  {id:42,hp:[5,5],hh:null,ap:[10,5],ah:null,si:{'5,9':'TC'},
+   desc:'人間: なし / 盤面: カットT / AI: 待機中',aid:'G',at:'action',txt:'レタスを切りましょう！'},
+  {id:43,hp:[5,5],hh:null,ap:[10,5],ah:null,si:{'6,9':'LC'},
+   desc:'人間: なし / 盤面: カットL / AI: 待機中',aid:'F',at:'action',txt:'トマトを切りましょう！'},
+  {id:44,hp:[5,5],hh:'T',ap:[10,5],ah:null,si:{},
+   desc:'人間: T(生) / 盤面: — / AI: 待機中',aid:'G',at:'action',txt:'レタスを切りましょう！'},
+  {id:45,hp:[5,5],hh:'L',ap:[10,5],ah:null,si:{},
+   desc:'人間: L(生) / 盤面: — / AI: 待機中',aid:'F',at:'action',txt:'トマトを切りましょう！'},
+
+  // --- エッジケース ---
+  {id:46,hp:[5,5],hh:'SC',ap:[10,5],ah:null,si:{'7,0':'SC'},
+   desc:'人間: 完成サラダ + カウンターにも完成サラダ',aid:'A',at:'urgent',txt:'完成サラダを提供口へ届けましょう！'},
+  {id:47,hp:[5,5],hh:'ST',ap:[10,8],ah:'L',si:{},
+   desc:'人間: 不完全サラダ(T) / カット食材なし / AI: L切り中',aid:'E',at:'action',txt:'AIから受け取りましょう！'},
+  {id:48,hp:[5,5],hh:'SL',ap:[10,8],ah:'T',si:{},
+   desc:'人間: 不完全サラダ(L) / カット食材なし / AI: T切り中',aid:'E',at:'action',txt:'AIから受け取りましょう！'},
+  {id:49,hp:[5,5],hh:null,ap:[10,5],ah:null,si:{'7,0':'ST'},
+   desc:'人間: なし / 盤面: 不完全サラダ(T) / AI: 待機中',aid:'G',at:'action',txt:'レタスを切りましょう！'},
+  {id:50,hp:[5,5],hh:null,ap:[1,8],ah:null,si:{},
+   desc:'人間: なし / 盤面: — / AI: 皿を取りに移動中',aid:'F',at:'action',txt:'トマトを切りましょう！'},
+];
+
+// グループ定義
+const GROUPS = [
+  {title:'優先度1: 完成サラダの提供 (A, B)', from:1, to:8},
+  {title:'優先度2: 皿/サラダ所持 → カット食材を乗せる (C, D)', from:9, to:14},
+  {title:'優先度2b: カット済み食材を所持 (C, D)', from:15, to:18},
+  {title:'優先度3: 両方の食材が確保済み (C)', from:19, to:26},
+  {title:'優先度4a: AIが担当中 + 確保済み → 受け取る (E)', from:27, to:34},
+  {title:'優先度4b: AIが担当中 + 未着手 → 人間が切る (F, G)', from:35, to:40},
+  {title:'優先度4c: AI関与なし + 未着手 → 人間が切る (F, G)', from:41, to:45},
+  {title:'エッジケース', from:46, to:50},
+];
+
+// ====== DOM生成 ======
+function buildUI() {
+  const root = document.getElementById('patterns');
+  GROUPS.forEach(g => {
+    const h = document.createElement('h2');
+    h.textContent = g.title;
+    root.appendChild(h);
+
+    const grid = document.createElement('div');
+    grid.className = 'card-grid';
+
+    P.filter(p => p.id >= g.from && p.id <= g.to).forEach(p => {
+      const card = document.createElement('div');
+      card.className = 'pattern-card';
+      card.innerHTML = `
+        <div class="card-header">
+          <span class="card-num">#${p.id}</span>
+          <span class="badge badge-${p.at}">${p.aid}</span>
+        </div>
+        <canvas id="c${p.id}" class="card-canvas" width="${CW}" height="${CH}"></canvas>
+        <div class="card-desc">${p.desc}</div>
+        <div class="mini-preview">
+          <div class="mini-advice-box">
+            <div class="mini-h3">\u{1F4A1} アドバイス:</div>
+            <div class="mini-text">${p.txt}</div>
+          </div>
+          <img src="${IB}agent_yellow.png" class="mini-mascot">
+        </div>`;
+      grid.appendChild(card);
+    });
+    root.appendChild(grid);
+  });
+}
+
+// ====== 初期化 ======
+buildUI();
+loadImages(() => { P.forEach(p => render('c'+p.id, p)); });
+</script>
+</body>
+</html>

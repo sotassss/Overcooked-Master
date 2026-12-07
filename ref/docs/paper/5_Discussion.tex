@@ -1,0 +1,178 @@
+\section{DISCUSSION}
+
+Our experiment examined how Teammate AI ability and Guide AI accuracy independently and jointly shape trust in each AI agent and player experience in a cooperative game with two functionally distinct AI agents.
+We discuss the findings in relation to our research questions, interpret the asymmetric trust spillover pattern, and consider implications for multi-agent system design.
+
+\subsection{RQ1. Trust Spillover in a Multi-Agent System}
+
+\subsubsection{H1: Trust Spillover From Teammate AI to Guide AI (Supported)}
+
+The $2 \times 2$ ANOVA on trust in the Guide AI revealed a significant main effect of Teammate AI ability ($F(1, 22) = 6.216$, $p = .021$, $\eta^2_p = .220$): participants trusted the Guide AI more when the Teammate AI was competent, even though the two agents operated independently.
+This cross-agent effect is consistent with Karpinsky et al.'s~\cite{karpinsky2023system} finding that degraded performance of one autonomous agent reduces trust in co-present agents, and extends it to a cooperative game setting in which the agents occupy distinct functional roles rather than performing homogeneous tasks.
+
+The moderate effect size ($\eta^2_p = .220$) indicates that the Teammate AI's performance meaningfully shaped participants' evaluations of the Guide AI.
+This cross-agent influence is consistent with the Trust Transfer framework~\cite{katherine2003transfer}, where trust formed toward a familiar source is projected onto a less-familiar target.
+
+In our game, the Teammate AI was the more salient trust source: its actions were continuously visible, directly constrained the player's strategy, and generated immediate emotional reactions (see Theme~2, Section~4.5).
+The Guide AI, by contrast, conveyed information through a peripheral text channel that participants reported attending to intermittently (Theme~3).
+Under this asymmetry in salience, the Teammate AI likely served as the primary basis from which participants formed impressions of the overall AI system, with those impressions extending to the less-observed Guide AI.
+
+Our interview data may support this interpretation.
+Participants who adopted a \emph{unified system} mental model (e.g., P11: ``I thought the Guide AI was giving orders to the Teammate AI'') appeared to treat the Teammate AI's competence as evidence of system-wide quality (Theme~1).
+The halo effect described by P12---``When the Teammate AI was good, I became more lenient toward the advice too''---illustrates a classic affect-driven generalization~\cite{nisbett1977halo} from a salient agent to an adjacent one.
+
+\subsubsection{H2: Trust Spillover From Guide AI to Teammate AI (Not Supported)}
+
+In stark contrast, the $2 \times 3$ ANOVA on trust in the Teammate AI revealed a near-zero effect of Guide AI condition ($F(2, 44) = 0.036$, $p = .964$, $\eta^2_p = .002$).
+Neither the accuracy level nor the mere presence of the Guide AI influenced trust in the Teammate AI.
+
+Although we did not include a formal manipulation check for Guide AI accuracy, the accuracy manipulation did produce a meaningful effect on trust \emph{in the Guide AI itself} ($\eta^2_p = .184$; Section~5.2), suggesting that participants perceived the difference between accurate and inaccurate advice to some degree.
+The manipulation thus appears to have affected local trust---trust in the manipulated agent---without propagating to the Teammate AI.
+This pattern is consistent with a directional asymmetry in trust spillover rather than a simple failure of the manipulation.
+
+We interpret this finding through three complementary mechanisms.
+First, the Teammate AI provided abundant first-hand behavioral evidence---movement efficiency, task selection, hesitation frequency---that participants could directly observe throughout the 90-second trial.
+When direct evidence is plentiful, indirect cues from other sources carry less weight in trust calibration~\cite{lee2004trust, hoff2015trust}.
+Even though participants formed differentiated trust judgments about the Guide AI, that evaluation may not have transferred to the Teammate AI, for which independent evidence was readily available.
+
+Second, the direction of functional dependence was asymmetric.
+Task success depended critically on the Teammate AI's cooking behavior, whereas the Guide AI's advice was optional and non-binding.
+Participants recognized this asymmetry: P5 stated, ``I'm the one serving the dishes---I'm the protagonist, so I should decide for myself.''
+When one agent's role is perceived as subordinate and non-essential, its quality is unlikely to contaminate trust in the agent perceived as central~\cite{hamilton1996perceiving}.
+
+Third, while participants could distinguish advice quality to some extent, the Guide AI's information channel remained cognitively peripheral relative to the Teammate AI's continuous on-screen behavior.
+Under time pressure, participants prioritized monitoring the Teammate AI's actions over reading the Guide AI's text (Theme~3: ``I barely looked at it---monitoring three things at once was too demanding'').
+The Guide AI may thus have generated sufficient evaluative evidence to shift local trust, but not sufficient salience to propagate that shift system-wide.
+
+
+\subsubsection{Asymmetry of Trust Spillover}
+
+Taken together, H1 and H2 demonstrate that trust spillover between functionally distinct AI agents is \emph{asymmetric}: it flows from the high-salience task agent to the lower-salience advisory agent, but not in the reverse direction.
+This finding refines Karpinsky et al.'s~\cite{karpinsky2023system} system-level trust framework, which documented bidirectional spillover between homogeneous autonomous vehicles performing equivalent tasks.
+Our results suggest that when agents occupy differentiated roles with unequal salience, the symmetry assumption breaks down.
+
+We propose that the primary driver of this asymmetry was the difference in \emph{salience} between the two agents.
+The Teammate AI's salience advantage manifested at three levels: perceptually, its actions were continuously visible on screen; functionally, task outcomes depended directly on its cooking behavior; and emotionally, participants reported stronger affective reactions to its performance (Theme~2).
+The Guide AI, by contrast, occupied a peripheral text channel that participants attended to intermittently (Theme~3).
+This salience asymmetry meant that the Teammate AI generated rich evaluative evidence that could propagate to the Guide AI, whereas the Guide AI did not accumulate sufficient evaluative weight to influence perceptions of the Teammate AI.
+Although our experiment did not independently manipulate salience, this account is consistent with research showing that salient group members disproportionately shape evaluations of the ensemble~\cite{hamilton1996perceiving}.
+
+This pattern is reminiscent of findings in consumer psychology, where brand evaluations spill over more strongly from flagship products to extensions than vice versa~\cite{ahluwalia2001spillover}, though the underlying mechanisms may differ given that our Guide AI received limited attention.
+In our game context, the Teammate AI may have functioned as the primary point of interaction whose evaluation shaped the overall system impression, while the Guide AI occupied a more peripheral role.
+The qualitative finding that some participants spontaneously perceived the two agents as a unified system (Theme~1) is consistent with this interpretation.   
+
+
+
+
+
+
+\subsection{RQ2. Effects of Agent Quality Combinations on Player Experience}
+\subsubsection{H3a: Guide AI Condition and Player Experience (Partially Supported)}
+
+Guide AI condition did not significantly affect competence, autonomy, presence, or relatedness (all $p > .19$), but it did significantly improve intuitive controls ($p = .002$, $\eta^2_p = .249$).
+Crucially, pairwise comparisons showed that both high- and low-accuracy Guide AI conditions enhanced perceived control relative to the baseline, with no difference between accuracy levels.
+The same presence-over-accuracy pattern appeared in game scores ($p = .004$): the Guide AI improved performance simply by being there.
+
+These converging results suggest that the Guide AI's presence functioned as a form of \emph{attentional cueing} independent of advice quality.
+Even when participants reported ignoring the specific content of the advice (Theme~3), the Guide AI's messages may have directed attention to relevant game states, enhancing perceived mastery over the interface.
+This interpretation aligns with research showing that the mere presence of decision support systems can improve task structuring even when the advice itself is suboptimal~\cite{arnold2006differential}.
+However, several alternative explanations remain plausible: the performance improvement may reflect a reassurance effect from knowing that an advisory system was available, or a social facilitation effect from feeling observed.
+Without behavioral measures of attention allocation (e.g., eye tracking, advice compliance rates), we cannot distinguish among these accounts.
+
+That said, Guide AI accuracy did matter for trust in the Guide AI itself ($\eta^2_p = .184$; Section~5.1), indicating that players could distinguish between accurate and inaccurate advice when they attended to it.
+This creates a dissociation: trust in the Guide AI was sensitive to its accuracy, whereas player experience was driven by its mere presence.
+This pattern suggests that trust and player experience may be shaped through partially independent pathways in multi-agent environments.
+H3 assumed that trust spillover would be reflected in player experience, but our results indicate a more nuanced picture: the Teammate AI's ability influenced both trust and experience broadly, while the Guide AI's contribution to experience operated through presence rather than through the trust channel.
+Future research should investigate whether trust and experience converge when advisory agents use more salient modalities (e.g., voice) that demand greater attentional engagement.
+
+\subsubsection{H3b: Teammate AI Ability and Player Experience (Supported)}
+
+Teammate AI ability produced significant main effects on competence ($\eta^2_p = .299$), autonomy ($\eta^2_p = .274$), presence ($\eta^2_p = .182$), and relatedness ($\eta^2_p = .770$), all favoring the high-ability condition.
+The effect on relatedness was exceptionally large, consistent with the strong emotional reactions participants reported toward the Teammate AI (Theme~2).
+
+This broad influence contrasts with the Guide AI's narrow effect on controls alone, mirroring the trust spillover asymmetry discussed in Section~5.1.
+The Teammate AI's pervasive impact on player experience can be attributed to the same factors that drive its trust dominance: its behavior was continuously visible, directly consequential for task outcomes, and emotionally engaging.
+In cooperative games, the quality of the co-acting partner thus appears to be the primary determinant of the overall play experience, overshadowing the contribution of advisory agents.
+
+\subsubsection{Interaction: Agent Quality Congruence and Relatedness}
+
+A significant interaction on relatedness ($p = .018$, $\eta^2_p = .166$) revealed that the effect of Teammate AI ability on relatedness was largest in the \textbf{G+} condition ($d = 1.44$) and smallest in the \textbf{G-} condition ($d = 0.65$).
+This pattern is consistent with a congruence interpretation: when both agents' quality levels were aligned, the sense of teamwork was enhanced, whereas a mismatch between agents attenuated it.
+However, because congruent versus incongruent conditions were not directly compared via pairwise tests, this interpretation should be treated as suggestive rather than conclusive.
+The pattern nonetheless raises the possibility that players evaluate the sense of teamwork partly at the \emph{system level}, not solely on the basis of individual agent performance.
+
+The qualitative data may help explain this pattern.
+In conditions where both agents performed similarly, participants described a coherent team experience (P17: ``When both were good, it felt like a team''; Theme~2).
+In incongruent conditions, the mismatch between agents produced confusion and relational disruption, with P14 reporting that discovering inconsistency between the agents shattered the initial assumption of a unified team.
+P2's account of simultaneous trust loss in both agents when expectations were violated suggests that incongruence can trigger system-wide trust collapse rather than merely reducing trust in one agent.
+
+This congruence effect resonates with cognitive consistency theories~\cite{festinger1957theory}: when agents within a perceived system behave at discrepant quality levels, the resulting dissonance undermines the relational experience.
+Marginal interactions on autonomy ($p = .078$) and presence ($p = .051$) suggest this effect may extend to other experiential dimensions, warranting further investigation with larger samples.
+
+
+
+
+
+
+
+
+\subsection{RQ3. Design Implications for Multi-Agent Cooperative Games}
+Based on our thematic analysis of the interview data, we propose several design considerations in multi-AI cooperative systems. 
+Given the exploratory nature of this qualitative study, these implications should be viewed as potential strategies to be further validated.
+
+\subsubsection{Recognize the Asymmetric Influence of High-Visibility AI-Agents}
+Our quantitative results demonstrated asymmetric spillover: Teammate AI ability significantly influenced trust in Guide AI ($p = .021$, $\eta^2_p = .220$), while Guide AI accuracy did not significantly affect trust in Teammate AI ($p = .964$). 
+This asymmetry, combined with our qualitative findings, suggests important implications for resource allocation in multi-AI system development.
+Our interview data revealed that participants often perceived the two AIs as an integrated system rather than separate programs.
+This perception aligns with prior research showing that users tend to perceive multiple system components as unified entities rather than evaluating each independently~\cite{bitner1990evaluating}.
+When participants adopted this holistic perception, the Teammate AI's performance appeared to serve as a primary signal of overall system quality, thereby influencing trust in the Guide AI.
+This interpretation is consistent with research on trust in multi-agent systems, which suggests that trust does not always distribute independently across agents but can be influenced by the perceived system structure~\cite{Wildman2024trust}.
+
+The asymmetric pattern suggests that in multi-AI cooperative systems, agents with higher visibility and more continuous interaction may have disproportionate influence on overall system trust.
+This finding resonates with prior research showing that different AI roles contribute differently to trust formation~\cite{xu2015optimo, Abbass2018}. 
+In our context, the Teammate AI's observable and continuous interaction with players appeared to provide stronger signals for trust formation than the Guide AI's periodic advisory interventions. 
+Notably, high-quality execution created positive spillover effects that enhanced tolerance for advisory errors, as P17 observed when a well-performing Teammate AI made them more lenient toward the advice too.
+
+However, this does not imply that Guide AI quality is unimportant.
+Our qualitative data revealed that when Guide AI provided clearly incorrect suggestions, it could trigger negative spillover effects.
+Some participants reported that erroneous advice led them to doubt the Teammate AI's predictability (e.g., P22's description of a ``chain reaction of mistrust'').
+This suggests that while Guide AI may have limited positive spillover potential, its errors can still propagate negatively through the system.
+Designers should consider implementing quality assurance mechanisms for Guide AI, particularly for filtering out clearly incorrect suggestions.
+Research on adaptive trust calibration has shown that Guide AI can monitor system performance and adjust trust cues accordingly~\cite{Okamura2020calibration}, and similar mechanisms could be applied to advisory systems.
+
+\subsubsection{Designing Interfaces for Cognitive Load Management}
+A recurring theme in our interviews was participants' difficulty processing text-based advice during high-intensity gameplay.
+Multiple participants reported that reading text while managing other tasks was cognitively overwhelming (e.g., P20, P10).
+This aligns with established findings that cognitive load significantly affects information processing capacity and trust calibration in human-AI interaction~\cite{hoff2015trust}.
+
+Participants suggested several interface modifications to reduce cognitive burden: visual indicators (arrows or icons), voice-based advice, and simplified presentation formats.
+These suggestions are consistent with research on human-AI collaboration showing that multimodal presentation can enhance information accessibility and reduce cognitive load~\cite{zhang2021ideal}.
+In cooperative games specifically, where players must simultaneously manage multiple information streams and make rapid decisions, interface design becomes critical for enabling effective AI utilization.
+
+Beyond presentation modality, participants emphasized the need for transparency in the AI's reasoning process.
+Several participants requested information about why the AI made particular suggestions and how reliable those suggestions were (e.g., P22, P12).
+This demand for explainability aligns with extensive research demonstrating that understanding AI reasoning facilitates appropriate trust calibration~\cite{jacovi2021formalizing, glikson2020human}.
+However, providing detailed explanations during high-tempo gameplay may conflict with cognitive load constraints.
+Prior research suggests that predictability, rather than explainability, may be more critical for cooperation quality~\cite{bansal2019updates, siu2021evaluation}.
+
+One potential solution is to provide different levels of information based on task intensity: minimal, actionable cues during active gameplay, with more detailed explanations available during lower-intensity moments or post-task review.
+Some participants also suggested displaying numerical trust scores or confidence levels for each suggestion.
+This recommendation aligns with research on uncertainty communication in AI systems, which has shown that presenting AI confidence levels can facilitate trust calibration~\cite{glikson2020human}.
+However, designers must carefully consider how to present such information without adding cognitive burden or creating over-reliance on numerical indicators.
+
+
+
+
+
+
+\subsection{Limitations and Future Work}
+Several limitations should be noted.
+First, our sample ($N = 23$) was drawn from university students, limiting generalizability to broader populations and other game genres.
+Second, the within-subjects design, while statistically powerful, may have introduced carry-over effects despite counterbalancing with a Williams Latin square; participants may have developed cumulative strategies or fatigue across the six 90-second trials.
+Third, the Guide AI manipulation relied solely on textual advice displayed at the top of the screen.
+Alternative modalities (e.g., voice, visual overlays) might yield different salience levels and alter the spillover pattern.
+Fourth, our experiment used a single cooperative game with a specific task structure; the asymmetric spillover we observed may be modulated by game complexity, agent visibility, or the degree of interdependence between agents.
+
+Future work should examine whether the directionality of trust spillover reverses when the advisory agent is more salient than the task agent (e.g., a voice-based coach), and whether explicit design cues signaling agent independence can attenuate unwanted spillover.
+Longitudinal studies with extended play sessions would clarify whether the presence effect of advisory agents persists or diminishes as players gain expertise.
+Finally, investigating individual differences in mental models of multi-agent systems (Theme~1) may reveal moderators that predict who is most susceptible to trust spillover.

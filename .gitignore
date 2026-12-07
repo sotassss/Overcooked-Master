@@ -1,0 +1,23 @@
+# dependencies / environments
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# OS / editor
+.DS_Store
+Thumbs.db
+
+# secrets
+.env
+.env.*
+
+# nested repository (separate git repo)
+ref/Overcooked/
+
+# large model weights (>100MB, GitHub limit)
+*.h5
+
+# gift card codes (do not publish)
+ref/questionnaire/AmazonGift/

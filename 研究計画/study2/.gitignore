@@ -1,0 +1,6 @@
+# 謝礼（Amazon ギフトカードのコード入り PDF）。公開しない
+謝礼/
+
+# Salience Check の回答（参加者データ）
+SalienceCheck/answer/*
+!SalienceCheck/answer/.gitkeep

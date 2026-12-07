@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>プレビュー - 質問3: NASA-TLX</title>
+    <link rel="stylesheet" href="../../questionnaire/styles.css">
+</head>
+<body>
+    <div class="questionnaire-container">
+        <h1>プレビュー - 質問3</h1>
+
+        <!-- Part 1: スケール評価 -->
+        <div id="tlxPart1">
+            <div class="section-header">質問3: NASA-TLX（作業負荷評価）</div>
+            <p class="tlx-instruction">タスクの経験に最も近い各スケール上のポイントをクリックしてください</p>
+            <div id="tlxScales"></div>
+            <button type="button" class="submit-btn" id="tlxPart1Btn">次へ</button>
+        </div>
+
+        <!-- Part 2: ペアワイズ比較の説明 -->
+        <div id="tlxPart2" style="display: none;">
+            <div class="section-header">質問3: NASA-TLX（重み付け）</div>
+            <p class="tlx-instruction">次の15の画面のそれぞれで、タスクのワークロード（作業負荷）への<strong>より重要な要因</strong>を表す要素をクリックしてください。</p>
+            <button type="button" class="submit-btn" id="tlxPart2Btn">開始する</button>
+        </div>
+
+        <!-- Part 3: ペアワイズ比較 -->
+        <div id="tlxPart3" style="display: none;">
+            <div class="section-header">質問3: NASA-TLX（重み付け）</div>
+            <p class="tlx-instruction">タスクのワークロードへの<strong>より重要な要因</strong>をクリックしてください <span id="tlxPairProgress"></span></p>
+            <div class="tlx-pair-container">
+                <div class="tlx-pair-row" id="tlxPairRow1">
+                    <div class="tlx-pair-name" id="tlxPairName1"></div>
+                    <div class="tlx-pair-def" id="tlxPairDef1"></div>
+                </div>
+                <div class="tlx-pair-or">or</div>
+                <div class="tlx-pair-row" id="tlxPairRow2">
+                    <div class="tlx-pair-name" id="tlxPairName2"></div>
+                    <div class="tlx-pair-def" id="tlxPairDef2"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 結果表示 -->
+        <div id="tlxResult" class="thank-you" style="display: none;">
+            <h2>NASA-TLX 結果</h2>
+            <div id="tlxResultTable"></div>
+        </div>
+    </div>
+
+    <script>
+    const TLX_SCALES = [
+        { name: '知的・知覚的要求', left: '小さい', right: '大きい',
+          def: 'どの程度の知的・知覚的活動（考える、決める、計算する、記憶する、見るなど）を必要としましたか。課題はやさしかったですか難しかったですか、単純でしたか複雑でしたか、正確さが求められましたか大ざっぱでよかったですか' },
+        { name: '身体的要求', left: '小さい', right: '大きい',
+          def: 'どの程度の身体的活動（押す、引く、回す、制御する、動き回るなど）を必要としましたか。作業はラクでしたかキツかったですか、ゆっくりできましたかキビキビやらなければなりませんでしたか、休み休みできましたか働きづめでしたか' },
+        { name: 'タイムプレッシャー', left: '弱い', right: '強い',
+          def: '仕事のペースや課題が発生する頻度のために感じる時間的切迫感はどの程度でしたか。ペースはゆっくりとして余裕があるものでしたか、それとも速くて余裕のないものでしたか' },
+        { name: '作業成績', left: '良い', right: '悪い',
+          def: '作業指示者（またはあなた自身）によって設定された課題の目標をどの程度達成できたと思いますか。目標の達成に関して自分の作業成績にどの程度満足していますか' },
+        { name: '努力', left: '少ない', right: '多い',
+          def: '作業成績のレベルを達成・維持するために、精神的・身体的にどの程度いっしょうけんめいに作業しなければなりませんでしたか' },
+        { name: 'フラストレーション', left: '低い', right: '高い',
+          def: '作業中に、不安感、落胆、いらいら、ストレス、悩みをどの程度感じましたか。あるいは逆に、安心感、満足感、充足感、楽しさ、リラックスをどの程度感じましたか' }
+    ];
+
+    const TLX_PAIRS = [
+        [4,3],[2,5],[2,4],[1,5],[3,5],
+        [1,2],[1,3],[2,0],[5,4],[3,0],
+        [3,2],[0,4],[0,1],[4,1],[5,0]
+    ];
+
+    const tlxRatings = new Array(6).fill(null);
+    const tlxTally = new Array(6).fill(0);
+    let tlxPairNum = 0;
+
+    const shuffledPairs = [...TLX_PAIRS];
+    for (let i = shuffledPairs.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffledPairs[i], shuffledPairs[j]] = [shuffledPairs[j], shuffledPairs[i]];
+    }
+
+    // スケールHTML生成
+    document.getElementById('tlxScales').innerHTML = TLX_SCALES.map((s, idx) => {
+        let cells = '';
+        for (let v = 5; v <= 100; v += 5) {
+            cells += `<div class="tlx-cell" data-scale="${idx}" data-value="${v}"></div>`;
+        }
+        return `
+        <div class="tlx-scale-block" data-tlx-scale="${idx}">
+            <div class="tlx-scale-heading">${s.name}</div>
+            <div class="tlx-scale-def">${s.def}</div>
+            <div class="tlx-scale-bar">${cells}</div>
+            <div class="tlx-scale-labels">
+                <span>${s.left}</span>
+                <span>${s.right}</span>
+            </div>
+        </div>`;
+    }).join('');
+
+    // スケールセルクリック
+    document.getElementById('tlxScales').addEventListener('click', function(e) {
+        const cell = e.target.closest('.tlx-cell');
+        if (!cell) return;
+        const scaleIdx = parseInt(cell.dataset.scale);
+        const value = parseInt(cell.dataset.value);
+        tlxRatings[scaleIdx] = value;
+        const block = cell.closest('.tlx-scale-block');
+        block.classList.remove('unanswered');
+        block.querySelectorAll('.tlx-cell').forEach(c => {
+            c.classList.toggle('selected', parseInt(c.dataset.value) === value);
+        });
+    });
+
+    // Part 1 → Part 2
+    document.getElementById('tlxPart1Btn').addEventListener('click', function() {
+        let ok = true;
+        for (let i = 0; i < 6; i++) {
+            const block = document.querySelector(`.tlx-scale-block[data-tlx-scale="${i}"]`);
+            if (tlxRatings[i] === null) { block.classList.add('unanswered'); ok = false; }
+        }
+        if (!ok) {
+            alert('すべてのスケールで値を選択してください。');
+            document.querySelector('.tlx-scale-block.unanswered')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
+        document.getElementById('tlxPart1').style.display = 'none';
+        document.getElementById('tlxPart2').style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Part 2 → Part 3
+    document.getElementById('tlxPart2Btn').addEventListener('click', function() {
+        document.getElementById('tlxPart2').style.display = 'none';
+        document.getElementById('tlxPart3').style.display = 'block';
+        showPair();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    function showPair() {
+        const [a, b] = shuffledPairs[tlxPairNum];
+        document.getElementById('tlxPairName1').textContent = TLX_SCALES[a].name;
+        document.getElementById('tlxPairName2').textContent = TLX_SCALES[b].name;
+        document.getElementById('tlxPairDef1').textContent = TLX_SCALES[a].def;
+        document.getElementById('tlxPairDef2').textContent = TLX_SCALES[b].def;
+        document.getElementById('tlxPairProgress').textContent = `(${tlxPairNum + 1} / 15)`;
+    }
+
+    function selectPair(ci) {
+        const [a, b] = shuffledPairs[tlxPairNum];
+        tlxTally[ci === 0 ? a : b]++;
+        tlxPairNum++;
+        if (tlxPairNum >= 15) { showResults(); } else { showPair(); }
+    }
+
+    document.getElementById('tlxPairRow1').addEventListener('click', () => selectPair(0));
+    document.getElementById('tlxPairRow2').addEventListener('click', () => selectPair(1));
+
+    function showResults() {
+        document.getElementById('tlxPart3').style.display = 'none';
+        const weights = tlxTally.map(t => t / 15.0);
+        let overall = 0;
+        for (let i = 0; i < 6; i++) overall += weights[i] * tlxRatings[i];
+
+        let html = '<table style="margin:20px auto;border-collapse:collapse;text-align:center;">';
+        html += '<tr style="background:#667eea;color:#fff;"><th style="padding:8px 16px;">尺度</th><th style="padding:8px 16px;">評価</th><th style="padding:8px 16px;">集計</th><th style="padding:8px 16px;">重み</th></tr>';
+        for (let i = 0; i < 6; i++) {
+            html += `<tr style="border-bottom:1px solid #ddd;">
+                <td style="padding:8px 16px;font-weight:bold;">${TLX_SCALES[i].name}</td>
+                <td style="padding:8px 16px;">${tlxRatings[i]}</td>
+                <td style="padding:8px 16px;">${tlxTally[i]}</td>
+                <td style="padding:8px 16px;">${weights[i].toFixed(2)}</td></tr>`;
+        }
+        html += '</table>';
+        html += `<p style="text-align:center;font-size:1.2em;font-weight:bold;color:#333;">総合スコア: ${(Math.round(overall * 100) / 100)}</p>`;
+        html += '<p style="text-align:center;color:#888;font-size:0.9em;">（プレビュー用）</p>';
+
+        document.getElementById('tlxResultTable').innerHTML = html;
+        document.getElementById('tlxResult').style.display = 'block';
+    }
+    </script>
+</body>
+</html>

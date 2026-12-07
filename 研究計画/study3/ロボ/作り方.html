@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ひょっこりシェフの作り方</title>
+<style>
+  :root { --bg:#f5f0e8; --ink:#23263a; --muted:#5b6078; --line:#d9cfbd; --card:#fff; --accent:#3a86d9; --warn:#c98a00; --bad:#c62f2f; --ok:#2e9e6a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo",sans-serif; line-height:1.75; }
+  main { max-width:980px; margin:0 auto; padding:24px 16px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  h2 { font-size:20px; margin:36px 0 10px; padding-top:8px; border-top:2px solid var(--line); }
+  h3 { font-size:16px; margin:18px 0 6px; }
+  .lead { color:var(--muted); margin:0 0 12px; }
+  .nav { font-size:14px; margin-bottom:10px; } a { color:#2f6fb8; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin:10px 0; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th, td { padding:7px 10px; border-bottom:1px solid #eee6d8; text-align:left; vertical-align:top; }
+  th { background:#faf6ee; color:var(--muted); font-size:13px; }
+  .tag { white-space:nowrap; display:inline-block; font-size:12px; font-weight:700; color:#fff; border-radius:999px; padding:0 8px; }
+  .have { background:var(--ok); } .buy { background:var(--warn); } .opt { background:#8a8f99; }
+  ol.steps { padding-left:1.3em; } ol.steps > li { margin-bottom:10px; }
+  code, kbd { font-family:Consolas,"Courier New",monospace; background:#fff; border:1px solid var(--line); border-radius:4px; padding:0 5px; font-size:13.5px; }
+  pre { background:#23263a; color:#f5f0e8; padding:10px 14px; border-radius:8px; overflow-x:auto; font-size:13.5px; }
+  .warn { border-left:4px solid var(--warn); background:#fff8e6; padding:8px 12px; border-radius:6px; margin:10px 0; font-size:14px; }
+  .bad { border-left:4px solid var(--bad); background:#fff1f1; padding:8px 12px; border-radius:6px; margin:10px 0; font-size:14px; }
+  .toc { columns:2; font-size:14px; } @media (max-width:700px) { .toc { columns:1; } }
+  svg { display:block; width:100%; height:auto; }
+  .muted { color:var(--muted); font-size:13.5px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="nav"><a href="index.html">← 図面集に戻る</a>　|　<a href="クランク機構シミュレーター.html">クランク機構シミュレーター</a>　|　<a href="見積もり.html">見積もり</a></div>
+  <h1>ひょっこりシェフの作り方（Arduino Uno ＋ サーボ RB90 ＋ ブレッドボード）</h1>
+  <p class="lead">手持ちの Arduino Uno、サーボ RB90、ブレッドボードを使って、紙の顔がモニターの裏から出てくる装置を作り、ゲームから動かすまでの手順。</p>
+
+  <div class="card toc">
+    <ol>
+      <li><a href="#parts">用意するもの</a></li>
+      <li><a href="#wire">配線（ブレッドボード）</a></li>
+      <li><a href="#upload">プログラムを書き込む</a></li>
+      <li><a href="#test">シリアルモニタで動かしてみる</a></li>
+      <li><a href="#calib">角度を合わせる</a></li>
+      <li><a href="#mech">機構を作る</a></li>
+      <li><a href="#mount">モニターに取り付ける</a></li>
+      <li><a href="#game">ゲームとつなぐ</a></li>
+      <li><a href="#trouble">うまくいかないとき</a></li>
+    </ol>
+  </div>
+
+  <h2 id="parts">1. 用意するもの</h2>
+  <table>
+    <tr><th></th><th>部品</th><th>メモ</th></tr>
+    <tr><td><span class="tag have">手持ち</span></td><td>Arduino Uno</td><td>R3 なら USB-B、R4 なら USB-C のケーブル</td></tr>
+    <tr><td><span class="tag have">手持ち</span></td><td>サーボ RB90</td><td>線は <b>茶＝GND、赤＝5V、黄＝信号</b>。9g クラスの小型サーボ（電源 5V、0〜180°）と想定している。本体のラベルや説明書で電圧と回る角度を確かめておく</td></tr>
+    <tr><td><span class="tag have">手持ち</span></td><td>ブレッドボード</td><td>電源用の＋／−の列（赤青の線）がついているもの</td></tr>
+    <tr><td><span class="tag buy">買う</span></td><td>ジャンパー線（オス–オス）3〜5本</td><td>サーボのコネクタ（メス）にそのまま挿せる</td></tr>
+    <tr><td><span class="tag buy">買う</span></td><td>塩ビパイプ（内径 13 mm）、木の丸棒（φ8 mm）</td><td>ホームセンター。パイプ 180 mm、棒 100 mm に切る</td></tr>
+    <tr><td><span class="tag buy">買う</span></td><td>プラ板またはアイスの棒、針金、小ネジ（M2〜M3）とナット</td><td>レバー（50 mm）とリンク（125 mm）にする</td></tr>
+    <tr><td><span class="tag buy">買う</span></td><td>取り付け板（MDF・プラ板）、強力両面テープ、結束バンド</td><td>部品をまとめてモニター裏に付ける</td></tr>
+    <tr><td><span class="tag buy">買う</span></td><td>厚紙</td><td>顔（φ50 mm）と帽子。顔はゲームのマスコット画像 <code>assets/images/agent_yellow.png</code> を印刷</td></tr>
+    <tr><td><span class="tag opt">任意</span></td><td>電解コンデンサ 470 µF（6.3 V 以上）</td><td>サーボが動くと Arduino がリセットされるときに入れる</td></tr>
+  </table>
+
+  <h2 id="wire">2. 配線（ブレッドボード）</h2>
+  <p>線は3本。サーボの電源をブレッドボードの＋／−の列から取り、信号だけ Arduino の<b>デジタル9番ピン</b>（基板の表示は「<b>~9</b>」）に直接つなぐ。</p>
+  <div class="card">
+    <svg viewBox="0 0 900 380" font-family="Yu Gothic UI, Meiryo, sans-serif">
+      <!-- Arduino -->
+      <rect x="30" y="60" width="300" height="220" rx="10" fill="#00878f" stroke="#005f65" stroke-width="2"/>
+      <rect x="10" y="90" width="50" height="44" rx="3" fill="#c9ccd2" stroke="#888"/>
+      <text x="35" y="152" font-size="12" fill="#e8fbfc" text-anchor="middle">USB</text>
+      <text x="170" y="180" font-size="30" fill="#e8fbfc" font-weight="900" text-anchor="middle">UNO</text>
+      <rect x="80" y="70" width="230" height="16" fill="#1b1b1b"/>
+      <text x="270" y="105" font-size="13" fill="#fff" font-weight="700" text-anchor="middle">~9</text>
+      <circle cx="270" cy="78" r="5" fill="#e0b000"/>
+      <rect x="110" y="254" width="180" height="16" fill="#1b1b1b"/>
+      <text x="150" y="248" font-size="13" fill="#fff" font-weight="700" text-anchor="middle">5V</text>
+      <text x="200" y="248" font-size="13" fill="#fff" font-weight="700" text-anchor="middle">GND</text>
+      <circle cx="150" cy="262" r="5" fill="#d62828"/><circle cx="200" cy="262" r="5" fill="#7a4a2a"/>
+      <!-- breadboard -->
+      <rect x="420" y="200" width="300" height="140" rx="8" fill="#f4f1ea" stroke="#c9c2b2" stroke-width="2"/>
+      <line x1="430" y1="222" x2="710" y2="222" stroke="#d62828" stroke-width="2"/><text x="716" y="226" font-size="13" fill="#d62828">＋</text>
+      <line x1="430" y1="246" x2="710" y2="246" stroke="#2f6fd0" stroke-width="2"/><text x="716" y="250" font-size="13" fill="#2f6fd0">−</text>
+      <g fill="#bdb6a6">
+        <circle cx="460" cy="230" r="3"/><circle cx="500" cy="230" r="3"/><circle cx="540" cy="230" r="3"/><circle cx="580" cy="230" r="3"/><circle cx="620" cy="230" r="3"/><circle cx="660" cy="230" r="3"/>
+        <circle cx="460" cy="254" r="3"/><circle cx="500" cy="254" r="3"/><circle cx="540" cy="254" r="3"/><circle cx="580" cy="254" r="3"/><circle cx="620" cy="254" r="3"/><circle cx="660" cy="254" r="3"/>
+      </g>
+      <text x="570" y="330" font-size="14" fill="#5b6078" text-anchor="middle">ブレッドボード（＋／−の電源の列だけ使う）</text>
+      <!-- capacitor -->
+      <rect x="607" y="236" width="26" height="40" rx="4" fill="#2b2b2b" opacity="0.85"/>
+      <text x="600" y="298" font-size="12" fill="#5b6078" text-anchor="end">470µF（任意・長い足を＋に）</text>
+      <!-- servo -->
+      <rect x="760" y="40" width="110" height="70" rx="6" fill="#3b82f6" fill-opacity="0.85" stroke="#1f4f9a"/>
+      <circle cx="790" cy="40" r="12" fill="#e8e8e8" stroke="#999"/>
+      <text x="830" y="82" font-size="15" fill="#fff" font-weight="800" text-anchor="middle">RB90</text>
+      <!-- wires -->
+      <path d="M150,262 L150,320 L380,320 L380,230 L460,230" fill="none" stroke="#d62828" stroke-width="4"/>
+      <path d="M200,262 L200,305 L395,305 L395,254 L500,254" fill="none" stroke="#7a4a2a" stroke-width="4"/>
+      <path d="M760,90 C700,90 680,230 660,230" fill="none" stroke="#d62828" stroke-width="4"/>
+      <path d="M760,98 C690,110 690,254 620,254" fill="none" stroke="#7a4a2a" stroke-width="4"/>
+      <path d="M760,82 C600,40 400,40 270,78" fill="none" stroke="#e0b000" stroke-width="4"/>
+      <text x="520" y="38" font-size="14" fill="#9a7800" font-weight="700" text-anchor="middle">黄（信号）→ ~9（9番ピン）</text>
+      <text x="265" y="345" font-size="14" fill="#d62828" font-weight="700" text-anchor="middle">赤 → 5V（＋の列経由）</text>
+      <text x="265" y="365" font-size="14" fill="#7a4a2a" font-weight="700" text-anchor="middle">茶 → GND（−の列経由）</text>
+    </svg>
+  </div>
+  <ol class="steps">
+    <li>Arduino の <b>5V</b> → ブレッドボードの <b>＋の列</b>（赤）。</li>
+    <li>Arduino の <b>GND</b> → ブレッドボードの <b>−の列</b>（青）。</li>
+    <li>サーボの <b>赤</b> → ＋の列、<b>茶</b> → −の列。</li>
+    <li>サーボの <b>黄</b> → Arduino の <b>~9</b>（デジタル9番ピン）。基板の上側、「DIGITAL (PWM~)」と書かれた黒いピン列の中にある。「~」は印なので気にしなくてよい。ブレッドボードを通さず直接挿してよい。</li>
+    <li>（任意）470 µF のコンデンサを＋と−の列にまたがって挿す。<b>長い足（＋）を＋の列</b>に。逆に挿すと壊れるので注意。</li>
+  </ol>
+  <div class="warn">ブレッドボードの＋／−の列は、ボードの真ん中で途切れている製品がある。端から端までつながっているか、線の印で確かめる。</div>
+
+  <h2 id="upload">3. プログラムを書き込む</h2>
+  <ol class="steps">
+    <li>Arduino IDE（2.x）をインストールして起動する。</li>
+    <li><code>研究計画/Study2/ロボ/arduino/hyokkori/hyokkori.ino</code> を開く（フォルダー名とファイル名が同じである必要があるので、フォルダーごと扱う）。</li>
+    <li>メニューの「ツール → ボード」で <b>Arduino Uno</b>（R4 なら <b>Arduino UNO R4 Minima</b>）を、「ツール → ポート」で Arduino がつながっている COM ポートを選ぶ。</li>
+    <li>「→」（書き込み）ボタンを押す。成功すると、サーボが隠れ位置（180°）へ動く。</li>
+  </ol>
+  <p class="muted">Servo ライブラリは Arduino IDE に最初から入っている。R4 で「Servo.h が見つからない」と出たら、「ツール → ライブラリを管理」で Servo を入れる。</p>
+
+  <h2 id="test">4. シリアルモニタで動かしてみる</h2>
+  <ol class="steps">
+    <li>「ツール → シリアルモニタ」を開き、右下の設定を <b>115200 baud</b>、<b>改行（LF）</b> にする。</li>
+    <li>起動直後に <code>R</code> と表示されれば準備完了。</li>
+    <li>次の命令を送って動きを確かめる。</li>
+  </ol>
+  <table>
+    <tr><th>送る</th><th>動き</th><th>返ってくる</th></tr>
+    <tr><td><code>T</code></td><td>上げる → 2秒 → ゆっくり下げる（テスト）</td><td><code>A0,…</code> <code>U0,…</code> <code>H0,…</code></td></tr>
+    <tr><td><code>P1,3000</code></td><td>上げる → 3秒 → 下げる（ゲームが送るのと同じ）</td><td><code>A1,…</code> <code>U1,…</code> <code>H1,…</code></td></tr>
+    <tr><td><code>C90</code></td><td>90° へ動いて止まる（角度合わせ用）</td><td><code>C90</code></td></tr>
+    <tr><td><code>E0</code> / <code>E1</code></td><td>動作の禁止／許可</td><td>（なし）</td></tr>
+    <tr><td><code>Q</code></td><td>時刻合わせ</td><td><code>Q12345</code></td></tr>
+  </table>
+  <div class="bad">シリアルモニタを開いたままだと、ブラウザ（ゲーム）から接続できない。ゲームとつなぐ前に必ず閉じる。</div>
+
+  <h2 id="calib">5. 角度を合わせる</h2>
+  <p>サーボの腕（ホーン）にレバーを付ける前に、角度を決めておく。</p>
+  <ol class="steps">
+    <li><code>C180</code> を送る。このときレバーが<b>真下</b>を向くように、ホーンを付ける（ホーンは一度外して、向きを合わせて挿し直せる）。</li>
+    <li><code>C0</code> を送り、レバーが<b>真上</b>を向くか確かめる。小型サーボは個体によって 180° きっちり回らないことがあるので、ずれたら <code>C5</code>、<code>C175</code> のように数字を変えて、真上・真下になる角度を探す。</li>
+    <li>見つけた角度を、プログラム冒頭の <code>UP_DEG</code>（真上）と <code>DOWN_DEG</code>（真下）に書いて、もう一度書き込む。</li>
+    <li>顔が出たまま落ちないように、<b>真上を約5°越えた角度</b>を <code>UP_DEG</code> にして、ストッパー（板に貼った小さな角材など）に当てると安定する（<a href="クランク機構シミュレーター.html">シミュレーター</a>の「上で止めるとき」を参照）。</li>
+  </ol>
+  <div class="warn">サーボを手で無理に回さない（ギアが欠ける）。角度は必ず <code>C</code> の命令で動かす。</div>
+
+  <h2 id="mech">6. 機構を作る</h2>
+  <div class="bad"><b>3Dプリンターがある場合は、<a href="3Dプリント部品.html">3Dプリント部品</a>の手順で作る（こちらを推奨）。</b>下の「パイプと丸棒」の作り方には、顔（直径 50 mm）がパイプの上端にぶつかる問題と、丸棒が回って顔が正面を向かない問題がある。使う場合は、顔をパイプより外側を通るように板で離して付ける必要がある。</div>
+  <p>寸法は <a href="クランク機構シミュレーター.html">クランク機構シミュレーター</a> の「推奨」の値。モニターの大きさに合わせて変える場合は、シミュレーターで全部 OK になる寸法を選ぶ。</p>
+  <table>
+    <tr><th>部品</th><th>寸法</th><th>作り方</th></tr>
+    <tr><td>レバー</td><td>穴の中心どうし 50 mm</td><td>プラ板かアイスの棒。片方の穴をサーボのホーンにネジ止め（またはホーン自体を延長して接着）</td></tr>
+    <tr><td>リンク</td><td>穴の中心どうし 125 mm</td><td>プラ板または太めの針金。両端は小ネジとナットで、<b>締めすぎず回るように</b>留める</td></tr>
+    <tr><td>棒</td><td>φ8 mm・100 mm</td><td>下端に小さな穴をあけてリンクとつなぐ。上端に顔を両面テープで貼る</td></tr>
+    <tr><td>パイプ</td><td>内径 13 mm・180 mm</td><td>結束バンド2か所で取り付け板に固定。棒が引っかからずに動くか確かめる</td></tr>
+    <tr><td>サーボの位置</td><td>軸がモニター上端から約 265 mm 下</td><td>棒・パイプの真下に、軸が来るように固定</td></tr>
+    <tr><td>顔と帽子</td><td>顔 φ50 mm、帽子 高さ約 30 mm</td><td>マスコット画像を直径 50 mm で印刷 → 厚紙に貼って切り抜く</td></tr>
+  </table>
+  <p class="muted">組み立てたら、モニターに付ける前に机の上で <code>T</code> を何回か送り、引っかかりがないか確かめる。リンクの両端が固いと動きが渋くなる。</p>
+
+  <h2 id="mount">7. モニターに取り付ける</h2>
+  <ol class="steps">
+    <li>取り付け板を、モニター背面の<b>右上</b>に付ける（棒がモニター右端から約 80 mm 内側）。</li>
+    <li>隠れ位置（<code>C180</code> の状態）で、参加者の席から<b>帽子の先が見えない</b>ことを確かめる。</li>
+    <li><code>T</code> を送り、顔が上端から出て、正面を向くことを確かめる。</li>
+  </ol>
+
+  <h2 id="game">8. ゲームとつなぐ</h2>
+  <ol class="steps">
+    <li>シリアルモニタを閉じる。</li>
+    <li>ゲームのサーバーを起動し、<b>Chrome か Edge</b> で次の URL を開く（Web Serial はこの2つでしか使えない）。
+      <pre>高 salience（顔を出す）:   http://localhost:8000/?stage=R-1&amp;ai=high&amp;robot=1&amp;seed=101
+低 salience（顔を出さない）: http://localhost:8000/?stage=R-1&amp;ai=high&amp;robot=0&amp;seed=101</pre>
+      <span class="muted"><code>ai=high</code> / <code>ai=low</code> で teammate AI の能力、<code>seed</code> で出る時刻のずれ（参加者ごとに変える番号）を指定する。</span></li>
+    <li>画面上部の「ロボット」の欄で<b>「接続」</b>を押し、Arduino のポートを選ぶ。「接続中（時刻合わせ済み）」になれば準備完了。「テスト」で一度動かして確かめる。</li>
+    <li><kbd>R</kbd> でステージをやり直すと、計測が始まる。予定時刻（約 20・45・70 秒）になると、アドバイス枠が更新され（両条件）、高条件では同時に顔が出る。</li>
+    <li>終わったら、結果画面の<b>「ログを保存（JSON）」</b>を押す。助言を出した時刻、ロボットへの送信、Arduino の受信・上げ終わり・下げ終わりの時刻、受け渡しや配膳の記録が入っている。</li>
+  </ol>
+  <div class="warn">低条件（<code>robot=0</code>）では、接続していてもロボットは動かない（接続時に <code>E0</code> を送る）。両条件とも同じ装置をモニターに付けておく。</div>
+
+  <h2 id="trouble">9. うまくいかないとき</h2>
+  <table>
+    <tr><th>症状</th><th>原因と対策</th></tr>
+    <tr><td>サーボが動くと Arduino がリセットされる（<code>R</code> が何度も出る）</td><td>サーボが一瞬大きな電流を使う。470 µF のコンデンサを入れる。それでもだめなら、サーボの電源を 5V の ACアダプターから取る（GND は Arduino と共通にする）</td></tr>
+    <tr><td>サーボがブルブル震える</td><td>電源不足か、レバーがストッパーに強く当たっている。<code>UP_DEG</code>／<code>DOWN_DEG</code> を数度戻す</td></tr>
+    <tr><td>音がうるさい</td><td>止まっているときは信号を切っている（<code>detach</code>）ので、鳴るのは動いている間だけ。それでもうるさいときは、別の個体（同じ大きさの 9g サーボ）に替えて比べる</td></tr>
+    <tr><td>棒が途中で引っかかる</td><td>リンクの両端が固い、パイプと棒の軸がずれている、リンクが短い（傾きが大きい）。シミュレーターでリンクの傾きが 24° 以下か確かめる</td></tr>
+    <tr><td>上に出たあと、少しずつ落ちてくる</td><td>真上ちょうどで止まっている。<code>UP_DEG</code> を真上から約5°越えた値にし、ストッパーに当てる</td></tr>
+    <tr><td>ブラウザで「接続」してもポートが出ない／接続できない</td><td>シリアルモニタが開いたまま。Arduino IDE を閉じる。Chrome / Edge 以外のブラウザでは使えない</td></tr>
+    <tr><td>「このブラウザは非対応」と出る</td><td>Firefox・Safari は Web Serial に対応していない。Chrome か Edge を使う</td></tr>
+  </table>
+</main>
+</body>
+</html>

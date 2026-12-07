@@ -1,0 +1,1 @@
+同意書リンク：https://docs.google.com/forms/d/e/1FAIpQLSeninLrTiZRjaDV1GScaVfqpSvL6ecahVb501CBC0W0BhKVRw/viewform?usp=publish-editor

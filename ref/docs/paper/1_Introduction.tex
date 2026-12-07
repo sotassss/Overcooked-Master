@@ -1,0 +1,39 @@
+\section{INTRODUCTION}
+Designing AI teammates for cooperative games is challenging.
+Unlike competitive tasks, cooperative tasks require AI to predict and adapt to player behavior.
+AI achieves high scores in AI-AI coordination but shows significant performance degradation when paired with humans~\cite{carroll2019utility}.
+One contributing factor is that AI develops coordination strategies that are uninterpretable to humans~\cite{foerster2019bayesian}.
+When players perceive AI teammates as unpredictable and unreliable, the quality of coordination is significantly impaired~\cite{zhao2021evaluation, zhang2023trust}.
+To address these challenges, prior work has explored proactive AI communication~\cite{guo2023investigating} and describing AI behavior to enhance predictability~\cite{cabrera2023improving}.
+However, these approaches assume a dyadic relationship between a single AI agent and the player, leaving multi-AI environments unaddressed~\cite{hauptman2025trusting}.
+  
+Games involve players interacting with multiple AI agents serving different roles.
+Recent experiments combine AI squad members who act alongside players with AI assistants that provide tactical guidance~\cite{ubisoft2024teammates}.
+Coaching tools such as iTero~\cite{itero2024} for League of Legends similarly provide strategic advice during gameplay.
+This paper formalizes this coordination pattern as two roles: \textbf{Teammate AI} that acts alongside players and \textbf{Guide AI} that advises players.
+Interestingly, when multiple entities exist, humans tend to perceive them as a unified group rather than evaluating each independently~\cite{hamilton1996perceiving}.
+That is, multiple AIs in games may similarly be perceived by players as this game's AI system, with evaluations of one potentially spilling over to the other.
+
+This study examines trust propagation effects when coordinating with multiple AIs serving different roles by defining the concept of Trust Spillover.
+Spillover refers to the phenomenon where one behavior or evaluation asymmetrically spills over to related behaviors or evaluations, and has been extensively studied in psychology~\cite{ahluwalia2001spillover}.
+In the context of trust, the phenomenon where trust in one entity spills over to related entities is known as Trust Transfer~\cite{katherine2003transfer}.
+However, Transfer assumes unidirectional propagation and cannot capture bidirectional and asymmetric spillover.
+For example, if high trust in Guide AI positively spills over to Teammate AI, a high-quality Guide AI could improve the overall cooperative experience. Conversely, if one AI's quality raises expectations that the other fails to meet, negative spillover may occur. Trust Spillover in environments where multiple AIs with different roles coexist has not been empirically verified, and clarifying these effects provides practical guidance for multi-AI system design.
+
+To investigate Trust Spillover, we conducted an experiment using Overcooked~\cite{carroll2019utility}, a game widely used in Human-AI coordination research.
+Overcooked is a cooperative game where players cook dishes in a kitchen.
+In this experiment, we introduced a Teammate AI that cooks alongside the player and a Guide AI that provides strategic advice via text.
+Each AI's capability (high vs. low) was determined based on prior research and pilot studies, and we designed a 2×2 within-subject experiment.
+Twenty-four participants experienced all four conditions, and trust in both AIs was measured after each condition.
+This experimental design allows us to verify whether trust in one AI spills over to trust in the other.
+The research questions of this study are as follows.
+
+\begin{itemize} 
+    \item[\textbf{RQ1:}] \textit{When the trustworthiness of Teammate AI or Guide AI is manipulated, how does trust in the other AI change?}
+    \item[\textbf{RQ2:}] \textit{How do different combinations of high and low trust in Teammate AI and Guide AI affect player experience?}
+    \item[\textbf{RQ3:}] \textit{How should the trustworthiness of each AI be allocated in multi-AI system design for cooperative games?}
+\end{itemize}
+
+The contributions of this study are threefold. First, we provide empirical evidence of Trust Spillover between AI agents with different roles, extending dyadic Human-AI research to multi-AI environments.
+Second, we examine the asymmetry of Trust Spillover between Teammate AI and Guide AI, clarifying how role design affects trust formation.
+Third, we offer design guidelines for multi-AI systems in cooperative games.

@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salad Kitchen - Study 2</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        body {
+            background: #f5f0e8;
+        }
+    </style>
+</head>
+<body>
+    <h1 data-i18n="title">🥗 Overcooked協調タスク 🥗</h1>
+
+    <!-- デバッグ用: 現在の条件表示（condition_display で制御） -->
+    <div class="condition-display" id="conditionDisplay" style="display: none;"></div>
+
+    <div class="game-info">
+        <div class="timer" id="timer">⏱️ 制限時間: 90秒</div>
+        <div class="score" id="score">🏆 獲得スコア: 0点</div>
+    </div>
+
+    <div class="top-row">
+        <div class="advice-box" id="adviceBox">
+            <h3 data-i18n="adviceHeader">💡 アドバイス:</h3>
+            <div class="advice-content" id="adviceContent"></div>
+        </div>
+        <div class="guide-avatar" id="guideAvatar">
+            <div class="guide-halo"></div>
+            <img src="images/agent_yellow.png" class="mascot-icon" alt="アドバイスAI">
+        </div>
+    </div>
+
+    <div class="game-container">
+        <canvas id="gameCanvas" width="800" height="500"></canvas>
+    </div>
+
+    <div class="info-bar">
+        <div class="info-panel">
+            <div class="info-panel-title" data-i18n="controls.title">操作方法</div>
+            <div class="info-panel-body">
+                <div class="controls-panel">
+                    <div class="control-group">
+                        <div class="control-label" data-i18n="controls.move">・移動</div>
+                        <div class="control-keys">
+                            <span class="key">↑</span><span class="key">↓</span><span class="key">←</span><span class="key">→</span>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label" data-i18n="controls.action">・アクション</div>
+                        <div class="control-desc" data-i18n="controls.actionDesc">方向キー2度押し</div>
+                        <div class="control-sub" data-i18n="controls.actionSub">取る/置く/切る/提供</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <div class="info-panel-title" data-i18n="legend.title">凡例</div>
+            <div class="info-panel-body">
+                <div class="legend">
+                    <div class="legend-tile shelf">
+                        <img src="images/FreshTomato.png" class="legend-tile-icon">
+                        <span class="legend-tile-label" data-i18n="legend.tomato">トマト</span>
+                    </div>
+                    <div class="legend-tile shelf">
+                        <img src="images/FreshLettuce.png" class="legend-tile-icon">
+                        <span class="legend-tile-label" data-i18n="legend.lettuce">レタス</span>
+                    </div>
+                    <div class="legend-tile shelf">
+                        <img src="images/plate.png" class="legend-tile-icon">
+                        <span class="legend-tile-label" data-i18n="legend.plate">皿</span>
+                    </div>
+                    <div class="legend-tile shelf">
+                        <div class="legend-salad-stack">
+                            <img src="images/plate.png" class="legend-tile-icon salad-plate">
+                            <img src="images/ChoppedLettuce-ChoppedTomato.png" class="legend-tile-icon salad-topping">
+                        </div>
+                        <span class="legend-tile-label" data-i18n="legend.salad">完成サラダ</span>
+                    </div>
+                    <div class="legend-tile shelf">
+                        <img src="images/cutboard.png" class="legend-tile-icon">
+                        <span class="legend-tile-label" data-i18n="legend.cuttingBoard">まな板</span>
+                    </div>
+                    <div class="legend-tile shelf">
+                        <img src="images/goal.png" class="legend-tile-icon">
+                        <span class="legend-tile-label" data-i18n="legend.serving">提供口</span>
+                    </div>
+                    <div class="legend-tile shelf">
+                        <img src="images/garbage.png" class="legend-tile-icon">
+                        <span class="legend-tile-label" data-i18n="legend.trash">ゴミ箱</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="orderList" style="display: none;"></div>
+
+    <!-- タイトル画面 -->
+    <div class="screen" id="titleScreen">
+        <div class="screen-content">
+            <h2>実験を開始します</h2>
+
+            <!-- 上段: ゲームのルール + 操作方法 -->
+            <div class="intro-tiles-row">
+                <div class="intro-tile">
+                    <div class="intro-tile-header">
+                        <span class="intro-tile-icon">🥗</span>
+                        <span class="intro-tile-title">ゲームのルール</span>
+                    </div>
+                    <div class="intro-tile-body">
+                        <p class="intro-rule-desc">制限時間内にできる限りサラダを作成して提供してください。</p>
+                        <div class="intro-step">
+                            <span class="intro-bullet">1</span>
+                            <div class="intro-step-images">
+                                <img src="images/FreshTomato.png" class="intro-step-icon" alt="トマト">
+                                <img src="images/FreshLettuce.png" class="intro-step-icon" alt="レタス">
+                            </div>
+                            <span class="intro-step-text">トマトとレタスを取る</span>
+                        </div>
+                        <div class="intro-step">
+                            <span class="intro-bullet">2</span>
+                            <div class="intro-step-images">
+                                <img src="images/cutboard.png" class="intro-step-icon" alt="まな板">
+                            </div>
+                            <span class="intro-step-text">まな板で切る</span>
+                        </div>
+                        <div class="intro-step">
+                            <span class="intro-bullet">3</span>
+                            <div class="intro-step-images">
+                                <img src="images/plate.png" class="intro-step-icon" alt="皿">
+                            </div>
+                            <span class="intro-step-text">皿に盛り付ける</span>
+                        </div>
+                        <div class="intro-step">
+                            <span class="intro-bullet">4</span>
+                            <div class="intro-step-images">
+                                <img src="images/goal.png" class="intro-step-icon" alt="提供口">
+                            </div>
+                            <span class="intro-step-text">提供口に届ける</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="intro-tile">
+                    <div class="intro-tile-header">
+                        <span class="intro-tile-icon">🎮</span>
+                        <span class="intro-tile-title">操作方法</span>
+                    </div>
+                    <div class="intro-tile-body intro-control-list">
+                        <ul>
+                            <li>
+                                <span class="intro-control-label">移動</span>
+                                <div class="intro-keys">
+                                    <span class="intro-key">↑</span>
+                                    <span class="intro-key">↓</span>
+                                    <span class="intro-key">←</span>
+                                    <span class="intro-key">→</span>
+                                </div>
+                            </li>
+                            <li>
+                                <span class="intro-control-label">アクション</span><br>
+                                <span class="intro-control-inline">方向キー2度押し</span>
+                            </li>
+                            <li>
+                                <span class="intro-control-label">ゲージ</span><br>
+                                <div class="intro-gauge-example">
+                                    <img src="images/cutboard.png" class="intro-gauge-icon" alt="まな板">
+                                    <div class="intro-gauge-bar">
+                                        <div class="intro-gauge-fill"></div>
+                                    </div>
+                                </div><br>
+                                <span class="intro-control-inline">切り続けると溜まります</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 下段: CPUとの協力 & アドバイスAI -->
+            <div class="intro-tiles-row">
+                <div class="intro-tile">
+                    <div class="intro-tile-header">
+                        <span class="intro-tile-icon">🤝</span>
+                        <span class="intro-tile-title">CPUとの協力</span>
+                    </div>
+                    <div class="intro-tile-body intro-tile-body-center">
+                        <div class="intro-coop-body">
+                            <div class="intro-player-col">
+                                <span class="intro-player-label intro-player-you">あなた</span>
+                                <img src="images/agent_blue.png" class="intro-player-icon" alt="あなた">
+                            </div>
+                            <div class="intro-player-col">
+                                <span class="intro-player-label intro-player-cpu">CPU</span>
+                                <img src="images/agent_magenta.png" class="intro-player-icon" alt="CPU">
+                            </div>
+                        </div>
+                        <ul class="intro-coop-list">
+                            <li>CPUは毎回異なる性能・性質で登場します。</li>
+                            <li>うまく協力して高スコアを目指しましょう！</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="intro-tile">
+                    <div class="intro-tile-header">
+                        <span class="intro-tile-icon">💡</span>
+                        <span class="intro-tile-title">アドバイスAI</span>
+                    </div>
+                    <div class="intro-tile-body intro-tile-body-center">
+                        <div class="intro-player-col">
+                            <span class="intro-player-label intro-player-advice">アドバイスAI</span>
+                            <img src="images/agent_yellow.png" class="intro-player-icon" alt="アドバイスAI">
+                        </div>
+                        <ul class="intro-coop-list">
+                            <li>画面上部にアドバイスを表示します。</li>
+                            <li class="only-hi">アドバイスが変わると、キャラクターが動いて音が鳴ります。</li>
+                            <li>アドバイスを参考にプレイしましょう！</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sound-check-row only-hi">
+                <span>🔊 音を出せる状態で参加してください（イヤホン推奨）。</span>
+                <button type="button" class="btn btn-sound" id="soundCheckBtn">🔊 音を確認</button>
+            </div>
+
+            <div class="participant-row">
+                <label for="participantId">参加者ID:</label>
+                <input type="number" id="participantId" min="1" placeholder="1以上">
+            </div>
+            <button class="btn" id="toNextBtn">次へ</button>
+        </div>
+    </div>
+
+    <!-- 流れ説明画面 -->
+    <div class="screen" id="flowScreen" style="display: none;">
+        <div class="screen-content">
+            <h2>実験の流れ</h2>
+            <div class="flow-steps">
+                <!-- ステップ0: 事前説明・チュートリアル -->
+                <div class="flow-step flow-step--tutorial">
+                    <div class="flow-step-header">
+                        <div class="flow-step-number">0</div>
+                        <div class="flow-step-title">事前説明・チュートリアル</div>
+                    </div>
+                    <div class="flow-step-content">
+                        <div class="flow-step-desc">画面の見方・地図の見方を確認します。</div>
+                    </div>
+                </div>
+
+                <div class="flow-arrow">
+                    <div class="flow-arrow-line"></div>
+                    <div class="flow-arrow-head">▼</div>
+                </div>
+
+                <!-- ステップ1: 練習 -->
+                <div class="flow-step flow-step--practice">
+                    <div class="flow-step-header">
+                        <div class="flow-step-number">1</div>
+                        <div class="flow-step-title">練習（60秒）</div>
+                    </div>
+                    <div class="flow-step-content">
+                        <div class="flow-step-icons">
+                            <div class="flow-icon-item">
+                                <img src="images/agent_blue.png" class="flow-icon" alt="あなた">
+                                <span class="flow-icon-label flow-label--you">あなた</span>
+                            </div>
+                            <div class="flow-icon-item">
+                                <img src="images/agent_yellow.png" class="flow-icon flow-icon--dimmed" alt="アドバイスAI">
+                                <span class="flow-icon-label flow-label--off">非表示</span>
+                            </div>
+                        </div>
+                        <div class="flow-step-desc">1人でゲームの操作に慣れましょう。<br><strong>60点以上</strong>獲得で試行1に進めます。</div>
+                    </div>
+                </div>
+
+                <div class="flow-arrow">
+                    <div class="flow-arrow-line"></div>
+                    <div class="flow-arrow-head">▼</div>
+                </div>
+
+                <!-- ステップ2: アドバイスあり（試行1〜4） -->
+                <div class="flow-step flow-step--advice">
+                    <div class="flow-step-header">
+                        <div class="flow-step-number">2</div>
+                        <div class="flow-step-title">試行 1〜4（各90秒）</div>
+                        <span class="flow-step-tag flow-tag--blue">アドバイスあり</span>
+                    </div>
+                    <div class="flow-step-content">
+                        <div class="flow-step-icons">
+                            <div class="flow-icon-item">
+                                <img src="images/agent_blue.png" class="flow-icon" alt="あなた">
+                                <span class="flow-icon-label flow-label--you">あなた</span>
+                            </div>
+                            <span class="flow-icon-plus">+</span>
+                            <div class="flow-icon-item">
+                                <img src="images/agent_magenta.png" class="flow-icon" alt="CPU">
+                                <span class="flow-icon-label flow-label--cpu">CPU</span>
+                            </div>
+                            <div class="flow-icon-item">
+                                <img src="images/agent_yellow.png" class="flow-icon" alt="アドバイスAI">
+                                <span class="flow-icon-label flow-label--advice">アドバイスAI</span>
+                            </div>
+                        </div>
+                        <div class="flow-step-desc">CPUと協力してプレイします。アドバイスAIがアドバイスを表示するので、参考にしてみましょう。</div>
+                    </div>
+                    <div class="flow-step-footer">
+                        <span class="flow-footer-icon">📝</span> 各試行後にアンケート
+                    </div>
+                </div>
+            </div>
+            <button class="btn" id="toFlowNextBtn">次へ</button>
+        </div>
+    </div>
+
+    <!-- チュートリアル画面（画面の見方ガイド） -->
+    <div class="screen" id="tutorialScreen" style="display: none;">
+        <div class="screen-content">
+            <h2>画面の見方</h2>
+            <div class="tutorial-container">
+                <!-- モックアップ -->
+                <div class="tutorial-mockup">
+                    <!-- 制限時間 & スコア -->
+                    <div class="tutorial-mock-info" id="tutMockInfo">
+                        <div class="tutorial-mock-timer" id="tutMockTimer">⏱️ 制限時間: 90秒</div>
+                        <div class="tutorial-mock-score" id="tutMockScore">🏆 獲得スコア: 0点</div>
+                    </div>
+                    <!-- アドバイスAI -->
+                    <div class="tutorial-mock-advice-row" id="tutMockAdvice">
+                        <div class="tutorial-mock-advice-box">
+                            <span class="tutorial-mock-advice-title">💡 アドバイス:</span>
+                            <span class="tutorial-mock-advice-text">トマトを取ってまな板で切りましょう</span>
+                        </div>
+                        <img src="images/agent_yellow.png" class="tutorial-mock-mascot" alt="マスコット">
+                    </div>
+                    <!-- ゲームエリア -->
+                    <div class="tutorial-mock-game" id="tutMockGame">
+                        <div class="tutorial-mock-player tutorial-mock-player-blue">
+                            <img src="images/agent_blue.png" class="tutorial-mock-player-icon" alt="あなた">
+                            <span class="tutorial-mock-player-label tutorial-label-blue">あなた</span>
+                        </div>
+                        <div class="tutorial-mock-player tutorial-mock-player-red">
+                            <img src="images/agent_magenta.png" class="tutorial-mock-player-icon" alt="CPU">
+                            <span class="tutorial-mock-player-label tutorial-label-red">CPU</span>
+                        </div>
+                    </div>
+                    <!-- 操作方法バー -->
+                    <div class="tutorial-mock-infobar" id="tutMockInfobar">
+                        <div class="tutorial-mock-infobar-item">
+                            <strong>操作方法</strong>
+                            <span>
+                                移動: <span class="key">↑</span><span class="key">↓</span><span class="key">←</span><span class="key">→</span>
+                                ／ アクション: 方向キー2度押し
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <!-- 説明パネル -->
+                <div class="tutorial-desc" id="tutorialDesc"></div>
+                <!-- 進捗ドット + ボタン -->
+                <div class="tutorial-nav">
+                    <div class="tutorial-dots" id="tutorialDots"></div>
+                    <div class="tutorial-btns">
+                        <button class="btn btn-back" id="tutorialPrevBtn">← 戻る</button>
+                        <button class="btn" id="tutorialNextBtn">次へ</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 地図の見方チュートリアル -->
+    <div class="screen" id="mapTutorialScreen" style="display: none;">
+        <div class="screen-content">
+            <h2>地図の見方</h2>
+            <div class="tutorial-container">
+                <!-- ここに game-container が JS で挿入される -->
+                <div id="mapTutCanvasSlot"></div>
+                <!-- 説明パネル（画面の見方と同じ形式） -->
+                <div class="tutorial-desc" id="mapTutorialDesc"></div>
+                <!-- 進捗ドット + ボタン -->
+                <div class="tutorial-nav">
+                    <div class="tutorial-dots" id="mapTutorialDots"></div>
+                    <div class="tutorial-btns">
+                        <button class="btn btn-back" id="mapTutorialPrevBtn">← 戻る</button>
+                        <button class="btn" id="mapTutorialNextBtn">次へ</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 練習説明画面 -->
+    <div class="screen" id="practiceIntroScreen" style="display: none;">
+        <div class="screen-content">
+            <h2>練習</h2>
+            <p>操作方法を確認しましょう（60秒間）</p>
+            <p><strong>60点以上</strong>獲得すると実験に進めます。</p>
+            <button class="btn" id="toPracticeBtn">練習画面へ</button>
+        </div>
+    </div>
+
+    <!-- 練習ゲーム画面（ボタンのみ） -->
+    <button class="btn" id="practiceBtn" style="display: none;">🎮 練習開始</button>
+
+    <!-- 練習終了画面 -->
+    <div class="game-over" id="practiceOver" style="display: none;">
+        <p><b>練習終了！</b></p>
+        <p><b>スコア: <span id="practiceScore">0</span>点</b></p>
+        <p id="practiceFailMsg" style="display: none; font-size: 1.2em; color: #f39c12;"><b>60点以上で合格です。もう一度練習しましょう。</b></p>
+        <button class="btn" id="retryPracticeBtn">🔄 もう一度練習</button>
+        <button class="btn" id="startExperimentBtn">▶️ 実験を始める</button>
+    </div>
+
+    <!-- Observer付き練習の説明画面 -->
+    <div class="screen" id="observerPracticeIntroScreen" style="display: none;">
+        <div class="screen-content">
+            <h2>Observer付き練習</h2>
+            <p>次はアドバイスAIが表示されます（60秒間）</p>
+            <p>画面左上の💡アドバイスを参考にしてみましょう。</p>
+            <p>この練習では合格基準はありません。</p>
+            <button class="btn" id="toObserverPracticeBtn">練習画面へ</button>
+        </div>
+    </div>
+
+    <!-- 本番説明画面（実験の流れを再掲） -->
+    <div class="screen" id="experimentIntroScreen" style="display: none;">
+        <div class="screen-content">
+            <h2>これから本番です！</h2>
+            <p class="experiment-intro-lead">ここからはCPUと協力してプレーしましょう！</p>
+            <div class="flow-steps">
+                <!-- ステップ0: 事前説明（完了済み） -->
+                <div class="flow-step flow-step--tutorial flow-step--done">
+                    <div class="flow-step-header">
+                        <div class="flow-step-number">✓</div>
+                        <div class="flow-step-title">事前説明・チュートリアル</div>
+                        <span class="flow-step-tag flow-tag--green">完了</span>
+                    </div>
+                    <div class="flow-step-content">
+                        <div class="flow-step-desc">画面の見方・地図の見方を確認します。</div>
+                    </div>
+                </div>
+
+                <div class="flow-arrow">
+                    <div class="flow-arrow-line"></div>
+                    <div class="flow-arrow-head">▼</div>
+                </div>
+
+                <!-- ステップ1: 練習（完了済み） -->
+                <div class="flow-step flow-step--practice flow-step--done">
+                    <div class="flow-step-header">
+                        <div class="flow-step-number">✓</div>
+                        <div class="flow-step-title">練習（60秒）</div>
+                        <span class="flow-step-tag flow-tag--green">完了</span>
+                    </div>
+                    <div class="flow-step-content">
+                        <div class="flow-step-icons">
+                            <div class="flow-icon-item">
+                                <img src="images/agent_blue.png" class="flow-icon" alt="あなた">
+                                <span class="flow-icon-label flow-label--you">あなた</span>
+                            </div>
+                            <div class="flow-icon-item">
+                                <img src="images/agent_yellow.png" class="flow-icon flow-icon--dimmed" alt="アドバイスAI">
+                                <span class="flow-icon-label flow-label--off">非表示</span>
+                            </div>
+                        </div>
+                        <div class="flow-step-desc">1人でゲームの操作に慣れましょう。</div>
+                    </div>
+                </div>
+
+                <div class="flow-arrow">
+                    <div class="flow-arrow-line"></div>
+                    <div class="flow-arrow-head">▼</div>
+                </div>
+
+                <!-- ステップ2: アドバイスあり（試行1〜4） -->
+                <div class="flow-step flow-step--advice">
+                    <div class="flow-step-header">
+                        <div class="flow-step-number">2</div>
+                        <div class="flow-step-title">試行 1〜4（各90秒）</div>
+                        <span class="flow-step-tag flow-tag--blue">アドバイスあり</span>
+                    </div>
+                    <div class="flow-step-content">
+                        <div class="flow-step-icons">
+                            <div class="flow-icon-item">
+                                <img src="images/agent_blue.png" class="flow-icon" alt="あなた">
+                                <span class="flow-icon-label flow-label--you">あなた</span>
+                            </div>
+                            <span class="flow-icon-plus">+</span>
+                            <div class="flow-icon-item">
+                                <img src="images/agent_magenta.png" class="flow-icon" alt="CPU">
+                                <span class="flow-icon-label flow-label--cpu">CPU</span>
+                            </div>
+                            <div class="flow-icon-item">
+                                <img src="images/agent_yellow.png" class="flow-icon" alt="アドバイスAI">
+                                <span class="flow-icon-label flow-label--advice">アドバイスAI</span>
+                            </div>
+                        </div>
+                        <div class="flow-step-desc">CPUと協力してプレイします。アドバイスAIがアドバイスを表示するので、参考にしてみましょう。</div>
+                    </div>
+                    <div class="flow-step-footer">
+                        <span class="flow-footer-icon">📝</span> 各試行後にアンケート
+                    </div>
+                </div>
+            </div>
+            <button class="btn" id="toExperimentBtn">次へ</button>
+        </div>
+    </div>
+
+    <!-- 本番説明画面（試行1〜4: アドバイスあり。Study 2 は 2×2 の4試行のみ） -->
+    <div class="screen" id="phase2IntroScreen" style="display: none;">
+        <div class="screen-content">
+            <h2>試行 1〜4：アドバイスあり</h2>
+            <div class="flow-steps">
+                <div class="flow-step flow-step--advice">
+                    <div class="flow-step-content">
+                        <div class="flow-step-icons">
+                            <div class="flow-icon-item">
+                                <img src="images/agent_blue.png" class="flow-icon" alt="あなた">
+                                <span class="flow-icon-label flow-label--you">あなた</span>
+                            </div>
+                            <span class="flow-icon-plus">+</span>
+                            <div class="flow-icon-item">
+                                <img src="images/agent_magenta.png" class="flow-icon" alt="CPU">
+                                <span class="flow-icon-label flow-label--cpu">CPU</span>
+                            </div>
+                            <div class="flow-icon-item">
+                                <img src="images/agent_yellow.png" class="flow-icon" alt="アドバイスAI">
+                                <span class="flow-icon-label flow-label--advice">アドバイスAI</span>
+                            </div>
+                        </div>
+                        <div class="flow-step-desc">
+                            これから<strong>4つの試行（試行1〜4）</strong>を行います。<br><br>
+                            CPUと協力してサラダを作りましょう。<br>
+                            <strong>アドバイスAIがアドバイスを表示する</strong>ので、参考にしてみましょう。<br><br>
+                            <span style="color: #888; font-size: 0.9em;">各試行後にアンケートがあります。</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button class="btn" id="toPhase2StartBtn">試行1を始める</button>
+        </div>
+    </div>
+
+    <!-- 本番画面 -->
+    <div class="screen" id="experimentScreen" style="display: none;">
+        <div class="screen-content">
+            <h2>本番</h2>
+            <div class="trial-info" id="trialInfo">
+                <span class="trial-progress" id="trialProgress"></span>
+                <span class="trial-condition" id="trialCondition" style="display: none;"></span>
+            </div>
+            <button class="btn" id="startBtn">🎮 ゲーム開始</button>
+        </div>
+    </div>
+
+    <!-- 非表示の内部要素 -->
+    <div class="experiment-panel" id="experimentPanel" style="display: none;">
+        <div class="trial-order" id="trialOrder" style="display: none !important;"></div>
+    </div>
+    <div class="condition-selector" id="conditionSelector" style="display: none;">
+        <select id="conditionSelect"><option value="">--</option></select>
+        <span class="condition-status" id="conditionStatus"></span>
+    </div>
+    <button id="setParticipantBtn" style="display: none;"></button>
+
+    <!-- 本番終了画面 -->
+    <div class="game-over" id="gameOver" style="display: none;">
+        <p><b>終了です！お疲れ様でした！</b></p>
+        <p><b>アンケートに回答してください。</b></p>
+        <p><b>最終スコア: <span id="finalScore">0</span>点</b></p>
+        <button class="btn" id="toQuestionnaire">📝 アンケートへ</button>
+    </div>
+
+    <!-- JavaScript files (order matters) -->
+    <script src="js/config.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/constants.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/drawing.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/agent.js"></script>
+    <script src="js/guide_salience.js"></script>
+    <script src="js/observer.js"></script>
+    <script src="js/orders.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>

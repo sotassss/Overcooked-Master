@@ -1,0 +1,112 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>ガイドAI サリエンス比較</title>
+<style>
+@page { size: A4 landscape; margin: 0; }
+:root { --ink:#1d232a; --muted:#5f6b76; --line:#d5dbe0; --lo:#8a96a3; --hi:#e8a400; --hi-ink:#8a5a00; --good:#2ecc71; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:"Yu Gothic UI","Meiryo",sans-serif; color:var(--ink); background:#fff; }
+.page { width:297mm; height:210mm; overflow:hidden; padding:8mm 11mm 6mm; display:grid; grid-template-rows:auto 1fr auto; gap:5mm; }
+header { display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid var(--ink); padding-bottom:2.5mm; }
+h1 { font-size:19pt; margin:0; letter-spacing:.02em; }
+.sub { color:var(--muted); font-size:8.5pt; text-align:right; line-height:1.5; }
+main { display:grid; grid-template-columns: 1fr 1fr 78mm; gap:5mm; min-height:0; }
+.col { display:grid; grid-template-rows:auto auto auto auto; gap:2mm; min-height:0; align-content:start; }
+.tag { font-size:10.5pt; font-weight:700; display:flex; align-items:baseline; gap:2mm; white-space:nowrap; }
+.tag small { font-weight:400; color:var(--muted); font-size:8.5pt; }
+.hero { display:flex; align-items:baseline; gap:2.5mm; }
+.hero .num { font-size:30pt; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; }
+.lo .num { color:#4f5b67; } .hi .num { color:var(--hi-ink); }
+.hero .lab { font-size:9pt; color:var(--muted); line-height:1.35; }
+.hero .lab b { color:var(--ink); }
+img { display:block; width:100%; }
+.shot { border:1px solid var(--line); border-radius:2mm; overflow:hidden; background:#f4f1ea; }
+.shot img { height:92mm; object-fit:contain; }
+.zoom { border:1px solid var(--line); border-radius:2mm; overflow:hidden; }
+.zoom img { height:21mm; object-fit:contain; background:#f4f1ea; }
+.cap { font-size:7.5pt; color:var(--muted); margin-top:.8mm; }
+.side { display:grid; grid-template-rows:auto auto 1fr; gap:4mm; min-height:0; }
+.verdict { background:#fff7e0; border:1.5px solid var(--hi); border-radius:2.5mm; padding:3.5mm 4mm; }
+.verdict .big { font-size:24pt; font-weight:800; color:var(--hi-ink); line-height:1.05; }
+.verdict p { margin:1.5mm 0 0; font-size:8.8pt; line-height:1.55; }
+.split { display:grid; grid-template-columns:auto 1fr; gap:1mm 3mm; font-size:8.6pt; margin-top:2mm; align-items:baseline; }
+.split b { font-variant-numeric:tabular-nums; }
+h2 { font-size:9.5pt; margin:0 0 1.5mm; }
+.legend { display:flex; gap:3mm; font-size:7.5pt; color:var(--muted); align-items:center; margin-bottom:1.5mm; }
+.sw { width:3mm; height:3mm; border-radius:.6mm; display:inline-block; vertical-align:-.4mm; margin-right:1mm; }
+.bmodel { margin-bottom:2mm; }
+.bname { font-size:8.2pt; font-weight:700; margin-bottom:.6mm; }
+.brow { display:grid; grid-template-columns:11mm 1fr 1fr 11mm; gap:1.2mm; align-items:center; font-size:7.4pt; margin-bottom:.6mm; }
+.bfr { color:var(--muted); }
+.btrack { position:relative; height:3.6mm; background:#f1f3f5; border-radius:.6mm; }
+.b { height:100%; border-radius:.6mm; } .b.lo { background:var(--lo); } .b.hi { background:var(--hi); }
+.bv { position:absolute; right:1mm; top:50%; transform:translateY(-50%); font-variant-numeric:tabular-nums; }
+.bx { font-weight:700; text-align:right; font-variant-numeric:tabular-nums; }
+.cbar { display:flex; align-items:center; gap:1.5mm; font-size:7.5pt; color:var(--muted); }
+.cbar img { width:30mm; height:2.6mm; border-radius:.5mm; }
+footer { font-size:7.3pt; color:var(--muted); line-height:1.5; border-top:1px solid var(--line); padding-top:2mm; display:grid; grid-template-columns:1fr 1fr; gap:6mm; }
+</style></head><body><div class="page">
+<header>
+  <div><h1>ガイドAI のサリエンス比較（Study 1 vs Study 2）</h1></div>
+  <div class="sub">推定モデル UMSI（Fosco et al., UIST 2020）・条件 C1（TH-OH）・1440×1000<br>
+  撮影 2026-12-03 12:33:25・表示中のアドバイス「AIにレタスを任せて、トマトを切りましょう！」</div>
+</header>
+<main>
+  <section class="col lo">
+    <div class="tag">Study 1 の見た目 <small>小さい静止画＋文字の箱</small></div>
+    <div class="hero"><span class="num">10.1%</span>
+      <span class="lab">画面全体の重要度のうち<br><b>ガイドAI に集まる割合</b>（普段の画面）</span></div>
+    <div><div class="shot"><img src="report_assets/low_idle_overlay.png"></div>
+      <div class="cap">UMSI の予測を重ねた画面。緑の枠＝ガイドAI（面積 4.3%）</div></div>
+    <div><div class="zoom"><img src="report_assets/low_pop_zoom.png"></div>
+      <div class="cap">アドバイスが変わった直後のガイドAI 部分（拡大）：9.8%</div></div>
+  </section>
+  <section class="col hi">
+    <div class="tag">Study 2 の見た目 <small>大きいキャラ＋吹き出し・動き・光・音</small></div>
+    <div class="hero"><span class="num">23.1%</span>
+      <span class="lab">画面全体の重要度のうち<br><b>ガイドAI に集まる割合</b>（普段の画面）</span></div>
+    <div><div class="shot"><img src="report_assets/high_idle_overlay.png"></div>
+      <div class="cap">UMSI の予測を重ねた画面。緑の枠＝ガイドAI（面積 6.5%）</div></div>
+    <div><div class="zoom"><img src="report_assets/high_pop_zoom.png"></div>
+      <div class="cap">アドバイスが変わった直後のガイドAI 部分（拡大）：26.3%</div></div>
+  </section>
+  <aside class="side">
+    <div class="verdict">
+      <div class="big">2.3 倍<span style="font-size:12pt"> 〜 2.7 倍</span></div>
+      <p>Study 2 の見た目では、ガイドAI に集まる重要度が Study 1 の 2.3 倍（普段の画面）、2.7 倍（アドバイスが変わった直後）になった。</p>
+      <div class="split">
+        <span>大きさの分</span><b>1.52 倍</b><span style="grid-column:2;color:var(--muted);font-size:7.6pt;margin-top:-1mm">面積 4.3% → 6.5%</span>
+        <span>見た目の分</span><b>1.51 倍</b><span style="grid-column:2;color:var(--muted);font-size:7.6pt;margin-top:-1mm">面積あたりの集中度 2.35 → 3.54（普段の画面）</span>
+      </div>
+    </div>
+    <div>
+      <h2>ガイドAI に集まる割合（3 モデル）</h2>
+      <div class="legend"><span><i class="sw" style="background:var(--lo)"></i>Study 1 の見た目</span><span><i class="sw" style="background:var(--hi)"></i>Study 2 の見た目</span></div>
+      <div class="bmodel"><div class="bname">UMSI</div><div class="brow"><span class="bfr">普段</span>
+              <div class="btrack"><div class="b lo" style="width:24.1%"></div><span class="bv">10.1%</span></div>
+              <div class="btrack"><div class="b hi" style="width:55.4%"></div><span class="bv">23.1%</span></div>
+              <span class="bx">2.3 倍</span></div><div class="brow"><span class="bfr">変化直後</span>
+              <div class="btrack"><div class="b lo" style="width:23.5%"></div><span class="bv">9.8%</span></div>
+              <div class="btrack"><div class="b hi" style="width:63.2%"></div><span class="bv">26.3%</span></div>
+              <span class="bx">2.7 倍</span></div></div><div class="bmodel"><div class="bname">Spectral Residual</div><div class="brow"><span class="bfr">普段</span>
+              <div class="btrack"><div class="b lo" style="width:16.9%"></div><span class="bv">7.0%</span></div>
+              <div class="btrack"><div class="b hi" style="width:30.7%"></div><span class="bv">12.8%</span></div>
+              <span class="bx">1.8 倍</span></div><div class="brow"><span class="bfr">変化直後</span>
+              <div class="btrack"><div class="b lo" style="width:17.2%"></div><span class="bv">7.1%</span></div>
+              <div class="btrack"><div class="b hi" style="width:28.6%"></div><span class="bv">11.9%</span></div>
+              <span class="bx">1.7 倍</span></div></div><div class="bmodel"><div class="bname">Itti 型</div><div class="brow"><span class="bfr">普段</span>
+              <div class="btrack"><div class="b lo" style="width:21.3%"></div><span class="bv">8.9%</span></div>
+              <div class="btrack"><div class="b hi" style="width:30.6%"></div><span class="bv">12.7%</span></div>
+              <span class="bx">1.4 倍</span></div><div class="brow"><span class="bfr">変化直後</span>
+              <div class="btrack"><div class="b lo" style="width:21.3%"></div><span class="bv">8.9%</span></div>
+              <div class="btrack"><div class="b hi" style="width:33.6%"></div><span class="bv">14.0%</span></div>
+              <span class="bx">1.6 倍</span></div></div>
+    </div>
+    <div class="cbar"><span>重要度 低</span><img src="report_assets/colorbar.png"><span>高</span></div>
+  </aside>
+</main>
+<footer>
+  <div><b>読み方</b>：UMSI は画像から「人が重要だと感じる場所」を予測する深層学習モデル（UI・デザイン画像と写真で学習）。
+  画面全体の予測値の合計に対する、緑の枠内の合計の割合を「ガイドAI に集まる割合」とした。Spectral Residual と Itti 型は古典的な画像サリエンスモデルで、参考として載せた。</div>
+  <div><b>限界</b>：静止画の予測なので、キャラクターの動きと効果音の効果は入っていない。予測であって実際の視線ではない。1 条件・各 2 枚の比較で、
+  ゲームは動いたまま撮ったため盤面は少し違う。UMSI はゲーム画面を学習していない（分類の確信度 0.66 以下）。</div>
+</footer>
+</div></body></html>
