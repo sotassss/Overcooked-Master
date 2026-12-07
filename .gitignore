@@ -14,10 +14,10 @@ Thumbs.db
 .env.*
 
 # nested repository (separate git repo)
-ref/Overcooked/
+study1/Overcooked/
 
 # large model weights (>100MB, GitHub limit)
 *.h5
 
 # gift card codes (do not publish)
-ref/questionnaire/AmazonGift/
+study1/questionnaire/AmazonGift/

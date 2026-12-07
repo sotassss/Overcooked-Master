@@ -1,5 +1,8 @@
 /* Salience Check だけで使う見た目（ゲーム本体は本実験の css/styles.css） */
 
+/* 背景は本実験の index.html と同じ（styles.css の紫を上書き） */
+body { background: #f5f0e8; }
+
 .sc-lead { font-size: 1.05em; margin: 6px 0 14px; }
 
 .sc-sound-row {

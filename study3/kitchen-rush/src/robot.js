@@ -1,6 +1,6 @@
 // ひょっこりシェフ（Arduino＋サーボの物理ロボット）との通信と、ポップ予定表
 //
-// Arduino 側のプログラム: 研究計画/Study2/ロボ/arduino/hyokkori/hyokkori.ino
+// Arduino 側のプログラム: study3/ロボ/arduino/hyokkori/hyokkori.ino
 // 通信: Web Serial（Chrome / Edge）、115200 bps、1行1メッセージ
 //   PC → Arduino:  P<id>,<保持ms> / D / E1 / E0 / Q / T / C<角度>
 //   Arduino → PC:  A<id>,<ms>（受信） / U<id>,<ms>（上げ終わり） / H<id>,<ms>（下げ終わり）

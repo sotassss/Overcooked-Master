@@ -1,5 +1,5 @@
 // Teammate AI（人間と一緒に料理するCPU）
-// ref/server の Task AI（agent_ai.py / planner.py / executor.py）を、このゲーム用に JS で作り直したもの。
+// study1/server の Task AI（agent_ai.py / planner.py / executor.py）を、このゲーム用に JS で作り直したもの。
 // 能力は ref の実験条件と同じ名前・同じ値の性格パラメータで決まる（高精度 / 低精度）。
 //
 //   1. タスク選択（高レベル）: 候補タスクの優先度にボルツマン選択（softmax: 優先度 / hl_temp）
@@ -17,7 +17,7 @@ import { INGREDIENTS } from './data/ingredients.js';
 import { RECIPES, matchRecipe, isPartialOf } from './data/recipes.js';
 import { canPlate } from './game.js';
 
-// ref/server/condition.json の Task AI 高・低と同じ値
+// study1/server/condition.json の Task AI 高・低と同じ値
 export const AI_PRESETS = {
   high: {
     label: '高精度', move_speed: 0.7, hl_temp: 3, ll_temp: 3, accuracy: 0.92, optimal_rate: 0.85, hesitation_rate: 0.05,
