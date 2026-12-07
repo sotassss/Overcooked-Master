@@ -11,7 +11,7 @@
         var SC_SELF = SC_FILE ? '../SalienceCheck/' : 'salience-check/';
         document.write('<base href="' + (SC_FILE ? '../本実験/' : '/') + '">');
     </script>
-    <title>Salad Kitchen - Salience Check</title>
+    <title>Salad Kitchen</title>
     <link rel="stylesheet" href="css/styles.css">
     <script>document.write('<link rel="stylesheet" href="' + SC_SELF + 'salience_check.css">');</script>
 </head>
@@ -107,7 +107,12 @@
     <div class="screen" id="scTitleScreen">
         <div class="screen-content">
             <h2>はじめに</h2>
-            <p class="sc-lead">90秒のゲームを<strong>2回</strong>行います。各回のあとに短い質問に答えてください。</p>
+            <p class="sc-lead">90秒のゲームを<strong>2回</strong>行います。各回のあとに短い質問（4問）に答えてください。全体で<strong>約5分</strong>です。</p>
+            <ul class="sc-notes">
+                <li>パソコンのキーボードで操作します（スマートフォン・タブレットでは参加できません）。</li>
+                <li>終わるまで、ページの再読み込みや「戻る」をしないでください。</li>
+                <li>ページ下の「参加者ID」には、案内された番号を入力してください。</li>
+            </ul>
 
             <div class="intro-tiles-row">
                 <div class="intro-tile">
@@ -220,7 +225,7 @@
 
             <div class="participant-row">
                 <label for="scParticipantId">参加者ID:</label>
-                <input type="number" id="scParticipantId" min="1" placeholder="1以上">
+                <input type="number" id="scParticipantId" min="1" placeholder="例: 12">
             </div>
             <button class="btn" id="scStartBtn">次へ</button>
         </div>
@@ -229,7 +234,7 @@
     <!-- ===== 試行の開始画面（game.js が使う） ===== -->
     <div class="screen" id="experimentScreen" style="display: none;">
         <div class="screen-content">
-            <h2>Salience Check</h2>
+            <h2>ゲーム</h2>
             <div class="trial-info" id="trialInfo">
                 <span class="trial-progress" id="trialProgress"></span>
                 <span class="trial-condition" id="trialCondition" style="display: none;"></span>
@@ -253,8 +258,8 @@
     <!-- ===== 終了画面 ===== -->
     <div class="screen" id="scDoneScreen" style="display: none;">
         <div class="screen-content">
-            <h2>終了です。ありがとうございました！</h2>
-            <p>実験者の指示を待ってください。</p>
+            <h2>終了です。ご協力ありがとうございました！</h2>
+            <p>回答はすべて保存されました。このページを閉じてください。</p>
         </div>
     </div>
 
