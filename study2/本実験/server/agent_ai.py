@@ -11,7 +11,7 @@ from typing import Optional, Tuple, List, Dict, Any
 
 from models import (
     Tile, Item, GameState, Personality,
-    load_config, build_personality,
+    load_config, build_personality, build_game_state,
     get_reachable_floors, is_adjacent,
     is_station_reachable,
 )
@@ -21,8 +21,9 @@ from executor import ActionExecutor
 
 class AgentAI:
 
-    def __init__(self):
-        config = load_config()
+    def __init__(self, config: Optional[Dict[str, Any]] = None):
+        if config is None:
+            config = load_config()
         self.personality = build_personality(config)
         print(f"[AgentAI] personality loaded "
               f"(randomize={config.get('randomize', True)}):")
@@ -60,9 +61,13 @@ class AgentAI:
         self._need_discard_partial_cut = False
         self._discard_partial_counter = 0
 
-    def reload_personality(self):
-        """config.json を再読み込みして personality を更新（サーバー再起動不要）"""
-        config = load_config()
+    def reload_personality(self, config: Optional[Dict[str, Any]] = None):
+        """personality を更新する（サーバー再起動不要）。
+
+        config を渡せばその内容で、渡さなければ config.json を読み直して更新する。
+        """
+        if config is None:
+            config = load_config()
         self.personality = build_personality(config)
         self.planner.personality = self.personality
         self.executor.personality = self.personality
@@ -368,25 +373,7 @@ class AgentAI:
             state, target_pos, is_urgent)
 
 
-# ====== グローバルインスタンス ======
-agent_ai = AgentAI()
-
-
-def get_agent_action(game_state_dict: Dict[str, Any]) -> Dict[str, Any]:
-    """ゲーム状態からエージェントのアクションを取得"""
-    state = GameState(
-        map=game_state_dict['map'],
-        human_pos=tuple(game_state_dict['humanPos']),
-        human_holding=game_state_dict.get('humanHolding'),
-        human_salad_contents=game_state_dict.get('humanSaladContents'),
-        agent_pos=tuple(game_state_dict['agentPos']),
-        agent_holding=game_state_dict.get('agentHolding'),
-        agent_salad_contents=game_state_dict.get('agentSaladContents'),
-        station_items=game_state_dict.get('stationItems', {}),
-        station_salad_contents=game_state_dict.get(
-            'stationSaladContents', {}),
-        cutting_progress=game_state_dict.get('cuttingProgress', {}),
-        orders=game_state_dict.get('orders', [])
-    )
-
-    return agent_ai.decide_action(state)
+def get_agent_action(agent: AgentAI,
+                     game_state_dict: Dict[str, Any]) -> Dict[str, Any]:
+    """ゲーム状態から、指定した AgentAI のアクションを取得"""
+    return agent.decide_action(build_game_state(game_state_dict))

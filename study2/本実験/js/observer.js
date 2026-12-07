@@ -23,7 +23,7 @@ let followUpActive = false;  // followup表示中フラグ（巻き戻し防止�
 
 function connectObserverServer() {
     try {
-        observerWebSocket = new WebSocket(WS_BASE + '/ws/observer');
+        observerWebSocket = new WebSocket(WS_BASE + '/ws/observer?session=' + encodeURIComponent(SESSION_ID));
 
         observerWebSocket.onopen = () => {
             console.log('Observer server connected');

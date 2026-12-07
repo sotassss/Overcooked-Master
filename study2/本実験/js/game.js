@@ -462,7 +462,7 @@ async function goToPracticeScreen() {
         const res = await fetch(API_BASE + '/condition', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ condition: 5 })
+            body: JSON.stringify({ condition: 5, session: SESSION_ID })
         });
         const result = await res.json();
         if (result.status === 'ok') {
@@ -588,7 +588,7 @@ async function goToObserverPracticeScreen() {
         const res = await fetch(API_BASE + '/condition', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ condition: 5 })
+            body: JSON.stringify({ condition: 5, session: SESSION_ID })
         });
         const result = await res.json();
         if (result.status === 'ok') {
@@ -735,7 +735,7 @@ async function applyTrialCondition() {
         const res = await fetch(API_BASE + '/condition', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ condition: trial.condition })
+            body: JSON.stringify({ condition: trial.condition, session: SESSION_ID })
         });
         const result = await res.json();
         if (result.status === 'ok') {
@@ -788,7 +788,7 @@ async function onConditionChange() {
         const res = await fetch(API_BASE + '/condition', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ condition: condId })
+            body: JSON.stringify({ condition: condId, session: SESSION_ID })
         });
         const result = await res.json();
         if (result.status === 'ok') {

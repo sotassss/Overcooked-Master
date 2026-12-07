@@ -9,7 +9,7 @@
 | --- | --- |
 | 本実験/ | このフォルダー。ゲーム・サーバー・質問紙・テスト・サリエンス計算ツール |
 | [SalienceCheck/](../SalienceCheck/) | ガイドAI が動く／動かないの 2 条件（各 90 秒）だけのタスク。このフォルダーのサーバーが `/salience-check/` で配信する |
-| [USMIモデル/](../USMIモデル/) | UMSI などによる視覚的サリエンスの事前検証の結果 |
+| [UMSIモデル/](../UMSIモデル/) | UMSI などによる視覚的サリエンスの事前検証の結果 |
 | 謝礼/ | 謝礼のギフトカード（git に入れない） |
 
 ## Study 1 との違い
@@ -39,7 +39,9 @@
 | [css/styles.css](css/styles.css) の末尾 | `body.salience-high` の見た目とアニメーション |
 | [js/observer.js](js/observer.js) | `applyAdvice` から `guideOnAdvice` を呼ぶ（2 行追加） |
 | [server/config.json](server/config.json) | `"guide_salience": "high"`、`"study": "study2"` |
-| [server/main.py](server/main.py) | `/latin` が 2×2 の 4 試行だけを返す（ウォームアップ・ベースラインなし）。回答 JSON に `study` と `guide_salience` を記録。Supabase のテーブル名に `s2_` を付けて Study 1 と分ける |
+| [server/main.py](server/main.py) | `/latin` が 2×2 の 4 試行だけを返す（ウォームアップ・ベースラインなし）。回答 JSON に `study` と `guide_salience` を記録 |
+| [server/sessions.py](server/sessions.py) | 参加者（ブラウザーのタブ）ごとに Task AI・ガイドAI・条件を分けて持つ。オンラインで同時に何人参加しても条件が混ざらない |
+| [server/db.py](server/db.py)、[supabase/schema.sql](supabase/schema.sql) | 回答を Supabase の `s2_answers`（本実験）と `s2_salience_check`（SalienceCheck）に保存する |
 
 サリエンスは `server/config.json` の `guide_salience`（`high` / `low`）で決まる。
 URL に `?salience=low` を付けると Study 1 と同じ見た目になる（事前検証や見比べ用）。
@@ -60,7 +62,14 @@ python main.py          # http://localhost:8765/
 参加者 ID を入れると「これから本番です！」から始まり、試行 1〜4 とアンケートは本番と同じ。
 `debug.html` は 1 条件だけを確かめる開発用の画面（本番とは画面の構成が違う）。
 
-Render にデプロイするときは `render.yaml` のサービス名が `overcooked-study2` になっている（Study 1 のサービスを上書きしない）。
+## オンライン実験（Render + Supabase）
+
+サーバーを Render に置き、回答を Supabase に保存する。手順は [DEPLOY.md](DEPLOY.md)。
+設定はリポジトリのトップの [render.yaml](../../render.yaml)（サービス名 `overcooked-study2`。Study 1 のサービスとは別）。
+
+- 条件はセッション（タブ）ごとに切り替わる。`/condition` は `config.json` を書き換えない
+- Supabase の環境変数（`SUPABASE_URL`・`SUPABASE_SECRET_KEY`）がなければ、ローカルの JSON 保存だけになる
+- Supabase の設定があるのに保存に失敗したときは、参加者の画面に「もう一度送信してください」と出る
 
 ## 事前検証（視覚的サリエンス）
 
@@ -83,7 +92,7 @@ UMSI を使うには、初回だけ [tools/umsi/README.md](tools/umsi/README.md)
 - 出力: `tools/saliency_out/`（`--out フォルダー` で変えられる）に report.md、ヒートマップ画像、results.json、検証に使ったページ（MHTML）、capture_info.json
 
 2026-12-03 に条件 C1（TH-OH）で試した結果（1440×1000。ガイドAI の面積は low 4.3%、high 6.5%。low・high とも同じアドバイス文が出ていた）。
-ページ、スクリーンショット、ヒートマップ、比較図は [USMIモデル/](../USMIモデル/) に保存してある。
+ページ、スクリーンショット、ヒートマップ、比較図は [UMSIモデル/](../UMSIモデル/) に保存してある。
 
 | モデル | 画面 | ガイドAI に入る割合（low → high） | 面積あたりの集中度（low → high） |
 | --- | --- | --- | --- |

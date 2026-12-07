@@ -1,0 +1,21 @@
+# Render Blueprint（Study 2 のオンライン実験サーバー）
+# Render のダッシュボードで New > Blueprint からこのリポジトリを選ぶと、この設定でサービスができる。
+# 手順は study2/本実験/DEPLOY.md。
+services:
+  - type: web
+    name: overcooked-study2
+    runtime: python
+    plan: free
+    # 参加者は日本から接続するので、無料プランで選べる中で一番近いリージョンにする
+    region: singapore
+    # 本実験/ と、サーバーが /salience-check/ で配信する SalienceCheck/ の両方が要るので study2 を丸ごと使う
+    rootDir: study2
+    buildCommand: pip install -r 本実験/requirements.txt
+    startCommand: cd 本実験/server && python main.py
+    healthCheckPath: /healthz
+    envVars:
+      # Supabase の値は Blueprint 作成時にダッシュボードで入力する（リポジトリには書かない）
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false

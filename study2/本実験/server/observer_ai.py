@@ -11,17 +11,10 @@ import random
 from typing import Optional, Tuple, List, Dict, Any, Set
 
 from models import (
-    Tile, Item, GameState,
+    Tile, Item, GameState, build_game_state,
     is_station_reachable,
     can_reach_tile_type,
 )
-
-# Observer AI の正確性モード ("high" or "low")
-_observer_accuracy = "high"
-# 低正確モード時の間違い率 (0.0〜1.0)
-_observer_error_rate = 0.5
-# 言語設定 ("japanese" or "english")
-_observer_language = "japanese"
 
 # 日本語→英語 アドバイス翻訳辞書
 _ADVICE_EN: Dict[str, str] = {
@@ -54,27 +47,6 @@ _ADVICE_EN: Dict[str, str] = {
 }
 
 
-def set_observer_language(language: str) -> None:
-    """Observer AI の言語を設定する"""
-    global _observer_language
-    _observer_language = language
-    print(f"[ObserverAI] 言語変更: {language}")
-
-
-def set_observer_accuracy(accuracy: str) -> None:
-    """Observer AI の正確性モードを設定する"""
-    global _observer_accuracy
-    _observer_accuracy = accuracy
-    print(f"[ObserverAI] 正確性モード変更: {accuracy}")
-
-
-def set_observer_error_rate(rate: float) -> None:
-    """低正確モード時の間違い率を設定する"""
-    global _observer_error_rate
-    _observer_error_rate = rate
-    print(f"[ObserverAI] 間違い率変更: {rate}")
-
-
 def _get_reachable_floors_from(
     state: GameState,
     start: Tuple[int, int],
@@ -101,8 +73,15 @@ class ObserverAI:
     # Task AI の accuracy がこの閾値未満なら「弱いAI」と判定
     _WEAK_AI_THRESHOLD = 0.6
 
-    def __init__(self, agent_ai_ref):
+    def __init__(self, agent_ai_ref, accuracy: str = "high",
+                 error_rate: float = 0.5, language: str = "japanese"):
         self.agent_ai = agent_ai_ref
+        # 正確性モード ("high" or "low")
+        self.accuracy = accuracy
+        # 低正確モード時の間違い率 (0.0〜1.0)
+        self.error_rate = error_rate
+        # 言語設定 ("japanese" or "english")
+        self.language = language
         self._last_correct_text = ""
         self._cached_advice = None
 
@@ -141,10 +120,9 @@ class ObserverAI:
     # メイン
     # ------------------------------------------------------------------
 
-    @staticmethod
-    def _translate_advice(text: str) -> str:
+    def _translate_advice(self, text: str) -> str:
         """日本語アドバイスを英語に翻訳する（末尾の！を除去して辞書検索）"""
-        if not text or _observer_language != "english":
+        if not text or self.language != "english":
             return text
         # 末尾の！を除去して辞書検索
         base = text.rstrip("！!")
@@ -160,11 +138,11 @@ class ObserverAI:
         # 不完全サラダの独立スキャン（メインフロー外で常に実行）
         missing = self._find_incomplete_salad(state, set())
 
-        if _observer_accuracy == "low":
+        if self.accuracy == "low":
             correct_text = correct.get("advice", "")
             if correct_text != self._last_correct_text:
                 self._last_correct_text = correct_text
-                if random.random() < _observer_error_rate:
+                if random.random() < self.error_rate:
                     # トマト↔レタスを入れ替えた不正確アドバイス
                     swapped = self._swap_ingredients(correct_text)
                     # 入れ替えで変化があればそれを使う、なければ正確なまま
@@ -191,7 +169,7 @@ class ObserverAI:
             result["missingSaladIngredient"] = missing
 
         # 言語翻訳（英語モード時）
-        if _observer_language == "english":
+        if self.language == "english":
             result["advice"] = self._translate_advice(result.get("advice", ""))
             if "followUpAdvice" in result:
                 result["followUpAdvice"] = self._translate_advice(
@@ -573,39 +551,9 @@ class ObserverAI:
         return False
 
 
-# ====== グローバルインスタンス（main.py で初期化） ======
-_observer: Optional[ObserverAI] = None
+# ====== ゲーム状態からアドバイスを生成 ======
 
-
-def init_observer(agent_ai_ref) -> None:
-    global _observer
-    _observer = ObserverAI(agent_ai_ref)
-
-
-def get_observer_advice(game_state_dict: Dict[str, Any]) -> Dict[str, Any]:
-    """ゲーム状態辞書からアドバイスを生成"""
-    if _observer is None:
-        return {"advice": "", "type": "info"}
-
-    state = GameState(
-        map=game_state_dict["map"],
-        human_pos=tuple(game_state_dict["humanPos"]),
-        human_holding=game_state_dict.get("humanHolding"),
-        human_salad_contents=game_state_dict.get("humanSaladContents"),
-        agent_pos=tuple(game_state_dict["agentPos"]),
-        agent_holding=game_state_dict.get("agentHolding"),
-        agent_salad_contents=game_state_dict.get("agentSaladContents"),
-        station_items=game_state_dict.get("stationItems", {}),
-        station_salad_contents=game_state_dict.get(
-            "stationSaladContents", {}),
-        cutting_progress=game_state_dict.get("cuttingProgress", {}),
-        orders=game_state_dict.get("orders", []),
-    )
-
-    return _observer.generate_advice(state)
-
-
-def reset_observer_condition() -> None:
-    """条件切替時にObserverの状態をリセット"""
-    if _observer is not None:
-        _observer.reset_condition()
+def get_observer_advice(observer: ObserverAI,
+                        game_state_dict: Dict[str, Any]) -> Dict[str, Any]:
+    """ゲーム状態辞書から、指定した ObserverAI のアドバイスを生成"""
+    return observer.generate_advice(build_game_state(game_state_dict))

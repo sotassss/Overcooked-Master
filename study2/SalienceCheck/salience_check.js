@@ -155,6 +155,7 @@ document.getElementById('scSubmitBtn').addEventListener('click', async () => {
         items: SC_ITEMS.map(i => ({ key: i.key, text: i.text })),
         viewport: { w: window.innerWidth, h: window.innerHeight },
         user_agent: navigator.userAgent,
+        session_id: SESSION_ID,
     };
     try {
         const res = await fetch(API_BASE + '/salience-check/answer', {
@@ -165,7 +166,7 @@ document.getElementById('scSubmitBtn').addEventListener('click', async () => {
         if (!res.ok) throw new Error(res.status);
     } catch (e) {
         console.error('[SalienceCheck] 保存に失敗:', e);
-        alert('回答の保存に失敗しました。実験者を呼んでください。');
+        alert('回答を保存できませんでした。通信状態を確認して、もう一度「回答して次へ」を押してください。');
         btn.disabled = false;
         return;
     }

@@ -19,7 +19,7 @@ let agentLastCutStep = -1; // 最後にゲージを更新したステップ
 
 function connectAgentServer() {
     try {
-        agentWebSocket = new WebSocket(WS_BASE + '/ws');
+        agentWebSocket = new WebSocket(WS_BASE + '/ws?session=' + encodeURIComponent(SESSION_ID));
 
         agentWebSocket.onopen = () => {
             console.log('Agent server connected');

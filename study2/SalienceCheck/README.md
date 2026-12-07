@@ -25,5 +25,7 @@ python main.py
 
 ## データ
 
-`answer/sc_p{参加者ID}_t{試行}_{high|low}_{日時}.json` に 1 試行 1 ファイルで保存する（Supabase には送らない）。
+`answer/sc_p{参加者ID}_t{試行}_{high|low}_{日時}.json` に 1 試行 1 ファイルで保存する。
+Supabase の設定があれば、本実験とは別のテーブル `s2_salience_check` にも入れる（[../本実験/DEPLOY.md](../本実験/DEPLOY.md)）。
+オンラインでは `https://<Render の URL>/salience-check/` を参加者に渡す。
 中身: 条件・順番・スコア・質問の回答・アドバイスが出た時刻と文（`advice_events`）・画面サイズ。

@@ -1,9 +1,0 @@
-services:
-  - type: web
-    name: overcooked-study2
-    runtime: python
-    buildCommand: pip install -r requirements.txt
-    startCommand: cd server && python main.py
-    envVars:
-      - key: PORT
-        value: 10000

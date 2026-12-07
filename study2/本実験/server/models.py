@@ -210,3 +210,23 @@ def has_adjacent_floor(state: GameState, x: int, y: int) -> bool:
                 and state.map[ny][nx] == Tile.FLOOR):
             return True
     return False
+
+
+# ====== ゲーム状態の変換 ======
+
+def build_game_state(game_state_dict: Dict[str, Any]) -> GameState:
+    """クライアントから届いたゲーム状態（dict）を GameState にする"""
+    return GameState(
+        map=game_state_dict['map'],
+        human_pos=tuple(game_state_dict['humanPos']),
+        human_holding=game_state_dict.get('humanHolding'),
+        human_salad_contents=game_state_dict.get('humanSaladContents'),
+        agent_pos=tuple(game_state_dict['agentPos']),
+        agent_holding=game_state_dict.get('agentHolding'),
+        agent_salad_contents=game_state_dict.get('agentSaladContents'),
+        station_items=game_state_dict.get('stationItems', {}),
+        station_salad_contents=game_state_dict.get(
+            'stationSaladContents', {}),
+        cutting_progress=game_state_dict.get('cuttingProgress', {}),
+        orders=game_state_dict.get('orders', [])
+    )

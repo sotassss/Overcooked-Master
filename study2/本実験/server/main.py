@@ -3,7 +3,6 @@ Overcooked Agent Server
 WebSocketでゲームと通信し、エージェントのアクションを返す
 """
 
-import asyncio
 import json
 import os
 import traceback
@@ -13,15 +12,16 @@ from datetime import datetime, timezone, timedelta
 JST = timezone(timedelta(hours=9))
 from pathlib import Path
 from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
-from fastapi.responses import PlainTextResponse, RedirectResponse
+from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.base import BaseHTTPMiddleware
-import httpx
 import uvicorn
 
-from agent_ai import get_agent_action, agent_ai
-from observer_ai import init_observer, get_observer_advice, set_observer_accuracy, set_observer_error_rate, set_observer_language, reset_observer_condition
+import db
+from agent_ai import get_agent_action
+from observer_ai import get_observer_advice
+from sessions import get_session, session_count
 
 app = FastAPI(title="Overcooked Agent Server")
 
@@ -35,8 +35,6 @@ ANSWER_DIR = PROJECT_ROOT / "questionnaire" / "answer"
 # Salience Check（study2/SalienceCheck）。このサーバーが /salience-check/ で配信する
 SALIENCE_CHECK_DIR = PROJECT_ROOT.parent / "SalienceCheck"
 SALIENCE_CHECK_ANSWER_DIR = SALIENCE_CHECK_DIR / "answer"
-SUPABASE_URL = os.environ.get("SUPABASE_URL", "")
-SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "")
 
 # 静的ファイルのキャッシュ無効化
 class NoCacheMiddleware(BaseHTTPMiddleware):
@@ -58,9 +56,21 @@ app.add_middleware(
 )
 
 
+def _safe_name_part(val) -> str:
+    """ファイル名に使う値から、英数字・-・_ 以外を取り除く（パスの書き換えを防ぐ）"""
+    text = "".join(c for c in str(val) if c.isascii() and (c.isalnum() or c in "-_"))
+    return text[:32] or "x"
+
+
 def load_config():
     with open(CONFIG_PATH, encoding="utf-8") as f:
         return json.load(f)
+
+
+@app.get("/healthz")
+async def healthz():
+    """死活確認（Render のヘルスチェック用）"""
+    return {"status": "ok", "sessions": session_count(), "db": db.is_enabled()}
 
 
 @app.get("/config")
@@ -77,7 +87,11 @@ async def get_conditions():
 
 @app.post("/condition")
 async def set_condition(data: dict):
-    """条件番号を受け取り、config.json を更新して personality を再読み込み"""
+    """条件番号を受け取り、そのセッション（参加者）の Task AI・ガイドAI に反映する。
+
+    body: {"condition": 条件ID, "session": セッションID}
+    config.json は全参加者で共有しているので書き換えない。
+    """
     cond_id = data.get("condition")
     if cond_id is None:
         return {"status": "error", "message": "condition is required"}
@@ -94,40 +108,12 @@ async def set_condition(data: dict):
     if target is None:
         return {"status": "error", "message": f"condition {cond_id} not found"}
 
-    # config.json の personality セクションを上書き
-    config = load_config()
-    for key, val in target["personality"].items():
-        if key in config["personality"]:
-            config["personality"][key]["value"] = val
-        else:
-            config["personality"][key] = {"value": val}
+    session = get_session(data.get("session"))
+    config = session.apply_condition(target)
 
-    # observer_accuracy を更新
-    obs_acc = target.get("observer_accuracy", "high")
-    config["observer_accuracy"] = obs_acc
-
-    with open(CONFIG_PATH, "w", encoding="utf-8") as f:
-        json.dump(config, f, ensure_ascii=False, indent=4)
-
-    # AgentAI の personality を再読み込み
-    agent_ai.reload_personality()
-
-    # Observer AI の正確性モードを切替（ベースライン条件ではスキップ）
-    if obs_acc != "none":
-        set_observer_accuracy(obs_acc)
-
-    # Observer AI の間違い率を反映
-    error_rate = config.get("observer_error_rate", 0.4)
-    set_observer_error_rate(error_rate)
-
-    # Observer AI の条件タイマーリセット（弱AI遷移遅延用）
-    reset_observer_condition()
-
-    # Observer AI の言語設定を反映
-    language = config.get("language", "japanese")
-    set_observer_language(language)
-
-    print(f"[Server] 条件 {cond_id} ({target['label']}) に切替 (observer_accuracy={obs_acc}, error_rate={error_rate})")
+    print(f"[Server] session={session.session_id} 条件 {cond_id} ({target['label']}) に切替 "
+          f"(observer_accuracy={config['observer_accuracy']}, "
+          f"error_rate={config.get('observer_error_rate', 0.4)})")
     return {"status": "ok", "condition": cond_id, "label": target["label"]}
 
 
@@ -196,9 +182,10 @@ async def save_questionnaire(data: dict):
     cond = data.get("condition")
     trial = data.get("trial")  # クライアント側で既に1始まり
     if pid is not None and cond is not None and trial is not None:
-        file_name = f"ans_p{pid}_c{cond}_t{trial}_{timestamp}.json"
+        file_name = (f"ans_p{_safe_name_part(pid)}_c{_safe_name_part(cond)}"
+                     f"_t{_safe_name_part(trial)}_{timestamp}.json")
     elif pid is not None:
-        file_name = f"ans_p{pid}_{timestamp}.json"
+        file_name = f"ans_p{_safe_name_part(pid)}_{timestamp}.json"
     else:
         file_name = f"ans_{timestamp}.json"
 
@@ -212,150 +199,52 @@ async def save_questionnaire(data: dict):
         json.dump(data, f, ensure_ascii=False, indent=2)
     print(f"アンケート回答を保存: {file_path}")
 
-    # Supabase へ送信（URL・KEY 設定時のみ）
-    db_status = "skipped"
-    if SUPABASE_URL and SUPABASE_KEY:
-        try:
-            # 回答は全てint型に変換
-            def to_int(val):
-                try:
-                    return int(val) if val is not None else None
-                except (ValueError, TypeError):
-                    return val
+    # Supabase へ送信（URL・キー設定時のみ）
+    if not db.is_enabled():
+        return {"status": "ok", "file": file_name, "db": "skipped"}
 
-            ordered_data = {}
-            if "id" in data:
-                ordered_data["participant_id"] = to_int(data["id"])
-            if "score" in data:
-                ordered_data["score"] = to_int(data["score"])
-            if "trial" in data:
-                ordered_data["trial"] = to_int(data["trial"])
-            if "condition" in data:
-                ordered_data["condition"] = to_int(data["condition"])
-            # cpu_q1〜q12 を順番に追加（int変換）
-            for i in range(1, 13):
-                key = f"cpu_q{i}"
-                if key in data:
-                    ordered_data[key] = to_int(data[key])
-            # obs_q1〜q12 を順番に追加（int変換）
-            for i in range(1, 13):
-                key = f"obs_q{i}"
-                if key in data:
-                    ordered_data[key] = to_int(data[key])
-            # pens_* を追加（int変換）
-            for key, value in data.items():
-                if key not in ordered_data and key.startswith("pens_"):
-                    ordered_data[key] = to_int(value)
-            # その他のメタデータ
-            if "has_observer" in data:
-                ordered_data["has_observer"] = bool(data["has_observer"])
-            if "total_trials" in data:
-                ordered_data["total_trials"] = to_int(data["total_trials"])
-            if "timestamp" in data:
-                ordered_data["created_at"] = data["timestamp"]
-
-            # クライアントから指定されたテーブル名があればそれを使用（2回目以降）
-            # なければ新規作成（1回目）
-            existing_table = data.get("table_name")
-            if existing_table:
-                # 既存テーブルに追加
-                table_name = existing_table
-                print(f"既存テーブルに追加: {table_name}")
-                async with httpx.AsyncClient() as client:
-                    resp = await client.post(
-                        f"{SUPABASE_URL}/rest/v1/{table_name}",
-                        headers={
-                            "apikey": SUPABASE_KEY,
-                            "Authorization": f"Bearer {SUPABASE_KEY}",
-                            "Content-Type": "application/json",
-                            "Prefer": "return=minimal",
-                        },
-                        json=ordered_data,
-                        timeout=15.0,
-                    )
-                    print(f"挿入結果: {resp.status_code} - {resp.text}")
-            else:
-                # 新規テーブル作成（1回目）
-                datetime_str = datetime.now(JST).strftime("%Y%m%d_%H%M%S")
-                # Study 1 のテーブルと混ざらないよう s2_ を付ける
-                table_name = (
-                    f"s2_{datetime_str}_id_{pid}" if pid is not None else f"s2_{datetime_str}_anonymous"
-                )
-
-                async with httpx.AsyncClient() as client:
-                    # 1. RPC を呼び出してテーブルを作成
-                    print(f"テーブル作成試行: {table_name}")
-                    rpc_resp = await client.post(
-                        f"{SUPABASE_URL}/rest/v1/rpc/create_experiment_table",
-                        headers={
-                            "apikey": SUPABASE_KEY,
-                            "Authorization": f"Bearer {SUPABASE_KEY}",
-                            "Content-Type": "application/json",
-                        },
-                        json={"table_name": table_name},
-                        timeout=15.0,
-                    )
-                    print(f"RPC結果: {rpc_resp.status_code} - {rpc_resp.text}")
-
-                    # スキーマキャッシュのリロードを待機 + リトライ
-                    insert_headers = {
-                        "apikey": SUPABASE_KEY,
-                        "Authorization": f"Bearer {SUPABASE_KEY}",
-                        "Content-Type": "application/json",
-                        "Prefer": "return=minimal",
-                    }
-                    resp = None
-                    for attempt in range(5):
-                        await asyncio.sleep(2.0)
-                        print(f"データ挿入 (試行{attempt + 1}/5): {table_name}")
-                        resp = await client.post(
-                            f"{SUPABASE_URL}/rest/v1/{table_name}",
-                            headers=insert_headers,
-                            json=ordered_data,
-                            timeout=15.0,
-                        )
-                        if resp.status_code != 404:
-                            break
-                        print(f"スキーマキャッシュ未反映、リトライ...")
-                    print(f"挿入結果: {resp.status_code} - {resp.text}")
-
-            print(f"Supabase 送信 ({table_name}): {resp.status_code}")
-            db_status = (
-                "ok" if resp.status_code in (200, 201) else f"error({resp.status_code})"
-            )
-        except Exception as e:
-            print(f"Supabase 送信エラー: {e}")
-            db_status = "error"
-            table_name = None
-
-        return {"status": "ok", "file": str(file_path), "db": db_status, "table_name": table_name}
-
-    return {"status": "ok", "file": str(file_path), "db": db_status}
+    error = await db.insert(db.ANSWERS_TABLE, db.answer_row(data))
+    if error:
+        # オンラインではサーバーのディスクが消えるので、DB に入らなければ失敗として返し、
+        # 参加者にもう一度送ってもらう
+        print(f"[Supabase] 送信エラー ({db.ANSWERS_TABLE}): {error}")
+        return JSONResponse(status_code=502, content={"status": "error", "db": "error"})
+    print(f"[Supabase] 保存しました ({db.ANSWERS_TABLE}): participant={pid} trial={trial}")
+    return {"status": "ok", "file": file_name, "db": "ok"}
 
 
 @app.post("/salience-check/answer")
 async def save_salience_check_answer(data: dict):
     """Salience Check の 1 試行分（スコア・アドバイスの記録・回答）を JSON で保存する。
 
-    本実験のデータと混ざらないよう、Supabase には送らず SalienceCheck/answer/ にだけ保存する。
+    SalienceCheck/answer/ に JSON で保存し、Supabase の設定があれば
+    本実験とは別のテーブル（s2_salience_check）にも入れる。
     """
     SALIENCE_CHECK_ANSWER_DIR.mkdir(parents=True, exist_ok=True)
     timestamp = datetime.now(JST).strftime("%Y%m%d_%H%M%S")
-    pid = data.get("participant_id", "x")
-    trial = data.get("trial", "x")
-    salience = data.get("salience", "x")
+    pid = _safe_name_part(data.get("participant_id", "x"))
+    trial = _safe_name_part(data.get("trial", "x"))
+    salience = _safe_name_part(data.get("salience", "x"))
     data["saved_at"] = datetime.now(JST).isoformat()
     file_path = SALIENCE_CHECK_ANSWER_DIR / f"sc_p{pid}_t{trial}_{salience}_{timestamp}.json"
     with open(file_path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
     print(f"Salience Check の回答を保存: {file_path}")
-    return {"status": "ok", "file": file_path.name}
+
+    if not db.is_enabled():
+        return {"status": "ok", "file": file_path.name, "db": "skipped"}
+    error = await db.insert(db.SALIENCE_CHECK_TABLE, db.salience_check_row(data))
+    if error:
+        print(f"[Supabase] 送信エラー ({db.SALIENCE_CHECK_TABLE}): {error}")
+        return JSONResponse(status_code=502, content={"status": "error", "db": "error"})
+    return {"status": "ok", "file": file_path.name, "db": "ok"}
 
 
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
     await websocket.accept()
-    print("Client connected")
+    session = get_session(websocket.query_params.get("session"))
+    print(f"Client connected (session={session.session_id})")
 
     try:
         while True:
@@ -365,7 +254,8 @@ async def websocket_endpoint(websocket: WebSocket):
 
             # エージェントのアクションを計算
             try:
-                action = get_agent_action(game_state)
+                session.touch()
+                action = get_agent_action(session.agent, game_state)
             except Exception as e:
                 print(f"[AgentAI] Error: {e}")
                 traceback.print_exc()
@@ -381,17 +271,11 @@ async def websocket_endpoint(websocket: WebSocket):
         traceback.print_exc()
 
 
-# Observer AI 初期化（agent_ai インスタンスを参照）
-init_observer(agent_ai)
-_startup_config = load_config()
-set_observer_error_rate(_startup_config.get("observer_error_rate", 0.4))
-set_observer_language(_startup_config.get("language", "japanese"))
-
-
 @app.websocket("/ws/observer")
 async def observer_websocket_endpoint(websocket: WebSocket):
     await websocket.accept()
-    print("Observer client connected")
+    session = get_session(websocket.query_params.get("session"))
+    print(f"Observer client connected (session={session.session_id})")
 
     try:
         while True:
@@ -399,7 +283,8 @@ async def observer_websocket_endpoint(websocket: WebSocket):
             game_state = json.loads(data)
 
             try:
-                advice = get_observer_advice(game_state)
+                session.touch()
+                advice = get_observer_advice(session.observer, game_state)
             except Exception as e:
                 print(f"[ObserverAI] Error: {e}")
                 traceback.print_exc()
@@ -425,4 +310,6 @@ app.mount("/", StaticFiles(directory=str(PROJECT_ROOT), html=True), name="static
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8765))
     print(f"Starting Overcooked Agent Server on http://0.0.0.0:{port}")
-    uvicorn.run("main:app", host="0.0.0.0", port=port, reload=True)
+    # Render（本番）では自動リロードを切る。ローカルでは保存したら再起動する
+    reload = not os.environ.get("RENDER")
+    uvicorn.run("main:app", host="0.0.0.0", port=port, reload=reload)

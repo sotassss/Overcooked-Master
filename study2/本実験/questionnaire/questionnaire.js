@@ -365,6 +365,7 @@ if (isThreeStep) {
         if (expTotal) responses.total_trials = parseInt(expTotal);
         responses.has_observer = hasObserver;
         responses.timestamp = new Date().toISOString();
+        if (typeof SESSION_ID !== 'undefined') responses.session_id = SESSION_ID;
 
         // 同一セッション（同じ実験）の全試行を同じテーブルにまとめる
         const storageKey = `experiment_table_pid_${expPid}`;
@@ -402,7 +403,7 @@ if (isThreeStep) {
             showPostSubmit();
         }).catch(err => {
             console.error('回答送信エラー:', err);
-            alert('サーバーに接続できません。サーバーが起動しているか確認してください。');
+            alert('回答を保存できませんでした。通信状態を確認して、もう一度「回答を送信する」を押してください。');
             // 送信ボタンを再有効化
             isSubmitting = false;
             if (submitBtn) {
