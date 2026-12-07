@@ -27,5 +27,20 @@ python main.py
 
 `answer/sc_p{参加者ID}_t{試行}_{high|low}_{日時}.json` に 1 試行 1 ファイルで保存する。
 Supabase の設定があれば、本実験とは別のテーブル `s2_salience_check` にも入れる（[../本実験/DEPLOY.md](../本実験/DEPLOY.md)）。
-オンラインでは `https://<Render の URL>/salience-check/` を参加者に渡す。
 中身: 条件・順番・スコア・アドバイスが出た時刻と文（`advice_events`）・画面サイズ。
+
+## オンライン実験で参加者に渡すリンク
+
+参加者には次のリンクを渡す（Render の `overcooked-study2`）。
+
+**https://overcooked-study2.onrender.com/salience-check/**
+
+| 用途 | URL |
+| --- | --- |
+| 参加者に渡す（SalienceCheck） | https://overcooked-study2.onrender.com/salience-check/ |
+| 本実験（参考） | https://overcooked-study2.onrender.com/ |
+| 動作確認（`"db": true` なら保存できる） | https://overcooked-study2.onrender.com/healthz |
+
+- 参加者 ID は参加者ごとに重ならない番号を渡す。奇数か偶数かで条件の順番が決まる。
+- Render の無料プランは 15 分アクセスがないと止まり、次に開いたとき起動まで 1 分ほどかかる。募集の直前に一度開いておく。
+- 公開の手順は [../本実験/DEPLOY.md](../本実験/DEPLOY.md)。
