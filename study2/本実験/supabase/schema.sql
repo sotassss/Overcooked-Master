@@ -100,5 +100,15 @@ select
     ] as pens                                              -- PENS の回答（pens_*）
 from public.s2_answers a;
 
--- ビューも公開キーからは読めないようにする（API から見えるスキーマに置くため）
-revoke all on public.s2_answers_flat from anon, authenticated;
+-- ============================================================
+-- 権限
+-- ============================================================
+-- サーバー（secret / service_role キー）には書き込みと読み出しを許す。
+-- プロジェクト作成時の「Grant API access to new tables automatically」がオフでも動くよう、明示的に付ける
+grant usage on schema public to service_role;
+grant select, insert on public.s2_answers, public.s2_salience_check to service_role;
+grant select on public.s2_answers_flat to service_role;
+
+-- 公開キー（anon / authenticated）からは、テーブルもビューも触れないようにする
+revoke all on public.s2_answers, public.s2_salience_check, public.s2_answers_flat
+    from anon, authenticated;
