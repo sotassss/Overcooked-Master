@@ -76,6 +76,11 @@ class Personality:
     ll_boltzmann_rational: bool = False   # 低レベル（移動・タイル選択）にボルツマン適用
     hl_temp: float = 1.0                  # 高レベル温度（低い=合理的, 高い=ランダム）
     ll_temp: float = 1.0                  # 低レベル温度（高い=効率的, 低い=非効率）
+    # 人間らしい迷い・無駄（既定値は従来の挙動）
+    hesitation_min: float = 0.2           # タスク切替時の迷いの長さ（秒）の下限
+    hesitation_max: float = 0.8           # 同 上限
+    false_start_rate: float = 0.0         # タスク切替時に、別の場所へ 1〜2 歩向かってから引き返す確率
+    waste_rate: float = 0.0               # もう足りている食材を、余分に取ってきて切る確率（判断ごと）
 
 
 # ====== 設定読み込み ======
@@ -120,6 +125,10 @@ def build_personality(config: Dict[str, Any]) -> Personality:
         ll_boltzmann_rational=pick_bool("ll_boltzmann_rational", False),
         hl_temp=pick("hl_temp", 1.0),
         ll_temp=pick("ll_temp", 1.0),
+        hesitation_min=pick("hesitation_min", 0.2),
+        hesitation_max=pick("hesitation_max", 0.8),
+        false_start_rate=pick("false_start_rate", 0.0),
+        waste_rate=pick("waste_rate", 0.0),
     )
 
 

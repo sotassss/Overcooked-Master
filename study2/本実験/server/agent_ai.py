@@ -61,6 +61,10 @@ class AgentAI:
         self._need_discard_partial_cut = False
         self._discard_partial_counter = 0
 
+        # 行きかけて引き返す: [間違った目的地, 残り歩数]
+        self._false_start: Optional[List[Any]] = None
+        self._false_start_pending = False
+
     def reload_personality(self, config: Optional[Dict[str, Any]] = None):
         """personality を更新する（サーバー再起動不要）。
 
@@ -133,6 +137,10 @@ class AgentAI:
 
         if self._stuck_counter > 15:
             self._stuck_counter = 0
+
+        # ---- 行きかけて引き返している途中 ----
+        if self._false_start is not None:
+            return self._false_start_step(state, now)
 
         # ---- デッドロック: 人間に道を譲る ----
         ax, ay = state.agent_pos
@@ -295,9 +303,13 @@ class AgentAI:
             self._consecutive_same_task = 0
             if random.random() < p.hesitation_rate:
                 self._hesitating = True
-                self._hesitate_until = now + random.uniform(0.2, 0.8)
+                self._hesitate_until = now + random.uniform(
+                    p.hesitation_min, p.hesitation_max)
                 self._prev_task_type = task_type
                 return {"action": "wait"}
+            # 行きかけて引き返す: 別の場所へ 1〜2 歩向かってから気づく
+            if random.random() < p.false_start_rate:
+                self._false_start_pending = True
         else:
             self._consecutive_same_task += 1
 
@@ -336,6 +348,7 @@ class AgentAI:
 
         # 隣接ならインタラクト（relay_wait は待機のみ）
         if is_adjacent(ax, ay, tx, ty):
+            self._false_start_pending = False  # すぐ目の前なら引き返しようがない
             if task_type == "relay_wait":
                 return {"action": "wait"}
 
@@ -368,9 +381,33 @@ class AgentAI:
             return {"action": "interact",
                     "direction": {"x": dx, "y": dy}}
 
+        # 行きかけて引き返す（タスク切替時に決めたもの）
+        if self._false_start_pending:
+            self._false_start_pending = False
+            wrong = self.executor.pick_wrong_target(
+                state, target_pos, reachable)
+            if wrong is not None:
+                self._false_start = [wrong, random.randint(1, 2)]
+                return self._false_start_step(state, now)
+
         # 隣接していなければ移動
         return self.executor.move_toward(
             state, target_pos, is_urgent)
+
+    def _false_start_step(self, state: GameState, now: float) -> Dict[str, Any]:
+        """間違った場所へ 1 歩進む。歩数を使い切ったら、気づいて少し止まる"""
+        wrong, steps = self._false_start
+        ax, ay = state.agent_pos
+        if steps > 0 and not is_adjacent(ax, ay, wrong[0], wrong[1]):
+            self._false_start[1] -= 1
+            act = self.executor.move_toward(state, wrong, False)
+            if act.get("action") == "move":
+                return act
+        # 気づく
+        self._false_start = None
+        self._hesitating = True
+        self._hesitate_until = now + random.uniform(0.3, 0.7)
+        return {"action": "wait"}
 
 
 def get_agent_action(agent: AgentAI,

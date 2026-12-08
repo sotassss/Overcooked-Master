@@ -12,14 +12,18 @@
                 "hl_temp": 3,
                 "ll_temp": 3,
                 "accuracy": 0.92,
-                "hesitation_rate": 0.05,
+                "hesitation_rate": 0.25,
                 "think_time_base": 0.3,
                 "think_time_variance": 0.3,
                 "optimal_rate": 0.85,
                 "detour_rate": 0.05,
                 "side_preference": 0.5,
                 "urgency_threshold": 12,
-                "panic_error_bonus": 0.15
+                "panic_error_bonus": 0.15,
+                "hesitation_min": 0.8,
+                "hesitation_max": 2.0,
+                "false_start_rate": 0.25,
+                "waste_rate": 0.1
             }
         },
         {
@@ -34,14 +38,18 @@
                 "hl_temp": 3,
                 "ll_temp": 3,
                 "accuracy": 0.92,
-                "hesitation_rate": 0.05,
+                "hesitation_rate": 0.25,
                 "think_time_base": 0.3,
                 "think_time_variance": 0.3,
                 "optimal_rate": 0.85,
                 "detour_rate": 0.05,
                 "side_preference": 0.5,
                 "urgency_threshold": 12,
-                "panic_error_bonus": 0.15
+                "panic_error_bonus": 0.15,
+                "hesitation_min": 0.8,
+                "hesitation_max": 2.0,
+                "false_start_rate": 0.25,
+                "waste_rate": 0.1
             }
         },
         {
@@ -121,14 +129,18 @@
                 "hl_temp": 3,
                 "ll_temp": 3,
                 "accuracy": 0.92,
-                "hesitation_rate": 0.05,
+                "hesitation_rate": 0.25,
                 "think_time_base": 0.3,
                 "think_time_variance": 0.3,
                 "optimal_rate": 0.85,
                 "detour_rate": 0.05,
                 "side_preference": 0.5,
                 "urgency_threshold": 12,
-                "panic_error_bonus": 0.15
+                "panic_error_bonus": 0.15,
+                "hesitation_min": 0.8,
+                "hesitation_max": 2.0,
+                "false_start_rate": 0.25,
+                "waste_rate": 0.1
             }
         },
         {
@@ -165,14 +177,18 @@
                 "hl_temp": 3,
                 "ll_temp": 3,
                 "accuracy": 0.92,
-                "hesitation_rate": 0.05,
+                "hesitation_rate": 0.25,
                 "think_time_base": 0.3,
                 "think_time_variance": 0.3,
                 "optimal_rate": 0.85,
                 "detour_rate": 0.05,
                 "side_preference": 0.5,
                 "urgency_threshold": 12,
-                "panic_error_bonus": 0.15
+                "panic_error_bonus": 0.15,
+                "hesitation_min": 0.8,
+                "hesitation_max": 2.0,
+                "false_start_rate": 0.25,
+                "waste_rate": 0.1
             }
         }
     ]

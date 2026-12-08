@@ -285,6 +285,41 @@ class ActionExecutor:
         dy = next_pos[1] - ay
         return {"action": "move", "direction": {"x": dx, "y": dy}}
 
+    def pick_wrong_target(
+        self,
+        state: GameState,
+        target_pos: Tuple[int, int],
+        reachable: Set,
+    ) -> Optional[Tuple[int, int]]:
+        """行きかけて引き返すときの「間違った行き先」を選ぶ。
+
+        食材箱・皿置き場・包丁台・ゴミ箱のうち本来の目的地とは別のもので、
+        最初の 1 歩が本来の目的地への 1 歩と違う方向になるもの（向かい始めて
+        すぐ違うと分かる動き）。なければ None。
+        """
+        kinds = (Tile.TOMATO_CRATE, Tile.LETTUCE_CRATE, Tile.PLATE_STACK,
+                 Tile.CUTTING_BOARD, Tile.TRASH)
+
+        def first_step(goal):
+            for adj in self._find_all_adjacent_floors(state, goal[0], goal[1]):
+                path = self._a_star_deterministic(state, state.agent_pos, adj)
+                if path and len(path) >= 2:
+                    return path[1]
+            return None
+
+        right = first_step(target_pos)
+        options = []
+        for y, row in enumerate(state.map):
+            for x, tile in enumerate(row):
+                if tile not in kinds or (x, y) == tuple(target_pos):
+                    continue
+                if not is_station_reachable(state, (x, y), reachable):
+                    continue
+                step = first_step((x, y))
+                if step is not None and step != right:
+                    options.append((x, y))
+        return random.choice(options) if options else None
+
     def yield_to_human(self, state: GameState) -> Optional[Dict[str, Any]]:
         """人間に道を譲る"""
         ax, ay = state.agent_pos

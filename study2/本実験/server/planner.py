@@ -58,6 +58,9 @@ class TaskPlanner:
         has_cut_tomato = any(item == Item.TOMATO_CUT for _, item in cut_items)
         has_cut_lettuce = any(item == Item.LETTUCE_CUT for _, item in cut_items)
 
+        # 人間がいま作っているサラダに足りないカット済み食材（アシストの対象）
+        human_need = self._human_needs(state, reachable)
+
         # ---- 包丁台クリアフラグ: 高優先度タスク注入 ----
         if need_clear_board:
             if holding is None:
@@ -208,9 +211,19 @@ class TaskPlanner:
             if incomplete:
                 candidates.append((86, "pickup_salad", incomplete))
 
-            # 両方揃っていれば皿を取る
+            # 両方揃っていれば皿を取る。
+            # ただし自分で提供できない（提供口が人間側だけ）なら、盛り付けは人間に任せ、
+            # カット済み食材を受け渡し台へ運ぶ（下ごしらえ役。完成品まで作ると
+            # 人間が運ぶだけになる）。
             if has_cut_tomato and has_cut_lettuce:
-                candidates.append((85, "get_plate", None))
+                local_cut = [(pos, item) for pos, item in cut_items
+                             if not self._is_relay_position(state, pos, reachable)]
+                if (not can_serve and local_cut
+                        and self._find_relay_counter(state, reachable)):
+                    candidates.append((75, "pickup_for_relay", local_cut[0][0]))
+                    candidates.append((55, "get_plate", None))
+                else:
+                    candidates.append((85, "get_plate", None))
 
             # リレー上の相手アイテムを拾う
             relay_pickup = self._find_relay_item_from_other(
@@ -222,27 +235,37 @@ class TaskPlanner:
                 relay_prio = 85 if empty_relay is None else 55
                 candidates.append((relay_prio, "pickup_relay", relay_pickup))
 
+            # ---- アシスト: 人間に足りないカット済み食材を渡す ----
+            # 自分の側にあれば拾って受け渡し台へ（自分のサラダより人間を優先）
+            assist_pickup = None
+            for need in sorted(human_need):
+                pos = self._find_agent_side_cut(state, reachable, need)
+                if pos:
+                    assist_pickup = pos
+                    candidates.append((92, "pickup_for_relay", pos))
+                    break
+
+            # 人間が受け渡し台に置いた生材料（切ってほしい）を拾う
+            raw_from_human = self._find_raw_on_relay(state, reachable)
+            if raw_from_human:
+                candidates.append((78, "pickup_relay", raw_from_human))
+
             # 未切り材料をカット（必要な材料を優先）
             uncut = self._find_uncut_items(state, reachable)
             if uncut:
                 needed_uncut = self._filter_needed_uncut(
                     state, uncut, has_cut_t_local, has_cut_l_local
                 )
-                if needed_uncut:
-                    # まだカット済みがない材料 → 切る
-                    board = self._pick_board(state, needed_uncut, deterministic)
-                    candidates.append((70, "cut", board))
-                else:
-                    # 包丁台の生材料は全て不要（既にカット済みあり）
-                    # 別の材料が必要なら、不要な方を回収して空ける
-                    if not has_cut_t_local or not has_cut_l_local:
-                        candidates.append(
-                            (70, "pickup_raw_from_board", uncut[0])
-                        )
-                    else:
-                        # 両方カット済み → とりあえず切る
-                        board = self._pick_board(state, uncut, deterministic)
-                        candidates.append((70, "cut", board))
+                # 包丁台に生材料があるときは、人間と同じく置いたらすぐ切る。
+                # ボルツマン選択にかけると「置いた直後に別タスクを選ぶ →
+                # 放置検出（agent_ai の _need_discard_partial_cut）で盤から取り上げて
+                # カウンターに置く → 拾い直して盤に戻す」の往復が約 3 割で起きていた。
+                # 人間に渡す物があっても、切るのは 1.2 秒で終わるので先に切り終える。
+                # 不要な材料（もうカット済みがある）でも、盤から下ろさずにそのまま切る
+                # （下ろすと上の往復の入口になる。余分に切るのは人間にもある無駄）。
+                board = self._pick_board(
+                    state, needed_uncut or uncut, deterministic)
+                return ("cut", board)
 
             # 包丁台の状態チェック
             empty_board = self._find_empty_cutting_board(state, reachable)
@@ -272,6 +295,30 @@ class TaskPlanner:
                         candidates.append((67, "pickup_from_counter", ctr_l))
                     elif can_l:
                         candidates.append((65, "get_ingredient", Tile.LETTUCE_CRATE))
+
+            # 無駄: もう足りている食材を、たまに余分に取ってきて切る
+            p = self.personality
+            if empty_board and p.waste_rate > 0 and random.random() < p.waste_rate:
+                extra = []
+                if (has_cut_t_local or human_covers_t) and can_t:
+                    extra.append(Tile.TOMATO_CRATE)
+                if (has_cut_l_local or human_covers_l) and can_l:
+                    extra.append(Tile.LETTUCE_CRATE)
+                if extra:
+                    candidates.append((70, "get_ingredient", random.choice(extra)))
+
+            # アシスト: 人間に足りない食材が自分の側にもない → 優先して用意する
+            if empty_board and assist_pickup is None:
+                for need in sorted(human_need):
+                    raw = Item.TOMATO if need == Item.TOMATO_CUT else Item.LETTUCE
+                    crate = (Tile.TOMATO_CRATE if need == Item.TOMATO_CUT
+                             else Tile.LETTUCE_CRATE)
+                    ctr = self._find_raw_on_counter(state, reachable, raw)
+                    if ctr:
+                        candidates.append((80, "pickup_from_counter", ctr))
+                    elif can_reach_tile_type(state, crate, reachable):
+                        candidates.append((80, "get_ingredient", crate))
+                    break
 
             # フォールバック: 人間が両方カバー中でも材料を取りに行く
             if not candidates and holding is None:
@@ -347,7 +394,16 @@ class TaskPlanner:
                     state, reachable, holding)
                 if not has_incomplete:
                     prio = 65 if self_produced else 75
+                    # 自分で提供できないなら、皿に盛るのは人間に任せる
+                    if not can_reach_tile_type(state, Tile.SERVING, reachable):
+                        prio = 50
                     candidates.append((prio, "merge_plate_stack", None))
+
+            # アシスト: 人間のサラダに足りない食材なら、人間に近い受け渡し台へ
+            if holding in human_need:
+                relay_h = self._find_relay_counter_near_human(state, reachable)
+                if relay_h:
+                    candidates.append((92, "relay", relay_h))
 
             # リレーゾーン優先（人間がいつでも取れるように）
             relay = self._find_relay_counter(state, reachable)
@@ -803,6 +859,139 @@ class TaskPlanner:
         return False
 
     # ====== 協調 ======
+
+    @staticmethod
+    def _floors_from(state: GameState, start: Tuple[int, int],
+                     exclude: Optional[Tuple[int, int]] = None) -> Set:
+        """start から歩いて行ける床タイル（exclude は通れないものとする）"""
+        seen = {start}
+        queue = [start]
+        while queue:
+            x, y = queue.pop(0)
+            for dx, dy in [(0, -1), (0, 1), (-1, 0), (1, 0)]:
+                nx, ny = x + dx, y + dy
+                if ((nx, ny) not in seen
+                        and 0 <= nx < state.width and 0 <= ny < state.height
+                        and state.map[ny][nx] == Tile.FLOOR
+                        and (nx, ny) != exclude):
+                    seen.add((nx, ny))
+                    queue.append((nx, ny))
+        return seen
+
+    def _human_needs(self, state: GameState, reachable: Set) -> Set[str]:
+        """人間がいま作っているサラダに足りず、人間の手の届く所にもない
+        カット済み食材（TOMATO_CUT / LETTUCE_CUT）の集合。
+
+        人間の持ち物と、人間の手の届く台の上（皿・サラダ・まな板の食材）から
+        「作業中のサラダ」を推定する。作業していなければ空集合。
+        """
+        both = {Item.TOMATO_CUT, Item.LETTUCE_CUT}
+        other = {Item.TOMATO: Item.LETTUCE_CUT, Item.TOMATO_CUT: Item.LETTUCE_CUT,
+                 Item.LETTUCE: Item.TOMATO_CUT, Item.LETTUCE_CUT: Item.TOMATO_CUT}
+        own = {Item.TOMATO: Item.TOMATO_CUT, Item.LETTUCE: Item.LETTUCE_CUT}
+        human_reach = self._floors_from(state, state.human_pos, state.agent_pos)
+
+        needs: Set[str] = set()
+        making: Set[str] = set()   # 人間が自分で用意している（生を持つ・切っている）
+        available: Set[str] = set()  # 人間がすぐ使えるカット済み
+
+        h = state.human_holding
+        if h == Item.SALAD:
+            needs |= both - set(state.human_salad_contents or [])
+        elif h == Item.PLATE:
+            needs |= both
+        elif h in other:
+            needs.add(other[h])
+            if h in own:
+                making.add(own[h])
+            else:
+                available.add(h)
+
+        for key, item in state.station_items.items():
+            if not item:
+                continue
+            x, y = map(int, key.split(","))
+            if not (0 <= y < state.height and 0 <= x < state.width):
+                continue
+            if not is_station_reachable(state, (x, y), human_reach):
+                continue
+            # 受け渡し台の上は「人間が使える物」としてだけ数える
+            # （AI が置いた完成前の物を人間の作業と取り違えないため）
+            on_relay = is_station_reachable(state, (x, y), reachable)
+            if item in (Item.TOMATO_CUT, Item.LETTUCE_CUT):
+                available.add(item)
+                if not on_relay:
+                    needs.add(other[item])
+            elif on_relay:
+                continue
+            elif item == Item.SALAD:
+                contents = state.station_salad_contents.get(key) or []
+                needs |= both - set(contents)
+            elif item == Item.PLATE:
+                needs |= both
+            elif item in own and state.map[y][x] == Tile.CUTTING_BOARD:
+                needs.add(other[item])
+                making.add(own[item])
+
+        return needs - available - making
+
+    def _find_agent_side_cut(
+        self, state: GameState, reachable: Set, item: str
+    ) -> Optional[Tuple[int, int]]:
+        """自分の側（受け渡し台以外）にある指定のカット済み食材の位置"""
+        ax, ay = state.agent_pos
+        best = None
+        for key, it in state.station_items.items():
+            if it != item:
+                continue
+            x, y = map(int, key.split(","))
+            if not is_station_reachable(state, (x, y), reachable):
+                continue
+            if self._is_relay_position(state, (x, y), reachable):
+                continue
+            d = abs(x - ax) + abs(y - ay)
+            if best is None or d < best[0]:
+                best = (d, (x, y))
+        return best[1] if best else None
+
+    def _find_raw_on_relay(
+        self, state: GameState, reachable: Set
+    ) -> Optional[Tuple[int, int]]:
+        """受け渡し台に置かれた生材料（人間が切ってほしくて置いたもの）"""
+        ax, ay = state.agent_pos
+        best = None
+        for key, it in state.station_items.items():
+            if it not in (Item.TOMATO, Item.LETTUCE):
+                continue
+            x, y = map(int, key.split(","))
+            if not (0 <= y < state.height and 0 <= x < state.width):
+                continue
+            if state.map[y][x] != Tile.WALL:
+                continue
+            if not self._is_relay_position(state, (x, y), reachable):
+                continue
+            d = abs(x - ax) + abs(y - ay)
+            if best is None or d < best[0]:
+                best = (d, (x, y))
+        return best[1] if best else None
+
+    def _find_relay_counter_near_human(
+        self, state: GameState, reachable: Set
+    ) -> Optional[Tuple[int, int]]:
+        """空いている受け渡し台のうち、人間に近いもの（自分からの距離も少し考える）"""
+        hx, hy = state.human_pos
+        ax, ay = state.agent_pos
+        best = None
+        for y, row in enumerate(state.map):
+            for x, tile in enumerate(row):
+                if tile != Tile.WALL or state.station_items.get(f"{x},{y}"):
+                    continue
+                if not self._is_relay_position(state, (x, y), reachable):
+                    continue
+                score = (abs(x - hx) + abs(y - hy)) + 0.5 * (abs(x - ax) + abs(y - ay))
+                if best is None or score < best[0]:
+                    best = (score, (x, y))
+        return best[1] if best else None
 
     def _human_covers_ingredient(self, state: GameState, kind: str) -> bool:
         h = state.human_holding
