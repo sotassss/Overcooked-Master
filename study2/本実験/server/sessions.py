@@ -61,8 +61,9 @@ class Session:
         self.config = config
         self.condition_id = condition["id"]
 
-        # AgentAI の personality を差し替え
+        # AgentAI の personality を差し替え、前の試行の状態（開始時刻など）を消す
         self.agent.reload_personality(config)
+        self.agent.reset_trial_state()
 
         # Observer AI の正確性モード（ベースライン条件 "none" では変えない）
         if obs_acc != "none":

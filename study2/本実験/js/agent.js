@@ -8,12 +8,35 @@ let pendingAction = null;
 let agentUpdateCounter = 0;
 const AGENT_UPDATE_INTERVAL = 1;
 
-// AIの切る処理用（時間ベース）
-const AGENT_CUT_DURATION = 1200; // 切り終わるまでの時間（ミリ秒）
-const AGENT_CUT_STEP_INTERVAL = 100; // ゲージ更新間隔（ミリ秒）
+// AIの切る処理用（人間と同じく「トントン」と 10 回に分けて切る。間隔は毎回ばらつく）
+// 人間はキーを 10 回押して切る。AI も 10 回に分け、1 回ごとの間隔・切るたびの速さ・途中の手止まりをばらつかせる
+const AGENT_CHOPS = 10;                 // 何回で切り終わるか（人間と同じ）
+const AGENT_CHOP_MS = 210;              // 1 回の基本間隔（ミリ秒）→ 平均でおよそ 2.3 秒で切り終わる
+const AGENT_CUT_SPEED_RANGE = [0.8, 1.35]; // 切るたびの速さのばらつき（この範囲の倍率を間隔に掛ける）
+const AGENT_CHOP_JITTER = 0.35;         // 1 回ごとの間隔のばらつき（±35%）
+const AGENT_CUT_PAUSE_RATE = 0.3;       // 途中で手が止まる確率（1 回切るごと）
+const AGENT_CUT_PAUSE_MS = [250, 700];  // 手が止まる長さ（ミリ秒）
 let agentCuttingTarget = null; // 切っているまな板の座標 "x,y" or null
-let agentCuttingStartTime = 0; // 切り始めた時刻
-let agentLastCutStep = -1; // 最後にゲージを更新したステップ
+let agentChopTimes = [];       // 残りの各回を切るまでの時間（ミリ秒）
+let agentChopsDone = 0;        // 何回切ったか
+let agentChopElapsed = 0;      // 次の 1 回に向けて経過した時間（ミリ秒）
+let agentCutLastTick = 0;      // 前回の更新時刻
+
+function agentRand(lo, hi) { return lo + Math.random() * (hi - lo); }
+
+// 1 つの食材を切り終わるまでの、1 回ごとの間隔を決める
+function agentMakeChopTimes(alreadyDone) {
+    const speed = agentRand(AGENT_CUT_SPEED_RANGE[0], AGENT_CUT_SPEED_RANGE[1]);
+    const times = [];
+    for (let i = alreadyDone; i < AGENT_CHOPS; i++) {
+        times.push(AGENT_CHOP_MS * speed * agentRand(1 - AGENT_CHOP_JITTER, 1 + AGENT_CHOP_JITTER));
+    }
+    if (times.length > 1 && Math.random() < AGENT_CUT_PAUSE_RATE) {
+        const k = 1 + Math.floor(Math.random() * (times.length - 1));
+        times[k] += agentRand(AGENT_CUT_PAUSE_MS[0], AGENT_CUT_PAUSE_MS[1]);
+    }
+    return times;
+}
 
 // ====== WebSocket接続 ======
 
@@ -103,14 +126,15 @@ function executeAgentAction(action) {
                 && (stationItems[key] === ITEM.TOMATO || stationItems[key] === ITEM.LETTUCE);
 
             if (isCutting) {
-                // 切り始めのトリガー（時間ベースで進捗を管理）
+                // 切り始め（または途中で離れたまな板に戻ってきた）。進み具合は updateAgentCutting で進める
                 if (agentCuttingTarget !== key) {
                     agentCuttingTarget = key;
-                    agentCuttingStartTime = Date.now();
-                    agentLastCutStep = -1;
-                    // 最初のステップ分のゲージを即座に表示
-                    const totalSteps = AGENT_CUT_DURATION / AGENT_CUT_STEP_INTERVAL;
-                    cuttingProgress[key] = 100 / totalSteps;
+                    // 途中まで切られていれば、その続きから切る
+                    agentChopsDone = Math.round((cuttingProgress[key] || 0) / (100 / AGENT_CHOPS));
+                    agentChopsDone = Math.max(0, Math.min(AGENT_CHOPS - 1, agentChopsDone));
+                    agentChopTimes = agentMakeChopTimes(agentChopsDone);
+                    agentChopElapsed = 0;
+                    agentCutLastTick = Date.now();
                 }
                 // 実際の進捗更新はupdateAgentCuttingで行う
             } else {
@@ -158,15 +182,19 @@ function initAgentConnection() {
 function resetAgentAI() {
     pendingAction = null;
     agentCuttingTarget = null;
-    agentCuttingStartTime = 0;
-    agentLastCutStep = -1;
+    agentChopTimes = [];
+    agentChopsDone = 0;
+    agentChopElapsed = 0;
 }
 
-// AIの切る進捗を時間ベースで更新
+// AIの切る進み具合を更新する（1 回ずつ、ばらついた間隔でゲージが 10% 進む）
 function updateAgentCutting() {
     if (!agentCuttingTarget) return;
 
     const key = agentCuttingTarget;
+    const now = Date.now();
+    const dt = now - agentCutLastTick;
+    agentCutLastTick = now;
 
     // まだ切る対象があるか確認
     const stationItem = stationItems[key];
@@ -175,17 +203,22 @@ function updateAgentCutting() {
         return;
     }
 
-    const elapsed = Date.now() - agentCuttingStartTime;
+    // まな板の前を離れているあいだは手が止まる（戻ってきて続きを切る）
+    const [bx, by] = key.split(',').map(Number);
+    if (Math.abs(agent.x - bx) + Math.abs(agent.y - by) !== 1) {
+        agentCuttingTarget = null;
+        return;
+    }
 
-    // 経過時間に基づいて進捗を計算（0.1秒ごとにステップ）
-    const totalSteps = AGENT_CUT_DURATION / AGENT_CUT_STEP_INTERVAL;
-    const currentStep = Math.floor(elapsed / AGENT_CUT_STEP_INTERVAL);
-    const progress = Math.min((currentStep + 1) * (100 / totalSteps), 100);
+    agentChopElapsed += dt;
+    while (agentChopTimes.length > 0 && agentChopElapsed >= agentChopTimes[0]) {
+        agentChopElapsed -= agentChopTimes.shift();
+        agentChopsDone++;
+    }
+    cuttingProgress[key] = Math.min(agentChopsDone * (100 / AGENT_CHOPS), 100);
 
-    cuttingProgress[key] = progress;
-
-    // 100%に達したら切り終わり
-    if (elapsed >= AGENT_CUT_DURATION) {
+    // 10 回切ったら切り終わり
+    if (agentChopsDone >= AGENT_CHOPS) {
         stationItems[key] = stationItem === ITEM.TOMATO ? ITEM.TOMATO_CUT : ITEM.LETTUCE_CUT;
         cuttingProgress[key] = 100;
         agentCuttingTarget = null;

@@ -78,6 +78,33 @@ class AgentAI:
         print(f"[AgentAI] personality reloaded:")
         print(f"  {self.personality}")
 
+    def reset_trial_state(self):
+        """試行の始めに呼ぶ。前の試行の状態を持ち越さないようにする。
+
+        条件の設定（/condition）は試行ごとに行うので、そこから呼ぶ。
+        これがないと「開始から 10 秒は考える時間が 1.5 倍」がセッションの
+        最初の試行にしか効かず、試行 2 以降の Teammate がわずかに速くなっていた。
+        """
+        self._game_start_time = None
+        self._last_action_time = 0.0
+        self._hesitating = False
+        self._hesitate_until = 0.0
+        self._false_start = None
+        self._false_start_pending = False
+        self._committed_task = None
+        self._commitment_remaining = 0
+        self._prev_task_type = None
+        self._consecutive_same_task = 0
+        self._stuck_counter = 0
+        self._prev_pos = None
+        self._prev_holding = None
+        self._prev_salad_contents = ()
+        self._need_clear_board = False
+        self._prev_holding_raw = False
+        self._clear_board_counter = 0
+        self._need_discard_partial_cut = False
+        self._discard_partial_counter = 0
+
     # ====== 緊急度判定 ======
 
     def _check_urgency(self, state: GameState) -> bool:
