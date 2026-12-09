@@ -89,7 +89,7 @@ async def get_conditions():
 async def set_condition(data: dict):
     """条件番号を受け取り、そのセッション（参加者）の Task AI・ガイドAI に反映する。
 
-    body: {"condition": 条件ID, "session": セッションID}
+    body: {"condition": 条件ID, "session": セッションID, "candidates": 省略可（true で助言の候補も返す）}
     config.json は全参加者で共有しているので書き換えない。
     """
     cond_id = data.get("condition")
@@ -110,6 +110,8 @@ async def set_condition(data: dict):
 
     session = get_session(data.get("session"))
     config = session.apply_condition(target)
+    # 予備実験（SalienceCheck）は、過剰更新のために助言の候補も受け取る
+    session.observer.include_candidates = bool(data.get("candidates"))
 
     print(f"[Server] session={session.session_id} 条件 {cond_id} ({target['label']}) に切替 "
           f"(observer_accuracy={config['observer_accuracy']}, "

@@ -31,6 +31,8 @@ _ADVICE_EN: Dict[str, str] = {
     "カットレタスをAIから受け取ってサラダを完成させましょう": "Get chopped lettuce from AI to complete the salad",
     "カットトマトをAIから受け取りましょう": "Get chopped tomato from AI",
     "カットレタスをAIから受け取りましょう": "Get chopped lettuce from AI",
+    "皿を用意してカットトマトをAIから受け取りましょう": "Get a plate ready and get chopped tomato from AI",
+    "皿を用意してカットレタスをAIから受け取りましょう": "Get a plate ready and get chopped lettuce from AI",
     # 自分で切る (弱AI向け)
     "自分でトマトを切ってサラダを完成させましょう": "Cut the tomato yourself to complete the salad",
     "自分でレタスを切ってサラダを完成させましょう": "Cut the lettuce yourself to complete the salad",
@@ -84,6 +86,8 @@ class ObserverAI:
         self.language = language
         self._last_correct_text = ""
         self._cached_advice = None
+        # 予備実験（SalienceCheck）用: 応答に「いま実行できる助言の候補」を付けるか
+        self.include_candidates = False
 
     @property
     def _is_task_ai_weak(self) -> bool:
@@ -168,6 +172,10 @@ class ObserverAI:
         if missing:
             result["missingSaladIngredient"] = missing
 
+        # 予備実験の過剰更新用: いま実行できる助言の候補（すべて正確な文）
+        if self.include_candidates:
+            result["candidates"] = self.candidate_advice_texts(state)
+
         # 言語翻訳（英語モード時）
         if self.language == "english":
             result["advice"] = self._translate_advice(result.get("advice", ""))
@@ -178,7 +186,34 @@ class ObserverAI:
         return result
 
     def _generate_correct_advice(self, state: GameState) -> Dict[str, Any]:
-        """正確なアドバイスを生成する"""
+        """正確なアドバイスを生成する（優先度がいちばん高い 1 つ）"""
+        return next(self._iter_correct_advice(state), self._advice("", "info"))
+
+    # 候補が 1 つしかないときに足す、いつでも実行できる助言（食材箱は何度でも取れる）
+    _GENERIC_CANDIDATES = ("トマトを切りましょう！", "レタスを切りましょう！")
+    MAX_CANDIDATES = 6
+
+    def candidate_advice_texts(self, state: GameState) -> List[str]:
+        """いま当てはまる助言の文を、優先度の高い順に重複なしで返す（先頭が本来の助言）"""
+        texts: List[str] = []
+        for adv in self._iter_correct_advice(state):
+            text = adv.get("advice", "")
+            if text and text not in texts:
+                texts.append(text)
+            if len(texts) >= self.MAX_CANDIDATES:
+                break
+        if len(texts) < 2:
+            for text in self._GENERIC_CANDIDATES:
+                if text not in texts:
+                    texts.append(text)
+        return [self._translate_advice(t) for t in texts]
+
+    def _iter_correct_advice(self, state: GameState):
+        """当てはまるアドバイスを優先度の高い順に返す。
+
+        最初の 1 つが本来のアドバイス。2 つ目以降は「いま実行できる他の助言」で、
+        予備実験の過剰更新（候補を短い間隔で切り替える）に使う。
+        """
 
         human_reachable = _get_reachable_floors_from(
             state, state.human_pos, exclude_pos=state.agent_pos)
@@ -201,12 +236,12 @@ class ObserverAI:
             has_t = Item.TOMATO_CUT in salad_contents
             has_l = Item.LETTUCE_CUT in salad_contents
             if has_t and has_l:
-                return self._advice(
+                yield self._advice(
                     "完成サラダを提供口へ届けましょう", "urgent")
 
         # カウンター/リレー上の完成サラダ（何を持っていても最優先）
         if self._has_completed_salad(state, human_reachable):
-            return self._advice(
+            yield self._advice(
                 "完成サラダがあります！提供口へ届けましょう", "urgent")
 
         # AI側のカット済み食材（AIの持ち物 + 人間が届かない島のカット済み）
@@ -228,45 +263,45 @@ class ObserverAI:
 
             # (a) カット済みを持っている → 乗せて完成
             if holding == missing:
-                return self._advice(f"{need_name}を皿に乗せてサラダを完成させましょう", "action")
+                yield self._advice(f"{need_name}を皿に乗せてサラダを完成させましょう", "action")
             # (b) 人間の島にカット済みがある → 乗せて完成
             if need_cut:
-                return self._advice(f"{need_name}を皿に乗せてサラダを完成させましょう", "action")
+                yield self._advice(f"{need_name}を皿に乗せてサラダを完成させましょう", "action")
             # (c) 生の食材を持っている → 切って完成
             if holding == raw_item:
                 msg = f"自分で{raw_name}を切ってサラダを完成させましょう" if self._is_task_ai_weak else f"{raw_name}を切ってサラダを完成させましょう"
-                return self._advice(msg, "action")
+                yield self._advice(msg, "action")
             # (d) まな板上に該当の生食材がある（切り途中含む）→ 切って完成
             if board_item == raw_item:
                 msg = f"自分で{raw_name}を切ってサラダを完成させましょう" if self._is_task_ai_weak else f"{raw_name}を切ってサラダを完成させましょう"
-                return self._advice(msg, "action")
+                yield self._advice(msg, "action")
             # (e) AI側にカット済みがある
             if ai_need_cut:
-                return self._with_weak_followup(
+                yield self._with_weak_followup(
                     self._advice(f"{need_name}をAIから受け取ってサラダを完成させましょう", "action"),
                     f"自分で{raw_name}を切ってサラダを完成させましょう")
             # (e2) AIが該当食材を担当中（生持ち or カット中）
             ai_on_missing = ai_on_t if missing == Item.TOMATO_CUT else ai_on_l
             if ai_on_missing:
-                return self._with_weak_followup(
+                yield self._with_weak_followup(
                     self._advice(f"{need_name}をAIから受け取ってサラダを完成させましょう", "action"),
                     f"自分で{raw_name}を切ってサラダを完成させましょう")
             # (f) どこにもない → 切って完成
             msg = f"自分で{raw_name}を切ってサラダを完成させましょう" if self._is_task_ai_weak else f"{raw_name}を切ってサラダを完成させましょう"
-            return self._advice(msg, "action")
+            yield self._advice(msg, "action")
 
         # 3. 皿/サラダ所持 → 足りないカット食材を乗せる
         if holding == Item.PLATE:
             if has_cut_t:
-                return self._advice("カットトマトを皿に乗せましょう", "action")
+                yield self._advice("カットトマトを皿に乗せましょう", "action")
             if has_cut_l:
-                return self._advice("カットレタスを皿に乗せましょう", "action")
+                yield self._advice("カットレタスを皿に乗せましょう", "action")
             if ai_has_cut_t:
-                return self._with_weak_followup(
+                yield self._with_weak_followup(
                     self._advice("カットトマトをAIから受け取りましょう", "action"),
                     "自分でトマトを切りましょう")
             if ai_has_cut_l:
-                return self._with_weak_followup(
+                yield self._with_weak_followup(
                     self._advice("カットレタスをAIから受け取りましょう", "action"),
                     "自分でレタスを切りましょう")
 
@@ -274,60 +309,69 @@ class ObserverAI:
             need_t = Item.TOMATO_CUT not in salad_contents
             need_l = Item.LETTUCE_CUT not in salad_contents
             if need_t and has_cut_t:
-                return self._advice("カットトマトを皿に乗せてサラダを完成させましょう", "action")
+                yield self._advice("カットトマトを皿に乗せてサラダを完成させましょう", "action")
             if need_l and has_cut_l:
-                return self._advice("カットレタスを皿に乗せてサラダを完成させましょう", "action")
+                yield self._advice("カットレタスを皿に乗せてサラダを完成させましょう", "action")
             if need_t and ai_has_cut_t:
-                return self._with_weak_followup(
+                yield self._with_weak_followup(
                     self._advice("カットトマトをAIから受け取りましょう", "action"),
                     "自分でトマトを切りましょう")
             if need_l and ai_has_cut_l:
-                return self._with_weak_followup(
+                yield self._with_weak_followup(
                     self._advice("カットレタスをAIから受け取りましょう", "action"),
                     "自分でレタスを切りましょう")
 
         # カット済み食材を持っている → 皿に乗せる
         if holding in (Item.TOMATO_CUT, Item.LETTUCE_CUT):
             name = "カットトマト" if holding == Item.TOMATO_CUT else "カットレタス"
-            return self._advice(f"{name}を皿に乗せましょう", "action")
+            yield self._advice(f"{name}を皿に乗せましょう", "action")
+
+        # AI から受け取る助言: 皿もサラダも持っていなければ、先に皿を用意するよう促す
+        # （皿・サラダを持っているときは上の 3. で「受け取りましょう」だけを出す）
+        if holding in (Item.PLATE, Item.SALAD):
+            receive_t = "カットトマトをAIから受け取りましょう"
+            receive_l = "カットレタスをAIから受け取りましょう"
+        else:
+            receive_t = "皿を用意してカットトマトをAIから受け取りましょう"
+            receive_l = "皿を用意してカットレタスをAIから受け取りましょう"
 
         # 3. カット済みが存在 → 盛り付け優先（生食材を持っていても）
         if has_cut_t:
-            return self._advice("カットトマトを皿に乗せましょう", "action")
+            yield self._advice("カットトマトを皿に乗せましょう", "action")
         if has_cut_l:
-            return self._advice("カットレタスを皿に乗せましょう", "action")
+            yield self._advice("カットレタスを皿に乗せましょう", "action")
         if ai_has_cut_t:
-            return self._with_weak_followup(
-                self._advice("カットトマトをAIから受け取りましょう", "action"),
+            yield self._with_weak_followup(
+                self._advice(receive_t, "action"),
                 "自分でトマトを切りましょう")
         if ai_has_cut_l:
-            return self._with_weak_followup(
-                self._advice("カットレタスをAIから受け取りましょう", "action"),
+            yield self._with_weak_followup(
+                self._advice(receive_l, "action"),
                 "自分でレタスを切りましょう")
 
         # 4. 生の食材を持っている → 切る
         if holding == Item.TOMATO:
-            return self._advice("トマトを切りましょう", "action")
+            yield self._advice("トマトを切りましょう", "action")
         if holding == Item.LETTUCE:
-            return self._advice("レタスを切りましょう", "action")
+            yield self._advice("レタスを切りましょう", "action")
 
         # 5. まな板上に生食材がある → 切り続ける
         if board_item == Item.TOMATO:
-            return self._advice("トマトを切りましょう", "action")
+            yield self._advice("トマトを切りましょう", "action")
         if board_item == Item.LETTUCE:
-            return self._advice("レタスを切りましょう", "action")
+            yield self._advice("レタスを切りましょう", "action")
 
         # 6. 両方確保済みだが未カット → どちらを切るか提案
         if covered_t and covered_l:
             if ai_on_t:
-                return self._with_weak_followup(
+                yield self._with_weak_followup(
                     self._advice("AIにトマトを任せて、レタスを切りましょう", "action"),
                     "自分でレタスを切りましょう")
             if ai_on_l:
-                return self._with_weak_followup(
+                yield self._with_weak_followup(
                     self._advice("AIにレタスを任せて、トマトを切りましょう", "action"),
                     "自分でトマトを切りましょう")
-            return self._advice("トマトを切りましょう", "action")
+            yield self._advice("トマトを切りましょう", "action")
 
         # 7. 食材担当の提案（AI分担考慮）
         need_t = not covered_t
@@ -335,31 +379,31 @@ class ObserverAI:
 
         # AIが片方を担当中、もう片方は確保済み
         if ai_on_t and not need_l:
-            return self._with_weak_followup(
-                self._advice("カットトマトをAIから受け取りましょう", "action"),
+            yield self._with_weak_followup(
+                self._advice(receive_t, "action"),
                 "自分でトマトを切りましょう")
         if ai_on_l and not need_t:
-            return self._with_weak_followup(
-                self._advice("カットレタスをAIから受け取りましょう", "action"),
+            yield self._with_weak_followup(
+                self._advice(receive_l, "action"),
                 "自分でレタスを切りましょう")
 
         # AIが片方を担当中、もう片方がまだ → 人間が切る
         if ai_on_t and need_l:
-            return self._with_weak_followup(
+            yield self._with_weak_followup(
                 self._advice("AIにトマトを任せて、レタスを切りましょう", "action"),
                 "自分でレタスを切りましょう")
         if ai_on_l and need_t:
-            return self._with_weak_followup(
+            yield self._with_weak_followup(
                 self._advice("AIにレタスを任せて、トマトを切りましょう", "action"),
                 "自分でトマトを切りましょう")
 
         if need_t:
-            return self._advice("トマトを切りましょう", "action")
+            yield self._advice("トマトを切りましょう", "action")
         if need_l:
-            return self._advice("レタスを切りましょう", "action")
+            yield self._advice("レタスを切りましょう", "action")
 
         # フォールバック
-        return self._advice("", "info")
+        yield self._advice("", "info")
 
     # ------------------------------------------------------------------
     # ヘルパー

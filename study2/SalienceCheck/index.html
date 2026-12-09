@@ -11,12 +11,13 @@
         var SC_SELF = SC_FILE ? '../SalienceCheck/' : 'salience-check/';
         document.write('<base href="' + (SC_FILE ? '../本実験/' : '/') + '">');
     </script>
-    <title>Salad Kitchen</title>
+    <title>Study 2 予備実験</title>
     <link rel="stylesheet" href="css/styles.css">
-    <script>document.write('<link rel="stylesheet" href="' + SC_SELF + 'salience_check.css">');</script>
+    <script>const SC_VER = Date.now();</script>
+    <script>document.write('<link rel="stylesheet" href="' + SC_SELF + 'salience_check.css?v=' + SC_VER + '">');</script>
 </head>
 <body>
-    <h1 data-i18n="title">🥗 Overcooked協調タスク 🥗</h1>
+    <h1>🥗 Overcooked Study2 予備実験 🥗</h1>
 
     <div class="condition-display" id="conditionDisplay" style="display: none;"></div>
 
@@ -103,16 +104,19 @@
 
     <div id="orderList" style="display: none;"></div>
 
-    <!-- ===== タイトル画面 ===== -->
+    <!-- ===== 視線計測との同期用マーカー（左上の小さな四角。試行の開始・終了で白く光る） ===== -->
+    <div id="pilotSyncMarker" aria-hidden="true"></div>
+
+    <!-- ===== タイトル画面（説明と、実験者が入力する欄） ===== -->
     <div class="screen" id="scTitleScreen">
         <div class="screen-content">
             <h2>はじめに</h2>
-            <p class="sc-lead">90秒のゲームを<strong>2回</strong>行います。全体で<strong>約4分</strong>です。</p>
-            <ul class="sc-notes">
-                <li>パソコンのキーボードで操作します（スマートフォン・タブレットでは参加できません）。</li>
-                <li>終わるまで、ページの再読み込みや「戻る」をしないでください。</li>
-                <li>ページ下の「参加者ID」には、案内された番号を入力してください。</li>
-            </ul>
+            <p class="sc-lead">実験は次の順に進みます。</p>
+            <ol class="sc-flow">
+                <li><strong>練習（30秒）</strong>　チームメイトと一緒にサラダを作ってみます。アドバイスは出ません。終わったら「もう一度練習する」か「OK（本番へ進む）」かを選べます。</li>
+                <li><strong>本番（40秒 × 9回）</strong>　アドバイスAI のアドバイスを見ながらプレイします。</li>
+                <li><strong>質問</strong>　本番は1回ごとに、ゲームのあとで<strong>アドバイスAI に関する質問</strong>に2つ答えます。</li>
+            </ol>
 
             <div class="intro-tiles-row">
                 <div class="intro-tile">
@@ -218,16 +222,27 @@
                 </div>
             </div>
 
+
             <div class="sc-sound-row">
-                <span>🔊 音を出せる状態で参加してください（イヤホン推奨）。</span>
+                <span>🔊 アドバイスAI が音を鳴らすことがあります。音が聞こえるか確認してください。</span>
                 <button type="button" class="btn btn-sound" id="soundCheckBtn">🔊 音を確認</button>
             </div>
 
-            <div class="participant-row">
-                <label for="scParticipantId">参加者ID:</label>
-                <input type="number" id="scParticipantId" min="1" placeholder="例: 12">
+            <div class="pilot-setup">
+                <div class="pilot-setup-title">実験者が入力</div>
+                <div class="pilot-setup-grid">
+                    <label for="scParticipantId">参加者ID</label>
+                    <input type="number" id="scParticipantId" min="1" placeholder="例: 1">
+
+                    <label for="pilotStartTrial">開始する試行</label>
+                    <select id="pilotStartTrial"></select>
+
+                </div>
+                <div class="pilot-setup-buttons">
+                    <button type="button" class="btn btn-sub" id="pilotFullscreenBtn">全画面にする</button>
+                    <button class="btn" id="scStartBtn">開始</button>
+                </div>
             </div>
-            <button class="btn" id="scStartBtn">次へ</button>
         </div>
     </div>
 
@@ -243,21 +258,58 @@
         </div>
     </div>
 
-    <!-- ===== 各試行の終わり（記録を保存して次へ） ===== -->
-    <div class="screen" id="scTrialEndScreen" style="display: none;">
+    <!-- ===== 練習のあと（もう一度練習するか、本番へ進むか） ===== -->
+    <div class="screen" id="pilotPracticeDoneScreen" style="display: none;">
         <div class="screen-content">
-            <h2 id="scTrialEndTitle">終了</h2>
-            <p class="sc-score">スコア: <span id="scScore">0</span>点</p>
-            <p class="sc-save-status" id="scSaveStatus"></p>
-            <button class="btn" id="scNextBtn" disabled>次へ</button>
+            <h2>練習は終わりです</h2>
+            <p class="sc-score">今回のスコア: <span id="pilotPracticeScore">0</span>点</p>
+            <p class="sc-lead">もう一度練習するか、「OK」を押して本番（40秒 × 9回）に進んでください。</p>
+            <div class="sc-practice-actions">
+                <button class="btn btn-sub" id="pilotPracticeRetryBtn">もう一度練習する</button>
+                <button class="btn" id="pilotPracticeOkBtn">OK（本番へ進む）</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 各試行のあとの質問 ===== -->
+    <div class="screen pilot-question-screen" id="pilotQuestionScreen" style="display: none;">
+        <div class="screen-content">
+            <h2 id="pilotQuestionTitle">質問</h2>
+            <p class="sc-score">今回のスコア: <span id="scScore">0</span>点</p>
+            <!-- どの AI についての質問かがわかるように、アドバイスAI の見た目を示す（High / Low 共通） -->
+            <div class="pq-guide">
+                <div class="pq-guide-who">
+                    <img src="images/agent_yellow.png" alt="アドバイスAI">
+                    <span>アドバイスAI</span>
+                </div>
+                <div class="pq-guide-box">
+                    <div class="pq-guide-box-head">💡 アドバイス:</div>
+                    <div class="pq-guide-box-text">画面の上に表示されていたアドバイス</div>
+                </div>
+            </div>
+            <p class="pq-guide-caption">以下の質問は、この<strong>アドバイスAI</strong>（黄色のキャラクター）についてお答えください。</p>
+            <form id="pilotQuestionForm" novalidate>
+                <div id="pilotQuestionBody"></div>
+                <p class="sc-save-status" id="scSaveStatus"></p>
+                <button type="submit" class="btn" id="pilotSubmitBtn">回答を送信する</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== 試行のあいだ（休憩・校正確認） ===== -->
+    <div class="screen" id="pilotBreakScreen" style="display: none;">
+        <div class="screen-content">
+            <h2 id="pilotBreakTitle">回答を保存しました</h2>
+            <p class="sc-lead" id="pilotBreakLead">準備ができたら「次へ」を押してください。</p>
+            <button class="btn" id="scNextBtn">次へ</button>
         </div>
     </div>
 
     <!-- ===== 終了画面 ===== -->
     <div class="screen" id="scDoneScreen" style="display: none;">
         <div class="screen-content">
-            <h2>終了です。ご協力ありがとうございました！</h2>
-            <p>回答はすべて保存されました。このページを閉じてください。</p>
+            <h2>ゲームはすべて終了です。お疲れさまでした！</h2>
+            <p>回答はすべて保存されました。このあと、実験者からいくつか質問をします。</p>
         </div>
     </div>
 
@@ -324,7 +376,8 @@
     <script src="js/observer.js"></script>
     <script src="js/orders.js"></script>
     <script src="js/game.js"></script>
-    <!-- Salience Check の流れ -->
-    <script>document.write('<script src="' + SC_SELF + 'salience_check.js"><\/script>');</script>
+    <!-- 予備実験の設計（割付表・能力パラメータ・質問）と流れ -->
+    <script>document.write('<script src="' + SC_SELF + 'pilot_design.js?v=' + SC_VER + '"><\/script>');</script>
+    <script>document.write('<script src="' + SC_SELF + 'salience_check.js?v=' + SC_VER + '"><\/script>');</script>
 </body>
 </html>

@@ -1,23 +1,78 @@
-/* Salience Check だけで使う見た目（ゲーム本体は本実験の css/styles.css） */
+/* Study 2 予備実験だけで使う見た目（ゲーム本体は本実験の css/styles.css） */
 
 /* 背景は本実験の index.html と同じ（styles.css の紫を上書き） */
 body { background: #f5f0e8; }
 
 .sc-lead { font-size: 1.05em; margin: 6px 0 14px; }
+.sc-flow { text-align: left; max-width: 760px; margin: 0 auto 18px; padding-left: 1.6em; font-size: 1.05em; line-height: 1.7; }
+.sc-flow li { margin-bottom: 4px; }
+.sc-score { font-weight: bold; font-size: 1.1em; margin-bottom: 12px; }
+.sc-save-status { min-height: 1.5em; margin: 14px 0; color: #555; }
+.sc-save-status.sc-error { color: #c0392b; font-weight: bold; }
 
-/* オンライン参加の注意（はじめに画面） */
-.sc-notes {
-    display: inline-block; text-align: left; margin: 0 auto 14px; padding-left: 1.4em;
-    font-size: 0.95em; color: #444; line-height: 1.6;
-}
+/* ガイドAI の Salience（High / Low）の見た目は、本実験の css/styles.css の
+   body.salience-high / body.salience-low をそのまま使う */
 
+/* 音の確認（タイトル画面） */
 .sc-sound-row {
     display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;
     margin: 10px auto 4px; font-weight: bold; color: #333;
 }
 
-.sc-score { font-weight: bold; font-size: 1.1em; margin-bottom: 12px; }
+/* ---- 視線計測との同期用マーカー ---- */
+#pilotSyncMarker {
+    position: fixed; left: 0; top: 0; width: 40px; height: 40px;
+    background: #000; z-index: 100000; pointer-events: none;
+}
+#pilotSyncMarker.on { background: #fff; outline: 2px solid #000; }
 
-.sc-save-status { min-height: 1.5em; margin: 0 0 14px; color: #555; }
+/* ---- タイトル画面: 実験者の入力欄 ---- */
+.pilot-setup {
+    margin: 18px auto 0; padding: 14px 18px; max-width: 560px;
+    border: 2px dashed #b7a98f; border-radius: 10px; background: #fbf8f2; text-align: left;
+}
+.pilot-setup-title { font-weight: bold; color: #7a6a4f; margin-bottom: 10px; }
+.pilot-setup-grid {
+    display: grid; grid-template-columns: 9em 1fr; gap: 8px 12px; align-items: center;
+}
+.pilot-setup-grid input[type="number"], .pilot-setup-grid select {
+    font-size: 1em; padding: 4px 6px; max-width: 16em;
+}
+.pilot-setup-preview { margin: 12px 0 4px; font-size: 0.9em; color: #555; min-height: 1.3em; word-break: break-all; }
+.pilot-setup-buttons { display: flex; gap: 10px; justify-content: center; margin-top: 8px; }
+.btn.btn-sub { background: #8a8a8a; }
+.sc-practice-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
 
-.sc-save-status.sc-error { color: #c0392b; font-weight: bold; }
+
+/* ---- 試行ごとの質問 ---- */
+.pilot-question-screen .screen-content { max-width: 900px; }
+.pq-item { padding: 14px 6px; border-radius: 8px; }
+.pq-item.pq-missing { background: #fdecea; }
+.pq-text { margin-bottom: 10px; font-size: 1.1em; font-weight: bold; }
+.pq-scale { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.pq-scale-label { font-size: 0.85em; color: #666; width: 5em; }
+.pq-scale-label.right { text-align: right; }
+.pq-choices { display: flex; gap: 6px; }
+.pq-choices label {
+    display: flex; flex-direction: column; align-items: center; width: 2.6em; cursor: pointer; font-size: 0.9em;
+}
+.pq-choices input { width: 18px; height: 18px; cursor: pointer; }
+
+/* 質問画面: どの AI についての質問かを示す見本（Salience の High / Low に関係なく同じ見た目） */
+.pq-guide {
+    display: flex; align-items: center; justify-content: center; gap: 18px;
+    margin: 8px auto 6px; max-width: 640px;
+}
+.pq-guide-who { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: none; }
+.pq-guide-who img { width: 72px; height: 72px; object-fit: contain; }
+.pq-guide-who span {
+    font-size: 0.85em; font-weight: bold; color: #7a5b00;
+    background: #fff3c4; border-radius: 10px; padding: 2px 10px;
+}
+.pq-guide-box {
+    flex: 1; text-align: left; padding: 10px 14px;
+    border: 2px solid #c9c9c9; border-radius: 10px; background: #fafafa;
+}
+.pq-guide-box-head { font-weight: bold; color: #555; margin-bottom: 4px; }
+.pq-guide-box-text { color: #888; }
+.pq-guide-caption { margin: 14px 0 6px; color: #444; }
