@@ -69,6 +69,8 @@ python main.py          # http://localhost:8765/
 
 - 条件はセッション（タブ）ごとに切り替わる。`/condition` は `config.json` を書き換えない
 - Supabase の環境変数（`SUPABASE_URL`・`SUPABASE_SECRET_KEY`）がなければ、ローカルの JSON 保存だけになる
+- ローカルで動かすとき（対面の予備実験など）も DB に入れたいときは、`server/.env` に `SUPABASE_URL=...`・`SUPABASE_SECRET_KEY=...` を書いてからサーバーを起動する（`.env` は Git に入らない）。効いているかは `http://localhost:8765/healthz` の `"db": true` で確かめる
+- DB なしで保存した予備実験の記録（`SalienceCheck/answer/`）は `python tools/upload_salience_check.py` で一覧を確認し、`--upload` を付けて送る（DB に既にある記録は送らない）
 - Supabase の設定があるのに保存に失敗したときは、参加者の画面に「もう一度送信してください」と出る
 
 ## 事前検証（視覚的サリエンス）

@@ -9,12 +9,37 @@ Supabase への回答の保存（Study 2）
 - SUPABASE_SECRET_KEY: secret キー（sb_secret_...）または service_role キー
   （互換のため SUPABASE_KEY でも読む）
 どちらかが未設定なら Supabase には送らない（ローカルの JSON 保存だけになる）。
+
+ローカルで動かすとき（対面の予備実験など）は、このフォルダーの .env に
+  SUPABASE_URL=...
+  SUPABASE_SECRET_KEY=...
+と書いておけば読み込む（.env は .gitignore 済み。環境変数が既にあればそちらを優先）。
 """
 
 import os
+from pathlib import Path
 from typing import Any, Dict, Optional
 
 import httpx
+
+
+def _load_dotenv() -> None:
+    """server/.env の KEY=VALUE を環境変数に読み込む（既にある値は上書きしない）"""
+    path = Path(__file__).with_name(".env")
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, val = line.split("=", 1)
+        key = key.strip()
+        if key.startswith("export "):
+            key = key[len("export "):].strip()
+        os.environ.setdefault(key, val.strip().strip('"').strip("'"))
+
+
+_load_dotenv()
 
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
 SUPABASE_SECRET_KEY = (os.environ.get("SUPABASE_SECRET_KEY")
@@ -88,6 +113,11 @@ def answer_row(data: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def _level_letter(val: Any) -> Optional[str]:
+    """"high" / "medium" / "low" → "H" / "M" / "L"（それ以外は None）"""
+    return {"high": "H", "medium": "M", "low": "L"}.get(str(val).lower()) if val else None
+
+
 def salience_check_row(data: Dict[str, Any]) -> Dict[str, Any]:
     """SalienceCheck の 1 試行（salience_check.js が送る形）を s2_salience_check の 1 行にする"""
     return {
@@ -96,6 +126,9 @@ def salience_check_row(data: Dict[str, Any]) -> Dict[str, Any]:
         "salience": data.get("salience"),
         "trial_order": data.get("order"),
         "condition": _to_int(data.get("condition")),
+        # ガイドAI の能力の 2 軸（正確性・挙動）を、条件番号とは別に H / M / L で持つ
+        "accuracy": _level_letter(data.get("accuracy_level")),
+        "behavior": _level_letter(data.get("behavior_level")),
         "score": _to_int(data.get("score")),
         "advice_count": _to_int(data.get("advice_count")),
         "session_id": data.get("session_id"),
