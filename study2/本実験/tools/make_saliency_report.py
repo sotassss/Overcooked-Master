@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """saliency_check.py の結果フォルダーから、1 枚のレポート（HTML・PNG・PDF）を作る。
 
-  python tools/make_saliency_report.py ../USMIモデル
+  python tools/make_saliency_report.py ../UMSIモデル
 
 出力（同じフォルダー）: report_assets/、saliency_report.html、saliency_report.png、saliency_report.pdf
 """
@@ -200,4 +200,4 @@ footer {{ font-size:7.3pt; color:var(--muted); line-height:1.5; border-top:1px s
 
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else '../USMIモデル')
+    main(sys.argv[1] if len(sys.argv) > 1 else '../UMSIモデル')

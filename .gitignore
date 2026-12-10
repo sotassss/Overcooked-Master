@@ -21,3 +21,7 @@ study1/Overcooked/
 
 # gift card codes (do not publish)
 study1/questionnaire/AmazonGift/
+
+# eye-tracking videos over 100MB (GitHub limit): scene camera and gaze overlays
+study2/SalienceCheck/視線計測結果/2026-12-09-*/PI world v1 ps1.mp4
+study2/SalienceCheck/視線計測結果/2026-12-09-*_gaze_overlay.mp4

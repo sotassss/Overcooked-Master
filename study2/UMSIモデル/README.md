@@ -48,7 +48,7 @@ UMSI（Fosco et al., UIST 2020）で推定した記録。比較のため、古�
 
 | ファイル | 内容 |
 | --- | --- |
-| `saliency_report.pdf`、`saliency_report.png`、`saliency_report.html` | 1 枚にまとめたレポート（A4 横）。`python tools/make_saliency_report.py ../USMIモデル`（本実験 のフォルダーで実行） で作り直せる |
+| `saliency_report.pdf`、`saliency_report.png`、`saliency_report.html` | 1 枚にまとめたレポート（A4 横）。`python tools/make_saliency_report.py ../UMSIモデル`（本実験 のフォルダーで実行） で作り直せる |
 | `comparison_umsi.png` | 上の比較図（スクリーンショットと UMSI の予測を並べたもの） |
 | `page_low.mhtml`、`page_high.mhtml` | 検証に使ったページそのもの（撮影時点の状態）。Edge か Chrome で開ける |
 | `low_idle.png` ほか 4 枚 | スクリーンショット（low / high × idle / pop） |
@@ -63,7 +63,7 @@ UMSI（Fosco et al., UIST 2020）で推定した記録。比較のため、古�
 サーバー（`server/main.py`）を起動してから、study2/本実験 のフォルダーで次を実行する。
 
 ```
-python tools/saliency_check.py --out ../USMIモデル
+python tools/saliency_check.py --out ../UMSIモデル
 ```
 
 UMSI の準備は [../本実験/tools/umsi/README.md](../本実験/tools/umsi/README.md) を参照。
