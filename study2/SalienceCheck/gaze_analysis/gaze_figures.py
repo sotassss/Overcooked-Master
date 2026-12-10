@@ -15,9 +15,12 @@ d = pd.read_csv(R + "/guide_gaze_by_trial.csv")
 fig, axes = plt.subplots(1, 3, figsize=(9.0, 3.4), sharey=True)
 for ax, (v, name) in zip(axes, [("guide", "ガイド全体（シェフ＋吹き出し）"), ("chef", "シェフ"), ("bubble", "吹き出し")]):
     g = d.pivot_table(index="pid", columns="sal", values=v) * 100
+    ly = {}   # ラベルが重ならないよう、High 側の値の順に最低 1.6 ポイント離す
+    for pid in g["H"].sort_values().index:
+        ly[pid] = max(g.loc[pid, "H"], max(ly.values(), default=-9) + 1.6)
     for pid in g.index:
         ax.plot([0, 1], [g.loc[pid, "L"], g.loc[pid, "H"]], color=C_MUTED, lw=1.2, marker="o", ms=4)
-        ax.annotate(f"P{pid}", (1, g.loc[pid, "H"]), xytext=(6, 0), textcoords="offset points", va="center", fontsize=7.5, color="#777")
+        ax.annotate(f"P{pid}", (1, ly[pid]), xytext=(6, 0), textcoords="offset points", va="center", fontsize=7.5, color="#777")
     lo, hi = g["L"].mean(), g["H"].mean()
     ax.plot([0, 1], [lo, hi], color=C[v], lw=3, marker="o", ms=8, mec="white", mew=1.5, zorder=3)
     ax.annotate(f"平均 {lo:.1f}%", (0, lo), xytext=(-8, 0), textcoords="offset points", ha="right", va="center", fontsize=8.5, color=C[v])
