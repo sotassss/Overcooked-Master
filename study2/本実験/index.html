@@ -241,17 +241,22 @@
     <div class="screen" id="preSurveyScreen" style="display: none;">
         <div class="screen-content pre-survey">
             <h2>実験参加への同意</h2>
-            <p>ゲームを始める前に、同意書（Google フォーム）に回答してください。</p>
+            <p>ゲームを始める前に、実験説明書を読んでから、同意書（Google フォーム）に回答してください。</p>
             <ol class="pre-survey-steps">
-                <li>下の「同意書を開く」を押すと、新しいタブで同意書が開きます。</li>
-                <li>同意書に回答して<strong>送信</strong>してください。</li>
+                <li>「実験説明書を開く」を押すと、新しいタブで実験説明書が開きます。最後までお読みください。</li>
+                <li>このタブに戻り、「実験説明書を読みました」にチェックを入れてください。</li>
+                <li>「同意書を開く」を押すと、新しいタブで同意書が開きます。回答して<strong>送信</strong>してください。</li>
                 <li>このタブに戻り、「同意書を送信しました」にチェックを入れて「次へ」を押してください。</li>
             </ol>
-            <p><button type="button" class="btn pre-survey-open" id="openPreSurveyBtn">📝 同意書を開く</button></p>
+            <p><button type="button" class="btn pre-survey-open" id="openInstructionBtn">📄 実験説明書を開く</button></p>
+            <label class="pre-survey-confirm">
+                <input type="checkbox" id="instructionRead" disabled> 実験説明書を読みました
+            </label>
+            <p><button type="button" class="btn pre-survey-open" id="openPreSurveyBtn" disabled>📝 同意書を開く</button></p>
             <label class="pre-survey-confirm" id="preSurveyConfirm">
                 <input type="checkbox" id="preSurveyDone" disabled> 同意書を送信しました
             </label>
-            <p class="pre-survey-status" id="preSurveyStatus">まず「同意書を開く」を押してください。</p>
+            <p class="pre-survey-status" id="preSurveyStatus">まず「実験説明書を開く」を押してください。</p>
             <p><button type="button" class="btn" id="preSurveyNextBtn" disabled>次へ</button></p>
             <p class="pre-survey-note">参加者ID: <span id="preSurveyPid"></span></p>
         </div>

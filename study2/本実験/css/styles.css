@@ -1461,6 +1461,7 @@ body.salience-high .tutorial-mock-advice-text { font-size: 1.25em; }
 .pre-survey-confirm input:disabled { cursor: not-allowed; }
 .pre-survey-confirm:has(input:disabled) { color: #aaa; cursor: not-allowed; }
 /* 送信を確認するまでは「次へ」を灰色にして押せなくし、確認したら明るくする */
+.pre-survey-open:disabled { background: #c9ced6; color: #f4f5f7; cursor: not-allowed; box-shadow: none; transform: none; }
 #preSurveyNextBtn:disabled { background: #c9ced6; color: #f4f5f7; cursor: not-allowed; box-shadow: none; transform: none; }
 #preSurveyNextBtn:not(:disabled) { background: #2f9e44; animation: preSurveyReady 0.6s ease-out; }
 @keyframes preSurveyReady { 0% { transform: scale(0.92); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }

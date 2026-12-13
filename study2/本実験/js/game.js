@@ -106,6 +106,10 @@ async function init() {
     document.getElementById('toExperimentBtn').addEventListener('click', proceedToExperiment);
     document.getElementById('toPhase2StartBtn').addEventListener('click', startPhase2);
     document.getElementById('toNextBtn').addEventListener('click', onSetParticipant);
+    document.getElementById('openInstructionBtn').addEventListener('click', openInstruction);
+    document.getElementById('instructionRead').addEventListener('change', (e) => {
+        setInstructionRead(e.target.checked);
+    });
     document.getElementById('openPreSurveyBtn').addEventListener('click', openPreSurvey);
     document.getElementById('preSurveyDone').addEventListener('change', (e) => {
         setPreSurveySubmitted(e.target.checked);
@@ -436,10 +440,32 @@ function runModeKey(pid) {
 // 同意書（Google フォーム）は新しいタブで開き、そこで回答・送信してもらう。
 // 別のタブの送信はこの画面からはわからないので、戻ってきた本人に「送信しました」をチェックしてもらう。
 // チェックできるのは「同意書を開く」を押したあとだけ。チェックすると「次へ」が明るくなって押せる。
+// 本番用: 実験説明書（PDF）と同意書を、どちらも新しいタブで開いてもらう
+const INSTRUCTION_PDF_URL = 'questionnaire/Instruction/実験説明書.pdf';
+
 function showPreSurvey(pid) {
     document.getElementById('preSurveyPid').textContent = pid;
     document.getElementById('preSurveyScreen').style.display = 'block';
     applyZoom();
+}
+
+function openInstruction() {
+    window.open(INSTRUCTION_PDF_URL, '_blank', 'noopener');
+    const box = document.getElementById('instructionRead');
+    box.disabled = false;
+    if (!box.checked) {
+        document.getElementById('preSurveyStatus').textContent =
+            '実験説明書を読んだら、「実験説明書を読みました」にチェックを入れてください。';
+    }
+}
+
+function setInstructionRead(done) {
+    document.getElementById('openPreSurveyBtn').disabled = !done;
+    if (!document.getElementById('preSurveyDone').checked) {
+        document.getElementById('preSurveyStatus').textContent = done
+            ? '次に「同意書を開く」を押してください。'
+            : '実験説明書を読んだら、「実験説明書を読みました」にチェックを入れてください。';
+    }
 }
 
 function openPreSurvey() {
