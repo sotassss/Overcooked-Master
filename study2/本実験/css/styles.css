@@ -1466,3 +1466,38 @@ body.salience-high .tutorial-mock-advice-text { font-size: 1.25em; }
 @keyframes preSurveyReady { 0% { transform: scale(0.92); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
 .check-mode-badge { display: inline-block; background: #fff3cd; color: #7a5a00; border: 1px solid #e0c060;
                     border-radius: 6px; padding: 4px 12px; font-size: 0.95em; margin: 0 0 8px; }
+
+/* 操作練習の最初の 1 皿の案内（practice_coach.js） */
+.game-container { position: relative; }
+.coach-box {
+    display: none;
+    /* 盤面のすぐ下に重ねる（操作方法・凡例の上にかぶさる。案内が終わると消える） */
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 14px);
+    transform: translateX(-50%);
+    z-index: 1000;
+    width: 720px;
+    background: #fffde7;
+    border: 3px solid #f1c40f;
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    padding: 14px 20px;
+    text-align: center;
+    color: #333;
+    font-size: 20px;
+    line-height: 1.6;
+}
+.coach-box .coach-head { font-size: 14px; color: #8a6d00; margin-bottom: 4px; }
+.coach-box .coach-do { font-weight: bold; }
+.coach-box .coach-note { font-size: 15px; color: #555; margin-top: 4px; }
+.coach-box .coach-key {
+    display: inline-block;
+    min-width: 1.6em;
+    padding: 0 6px;
+    border: 2px solid #555;
+    border-bottom-width: 4px;
+    border-radius: 6px;
+    background: #fff;
+    font-weight: bold;
+}

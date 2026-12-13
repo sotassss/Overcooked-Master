@@ -27,7 +27,7 @@ const IMG_PATHS = {
 };
 for (const [key, path] of Object.entries(IMG_PATHS)) {
     const img = new Image();
-    img.onload = () => { if (ctx) draw(); };
+    img.onload = () => { if (ctx && map.length) draw(); };  // マップを読む前に画像が来たら描かない
     img.src = path;
     IMG[key] = img;
 }

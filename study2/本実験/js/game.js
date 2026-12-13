@@ -265,6 +265,8 @@ function startGameWithTime(duration) {
             clearInterval(timerInterval);
             return;
         }
+        // 操作練習の最初の 1 皿を案内しているあいだは時間を止める（practice_coach.js）
+        if (typeof coachPausesTimer === 'function' && coachPausesTimer()) return;
         timeLeft--;
         updateUI();
 
@@ -338,6 +340,8 @@ function getItemName(item, saladContents) {
 // ====== ゲーム終了 ======
 function endGame() {
     gameRunning = false;
+    const coachBox = document.getElementById('coachBox');
+    if (coachBox) coachBox.style.display = 'none';
 
     if (isPracticeMode) {
         // 練習モード終了
