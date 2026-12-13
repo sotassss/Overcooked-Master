@@ -360,8 +360,8 @@ function endGame() {
                 document.getElementById('retryPracticeBtn').style.display = '';
                 document.getElementById('practiceFailMsg').style.display = 'block';
             } else {
-                // 合格: Observer付き練習へ進むボタンを表示
-                document.getElementById('startExperimentBtn').textContent = t('practiceOver.toObserver');
+                // 合格: そのまま本番の説明へ（CPU と協力する練習は行わない）
+                document.getElementById('startExperimentBtn').textContent = t('practiceOver.toExperiment');
                 document.getElementById('startExperimentBtn').style.display = '';
                 document.getElementById('retryPracticeBtn').style.display = 'none';
                 document.getElementById('practiceFailMsg').style.display = 'none';
@@ -645,13 +645,8 @@ async function retryPractice() {
 }
 
 async function startExperiment() {
-    if (practicePhase === 1) {
-        // 操作練習完了 → Observer付き練習へ遷移
-        goToObserverPractice();
-        return;
-    }
-
-    // Observer付き練習完了 → 本番へ
+    // 操作練習（1 人）に合格 → 本番の説明へ。CPU と協力する練習は行わない
+    // （goToObserverPractice / goToObserverPracticeScreen は使っていないが、戻すときのために残す）
     isPracticeMode = false;
     practiceCompleted = true;
 
