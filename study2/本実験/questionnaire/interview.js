@@ -88,5 +88,6 @@ document.getElementById('interviewForm').addEventListener('submit', async e => {
     if (ivPid) sessionStorage.removeItem(`run_mode_pid_${ivPid}`);
     document.getElementById('interviewStep').style.display = 'none';
     document.getElementById('thankYou').style.display = 'block';
+    allowPageLeave();  // 送信が済んだら閉じてよい
     window.scrollTo({ top: 0, behavior: 'smooth' });
 });

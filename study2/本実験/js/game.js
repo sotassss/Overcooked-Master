@@ -404,11 +404,13 @@ function endGame() {
             document.querySelector('#gameOver p:nth-child(2)').innerHTML =
                 `<b>${t('gameOver.questionnaire')}</b>`;
             document.getElementById('toQuestionnaire').onclick = () => {
+                allowPageLeave();
                 window.location.href = `questionnaire/task_ai.html?score=${score}&pid=${participantId}&trial=${trialNum}&total=${totalTrials}&condition=${condId}&db_condition=${dbCond}&observer=${hasObs}`;
             };
         }
     } else {
         document.getElementById('toQuestionnaire').onclick = () => {
+            allowPageLeave();
             window.location.href = `questionnaire/task_ai.html?score=${score}`;
         };
     }

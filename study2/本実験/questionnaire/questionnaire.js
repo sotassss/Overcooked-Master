@@ -488,6 +488,7 @@ if (isThreeStep) {
                     `<p>次の試行に進んでください。</p>` +
                     `<button class="submit-btn" id="nextTrialBtn">次の試行へ（試行 ${currentNum + 1}/${totalTrials}）</button>`;
                 document.getElementById('nextTrialBtn').addEventListener('click', function() {
+                    allowPageLeave();
                     window.location.href = '../index.html?pid=' + expPid + '&trial=' + nextTrial;
                 });
             } else {
@@ -503,6 +504,7 @@ if (isThreeStep) {
                     `<p>最後に、全体を通しての体験について、実験後インタビュー（自由記述）にお答えください。</p>` +
                     `<button class="submit-btn" id="toInterviewBtn">実験後インタビューへ</button>`;
                 document.getElementById('toInterviewBtn').addEventListener('click', function() {
+                    allowPageLeave();
                     window.location.href = 'interview.html?pid=' + encodeURIComponent(expPid);
                 });
             }
