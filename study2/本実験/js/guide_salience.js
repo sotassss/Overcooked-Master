@@ -101,38 +101,61 @@ function guideSetAbsent(absent) {
 function initGuideSoundCheck() {
     const btn = document.getElementById('soundCheckBtn');
     if (!btn) return;
+    const heard = document.getElementById('soundHeard');
+    const heardLabel = document.getElementById('soundHeardLabel');
     const next = document.getElementById('toNextBtn');
-    // 本番用は、「音を確認」を押すまで「次へ」を灰色にしておく（チェック用はそのまま進める）
+    const st = document.getElementById('soundStatus');
+    // 本番用は、「音を確認」で鳴らして「音を確認しました」にチェックするまで「次へ」を灰色にしておく
+    // （チェック用はそのまま進める）
     const gate = next && !(typeof CHECK_MODE !== 'undefined' && CHECK_MODE);
-    let soundChecked = false;
     if (gate) next.classList.add('locked');
+
+    const setState = (cls, text) => {
+        if (st) { st.classList.remove('done', 'warn'); if (cls) st.classList.add(cls); }
+        setSoundStatus(text);
+    };
+    const flash = (el) => {
+        if (!el) return;
+        el.classList.remove('attention');
+        void el.offsetWidth;  // アニメーションを最初から流し直す
+        el.classList.add('attention');
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
 
     btn.addEventListener('click', () => {
         unlockGuideAudio();
         setTimeout(() => playGuideChime('action', true), 60);
         btn.textContent = '🔊 もう一度鳴らす';
         btn.classList.remove('attention');
-        soundChecked = true;
-        if (gate) next.classList.remove('locked');
-        const st = document.getElementById('soundStatus');
-        if (st) { st.classList.remove('warn'); st.classList.add('done'); }
-        setSoundStatus('✓ 聞こえたら、参加者IDを入れて「次へ」を押してください。' +
-                       '聞こえないときは、音量・ミュート・イヤホンの接続を確かめて、もう一度鳴らしてください。');
+        if (heard && heard.disabled) {
+            heard.disabled = false;
+            setState(null, '聞こえたら「音を確認しました」にチェックを入れてください。' +
+                           '聞こえないときは、音量・ミュートを確かめて、もう一度鳴らしてください。');
+        }
     });
 
-    // 確認前に「次へ」を押したら、進まずに「音を確認」を光らせて知らせる
+    if (heard) {
+        heard.addEventListener('change', () => {
+            if (heardLabel) heardLabel.classList.remove('attention');
+            if (gate) next.classList.toggle('locked', !heard.checked);
+            if (heard.checked) setState('done', '✓ 参加者IDを入れて「次へ」を押してください。');
+            else setState(null, '聞こえたら「音を確認しました」にチェックを入れてください。');
+        });
+    }
+
+    // 確認前に「次へ」を押したら、進まずに、次にやること（「音を確認」かチェック）を光らせて知らせる
     if (gate) {
         next.addEventListener('click', (e) => {
-            if (soundChecked) return;
+            if (heard && heard.checked) return;
             e.preventDefault();
             e.stopImmediatePropagation();
-            const st = document.getElementById('soundStatus');
-            if (st) { st.classList.remove('done'); st.classList.add('warn'); }
-            setSoundStatus('先に「🔊 音を確認」を押して、音が聞こえるか確かめてください。');
-            btn.classList.remove('attention');
-            void btn.offsetWidth;  // アニメーションを最初から流し直す
-            btn.classList.add('attention');
-            btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if (!heard || heard.disabled) {
+                setState('warn', '先に「🔊 音を確認」を押して、音が聞こえるか確かめてください。');
+                flash(btn);
+            } else {
+                setState('warn', '音が聞こえたら「音を確認しました」にチェックを入れてください。');
+                flash(heardLabel);
+            }
         }, true);
     }
 }
