@@ -103,11 +103,10 @@ def answer_row(data: Dict[str, Any]) -> Dict[str, Any]:
         "total_trials": _to_int(data.get("total_trials")),
         "condition": _to_int(data.get("condition")),
         "score": _to_int(data.get("score")),
-        "has_observer": (bool(data["has_observer"])
-                         if "has_observer" in data else None),
         "study": data.get("study"),
         "run_mode": data.get("run_mode"),
-        "task_ability": data.get("task_ability"),
+        # チームメイトAI（CPU）の能力。ブラウザーと condition.json では task_ability という名前
+        "teammate_ability": data.get("teammate_ability") or data.get("task_ability"),
         "guide_ability": data.get("guide_ability"),
         "guide_salience": data.get("guide_salience"),
         "session_id": data.get("session_id"),

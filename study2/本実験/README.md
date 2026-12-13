@@ -54,7 +54,7 @@
 | [js/observer.js](js/observer.js) | `applyAdvice` から `guideOnAdvice` を呼ぶ（2 行追加） |
 | [server/config.json](server/config.json) | `"guide_salience": "high"`（タイトル画面での見え方。練習ではアドバイスAI を出さない）、`"study": "study2"` |
 | [server/condition.json](server/condition.json)、[server/laten.json](server/laten.json) | 2×2×2 の 8 条件と練習用の条件、8×8 の Williams Design |
-| [server/main.py](server/main.py) | `/latin` が 8 試行（条件・`task_ability`・`guide_ability`・`salience`）を返す。ガイドAI は常に正確な助言と候補（`candidates`）を返す。回答 JSON に `task_ability`・`guide_ability`・`guide_salience` を記録 |
+| [server/main.py](server/main.py) | `/latin` が 8 試行（条件・`task_ability`・`guide_ability`・`salience`）を返す。ガイドAI は常に正確な助言と候補（`candidates`）を返す。回答 JSON に `teammate_ability`（CPU の能力）・`guide_ability`・`guide_salience` を記録 |
 | [questionnaire/questionnaire.js](questionnaire/questionnaire.js) | 操作チェック 2 問を足し、ガイドAI の記録（`guide_log`）を回答と一緒に送る |
 | [server/sessions.py](server/sessions.py) | 参加者（ブラウザーのタブ）ごとに Task AI・ガイドAI・条件を分けて持つ。オンラインで同時に何人参加しても条件が混ざらない |
 | [server/db.py](server/db.py)、[supabase/schema.sql](supabase/schema.sql) | 回答を Supabase の `s2_answers`（本実験）と `s2_salience_check`（SalienceCheck）に保存する |
@@ -64,7 +64,7 @@ URL の `?salience=low` はタイトル画面と練習の見え方だけを変�
 
 ## 記録（回答 1 行 ＝ 1 試行）
 
-- `condition`（1〜8）、`task_ability`・`guide_ability`・`guide_salience`（`high` / `low`）
+- `condition`（1〜8）、`teammate_ability`（CPU の能力）・`guide_ability`・`guide_salience`（アドバイスAI の能力・サリエンス。どれも `high` / `low`）
 - `answers`: `cpu_q1〜12`、`obs_q1〜12`、`mc_guide_ability`、`mc_guide_attention`、`pens_*`
 - `raw.guide_log`: ガイドAI の記録。`advice_presentations`（画面の文が変わるたびの時刻・状態〔normal / dropout / overupdate〕・文・誤りか・本来の正しい文）、
   `behavior_schedule`（欠落・過剰更新の区間）、`summary`（実際に出た助言の数と正答率、欠落・過剰更新の秒数）。

@@ -1338,6 +1338,10 @@ body.salience-high .sound-check-row { display: flex; }
     align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;
     margin: 10px auto 4px; font-weight: bold; color: #333;
 }
+.sound-confirm { margin: 4px 0 0; }
+.sound-status { margin: 4px 0 10px !important; color: #888 !important; font-weight: 600; font-size: 0.95em !important; }
+.sound-status.done { color: #1e8e3e !important; }
+#toNextBtn:disabled { background: #c9ced6; color: #f4f5f7; cursor: not-allowed; box-shadow: none; transform: none; }
 .btn.btn-sound { background: #f2c200; color: #3a2a00; padding: 8px 18px; font-size: 0.95em; }
 
 /* ---- 高サリエンス ---- */

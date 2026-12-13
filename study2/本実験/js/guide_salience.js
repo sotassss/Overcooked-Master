@@ -104,6 +104,29 @@ function initGuideSoundCheck() {
     btn.addEventListener('click', () => {
         unlockGuideAudio();
         setTimeout(() => playGuideChime('action', true), 60);
-        btn.textContent = '🔊 聞こえましたか？（もう一度鳴らす）';
+        btn.textContent = '🔊 もう一度鳴らす';
+        const heard = document.getElementById('soundHeard');
+        if (heard && heard.disabled) {
+            heard.disabled = false;
+            setSoundStatus('聞こえたら「音が聞こえました」にチェックを入れてください。聞こえないときは、音量・ミュート・イヤホンの接続を確かめて、もう一度鳴らしてください。');
+        }
     });
+    const heard = document.getElementById('soundHeard');
+    if (heard) {
+        heard.addEventListener('change', () => {
+            const next = document.getElementById('toNextBtn');
+            if (next && !(typeof CHECK_MODE !== 'undefined' && CHECK_MODE)) next.disabled = !heard.checked;
+            setSoundStatus(heard.checked ? '✓ 参加者IDを入れて「次へ」を押してください。'
+                : '聞こえたら「音が聞こえました」にチェックを入れてください。');
+            document.getElementById('soundStatus').classList.toggle('done', heard.checked);
+        });
+    }
+    // 本番用は、音が聞こえたと答えるまで「次へ」を押せない（チェック用はそのまま進める）
+    const next = document.getElementById('toNextBtn');
+    if (next && !(typeof CHECK_MODE !== 'undefined' && CHECK_MODE)) next.disabled = true;
+}
+
+function setSoundStatus(text) {
+    const el = document.getElementById('soundStatus');
+    if (el) el.textContent = text;
 }

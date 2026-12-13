@@ -201,6 +201,7 @@ async def save_questionnaire(data: dict):
     with open(CONDITION_PATH, encoding="utf-8") as f:
         _cond = {c["id"]: c for c in json.load(f)["conditions"]}.get(db._to_int(cond), {})
     data.setdefault("task_ability", _cond.get("task_ability"))
+    data.setdefault("teammate_ability", data.get("task_ability"))
     data.setdefault("guide_ability", _cond.get("guide_ability"))
     data.setdefault("guide_salience", _cond.get("salience") or _cfg.get("guide_salience", "high"))
 

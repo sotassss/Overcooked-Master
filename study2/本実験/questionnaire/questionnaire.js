@@ -411,7 +411,6 @@ if (isThreeStep) {
 
         // 8. その他メタデータ
         if (expTotal) responses.total_trials = parseInt(expTotal);
-        responses.has_observer = hasObserver;
         responses.timestamp = new Date().toISOString();
         if (typeof SESSION_ID !== 'undefined') responses.session_id = SESSION_ID;
         // 本番用（"main"）かチェック用（"check"）か（js/game.js が試行 1 の前に置いたもの）
