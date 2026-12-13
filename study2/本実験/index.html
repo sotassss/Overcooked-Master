@@ -223,14 +223,23 @@
                 </div>
             </div>
 
-            <div class="sound-check-row">
-                <span>🔊 音を出せる状態で参加してください。</span>
-                <button type="button" class="btn btn-sound" id="soundCheckBtn">🔊 音を確認</button>
+            <!-- 音の確認（js/guide_salience.js の initGuideSoundCheck）。本番用は 2 つ済むまで「次へ」で進めない -->
+            <div class="sound-card">
+                <div class="sound-card-title">🔊 音の確認<span>音を出せる状態で参加してください</span></div>
+                <div class="sound-steps">
+                    <div class="sound-step">
+                        <span class="sound-step-num">1</span>
+                        <button type="button" class="btn btn-sound" id="soundCheckBtn">音を鳴らす</button>
+                    </div>
+                    <div class="sound-step">
+                        <span class="sound-step-num">2</span>
+                        <label class="sound-confirm" id="soundHeardLabel">
+                            <input type="checkbox" id="soundHeard" disabled> 音を確認しました
+                        </label>
+                    </div>
+                </div>
+                <p class="sound-status" id="soundStatus"></p>
             </div>
-            <label class="pre-survey-confirm sound-confirm" id="soundHeardLabel">
-                <input type="checkbox" id="soundHeard" disabled> 音を確認しました
-            </label>
-            <p class="sound-status" id="soundStatus">「音を確認」を押して、音が聞こえるか確かめてください。</p>
 
             <div class="participant-row">
                 <label for="participantId">参加者ID:</label>

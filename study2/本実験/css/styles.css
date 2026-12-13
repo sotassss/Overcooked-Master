@@ -1338,13 +1338,34 @@ body.salience-high .sound-check-row { display: flex; }
     align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;
     margin: 10px auto 4px; font-weight: bold; color: #333;
 }
-.sound-status { margin: 4px 0 10px !important; color: #888 !important; font-weight: 600; font-size: 0.95em !important; }
-.sound-status.done { color: #1e8e3e !important; }
-.sound-status.warn { color: #c0392b !important; }
+/* 音の確認（タイトル画面） */
+.sound-card {
+    max-width: 520px; margin: 14px auto 12px; padding: 12px 18px 10px;
+    border: 1px solid #e6dcc8; border-radius: 12px; background: #fffaf0;
+}
+.sound-card-title { font-weight: bold; color: #333; margin-bottom: 10px; }
+.sound-card-title span { margin-left: 10px; font-weight: normal; font-size: 0.85em; color: #888; }
+.sound-steps { display: flex; justify-content: center; align-items: center; gap: 28px; flex-wrap: wrap; }
+.sound-step { display: flex; align-items: center; gap: 8px; }
+.sound-step-num {
+    width: 22px; height: 22px; border-radius: 50%; background: #c9b78f; color: #fff;
+    font-size: 0.8em; font-weight: bold; display: inline-flex; align-items: center; justify-content: center;
+}
+.btn.btn-sound { margin: 0; }
+.sound-confirm {
+    display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 8px;
+    font-size: 1em; color: #333; cursor: pointer;
+}
+.sound-confirm input { width: 20px; height: 20px; cursor: pointer; }
+.sound-confirm:has(input:disabled) { color: #aaa; cursor: not-allowed; }
+.sound-confirm input:disabled { cursor: not-allowed; }
+.sound-status { margin: 8px 0 0 !important; min-height: 1.4em; color: #888 !important; font-size: 0.88em !important; line-height: 1.5; }
+.sound-status:empty { min-height: 0; margin: 0 !important; }
+.sound-status.done { color: #1e8e3e !important; font-weight: 600; }
+.sound-status.warn { color: #c0392b !important; font-weight: 600; }
 /* 「音を確認」を押すまでの「次へ」（押すと案内が出るので disabled にはしない） */
 #toNextBtn.locked { background: #c9ced6; color: #f4f5f7; cursor: not-allowed; box-shadow: none; transform: none; }
 /* 確認前に「次へ」を押したときに「音を確認」を光らせる */
-.sound-confirm { margin: 2px 0 0; padding: 4px 12px; border-radius: 8px; }
 .sound-confirm.attention { animation: soundAttentionLabel 0.9s ease-in-out 3; }
 @keyframes soundAttentionLabel {
     0%, 100% { background: transparent; box-shadow: none; }
