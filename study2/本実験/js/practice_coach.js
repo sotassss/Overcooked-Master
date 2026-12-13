@@ -162,6 +162,8 @@ function coachDrawOverlay(target, stand) {
     ctx.fill('evenodd');
     // 人は暗くしない
     drawPlayer(human);
+    // 切るゲージは人の上に重なるので、いちばん上に描き直す（暗くもしない）
+    coachDrawGauges();
     // 目標を黄色の枠で点滅させる
     const pulse = 0.55 + 0.45 * Math.abs(Math.sin(performance.now() / 350));
     ctx.strokeStyle = `rgba(241, 196, 15, ${pulse})`;
@@ -185,6 +187,23 @@ function coachDrawOverlay(target, stand) {
         }
     }
     ctx.restore();
+}
+
+function coachDrawGauges() {
+    const S = TILE_SIZE;
+    for (const [key, progress] of Object.entries(cuttingProgress)) {
+        if (!(progress > 0 && progress < 100)) continue;
+        const [x, y] = key.split(',').map(Number);
+        // ふだんはマスの上に細く出るが、人と重なって見えにくいので、案内中はまな板のマスの下側に太く出す
+        const margin = S * 0.08, barH = S * 0.22, barY = y * S + S - barH - S * 0.06;
+        ctx.fillStyle = '#333';
+        ctx.fillRect(x * S + margin, barY, S - margin * 2, barH);
+        ctx.fillStyle = '#2ecc71';
+        ctx.fillRect(x * S + margin, barY, (S - margin * 2) * progress / 100, barH);
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x * S + margin, barY, S - margin * 2, barH);
+    }
 }
 
 function coachUpdate() {
