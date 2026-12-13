@@ -38,6 +38,7 @@ function resizeGame() {
 
 // ====== 初期化 ======
 let guideSalienceConfig = 'high';
+let preSurveyUrl = '';   // 本番用の同意書（Google フォーム。config.json の pre_survey_url）
 
 async function init() {
     canvas = document.getElementById('gameCanvas');
@@ -54,6 +55,7 @@ async function init() {
             if (cfg.condition_display !== undefined) conditionDisplayEnabled = cfg.condition_display;
             if (cfg.language) setLanguage(cfg.language);
             if (cfg.guide_salience) guideSalienceConfig = cfg.guide_salience;
+            if (cfg.pre_survey_url) preSurveyUrl = cfg.pre_survey_url;
         }
     } catch (e) {
         console.warn('設定取得失敗、デフォルト使用:', e);
@@ -104,6 +106,16 @@ async function init() {
     document.getElementById('toExperimentBtn').addEventListener('click', proceedToExperiment);
     document.getElementById('toPhase2StartBtn').addEventListener('click', startPhase2);
     document.getElementById('toNextBtn').addEventListener('click', onSetParticipant);
+    document.getElementById('openPreSurveyBtn').addEventListener('click', openPreSurvey);
+    document.getElementById('preSurveyDone').addEventListener('change', (e) => {
+        setPreSurveySubmitted(e.target.checked);
+    });
+    document.getElementById('preSurveyNextBtn').addEventListener('click', () => {
+        document.getElementById('preSurveyScreen').style.display = 'none';
+        document.getElementById('flowScreen').style.display = 'block';
+        applyZoom();
+    });
+    if (CHECK_MODE) document.getElementById('checkModeBadge').style.display = '';
     document.addEventListener('keydown', handleKeyDown);
 
     // タイトル画面もビューポートに収める
@@ -159,6 +171,15 @@ function hideGameElements() {
     document.querySelector('.top-row').style.display = 'none';
     document.querySelector('.game-container').style.display = 'none';
     document.querySelector('.info-bar').style.display = 'none';
+}
+
+// 練習: アドバイスAI（キャラクターと吹き出しの行）を隠し、通信も止める。
+// 本番の試行では showGameElements が行を表示し、applyTrialCondition が setObserverActive(true) で再開する
+function hideGuideForPractice() {
+    observerActive = false;
+    stopIncompleteSaladCheck();
+    if (typeof resetObserver === 'function') resetObserver();
+    document.querySelector('.top-row').style.display = 'none';
 }
 
 // ゲーム関連要素を表示
@@ -358,7 +379,7 @@ function endGame() {
         const trialNum = currentTrialIndex;
         const totalTrials = latinTrials.length;
         const condId = latinTrials[trialNum].condition;
-        const dbCond = latinTrials[trialNum].db_condition || condId;
+        const dbCond = condId;
         const hasObs = latinTrials[trialNum].has_observer ? 1 : 0;
 
         // 過去のスコアをsessionStorageに保存（同じセッションのみ共有）
@@ -393,9 +414,54 @@ function endGame() {
     }
 }
 
+// ====== 本番用とチェック用 ======
+// 本番用（index.html）: 参加者ID → 同意書（Google フォーム）→ 流れの説明・チュートリアル → 練習 → 本番 8 試行
+// チェック用（check.html = index.html?mode=check）: 参加者ID → すぐ本番の試行 1（8 試行とアンケートは本番と同じ）
+//   旧来の ?demo=1 もチェック用として扱う。
+// アンケートのページを行き来すると URL の指定が消えるので、どちらで始めたかは sessionStorage に残し、
+// 回答に run_mode（"main" / "check"）として入れる（questionnaire.js）。
+const _modeParams = new URLSearchParams(window.location.search);
+const CHECK_MODE = _modeParams.get('mode') === 'check' || _modeParams.get('demo') === '1';
+
+function runModeKey(pid) {
+    return `run_mode_pid_${pid}`;
+}
+
+// 同意書（Google フォーム）は新しいタブで開き、そこで回答・送信してもらう。
+// 別のタブの送信はこの画面からはわからないので、戻ってきた本人に「送信しました」をチェックしてもらう。
+// チェックできるのは「同意書を開く」を押したあとだけ。チェックすると「次へ」が明るくなって押せる。
+function showPreSurvey(pid) {
+    document.getElementById('preSurveyPid').textContent = pid;
+    document.getElementById('preSurveyScreen').style.display = 'block';
+    applyZoom();
+}
+
+function openPreSurvey() {
+    if (!preSurveyUrl) {
+        alert('同意書の URL が設定されていません（server/config.json の pre_survey_url）');
+        return;
+    }
+    window.open(preSurveyUrl, '_blank', 'noopener');
+    document.getElementById('preSurveyDone').disabled = false;
+    const status = document.getElementById('preSurveyStatus');
+    if (!status.classList.contains('done')) {
+        status.textContent = '同意書を送信したら、「同意書を送信しました」にチェックを入れてください。';
+    }
+}
+
+function setPreSurveySubmitted(done) {
+    const btn = document.getElementById('preSurveyNextBtn');
+    const status = document.getElementById('preSurveyStatus');
+    btn.disabled = !done;
+    status.classList.toggle('done', done);
+    status.textContent = done
+        ? '✓ ありがとうございます。「次へ」を押してください。'
+        : '同意書を送信したら、「同意書を送信しました」にチェックを入れてください。';
+}
+
 // ====== ラテン方格 ======
-// デモ用: index.html?demo=1 で事前説明・チュートリアル・練習を飛ばす（本番の試行・アンケートはそのまま）
-const DEMO_MODE = new URLSearchParams(window.location.search).get('demo') === '1';
+// 練習で使う条件（server/condition.json の 9: Task AI 中・ガイドAI 高）
+const PRACTICE_CONDITION_ID = 9;
 let latinTrials = null;      // [{trial, condition, label}, ...]
 let currentTrialIndex = 0;   // 現在の試行番号 (0-indexed)
 let participantId = null;
@@ -425,26 +491,28 @@ async function setupLatinSquare(pid, startTrial) {
         // タイトル画面を非表示
         document.getElementById('titleScreen').style.display = 'none';
 
+        // 最初から始めるときに、本番用かチェック用かを記録する（途中から戻るときは前の値を使う）
+        if (startTrial === 0 || !sessionStorage.getItem(runModeKey(pid))) {
+            sessionStorage.setItem(runModeKey(pid), CHECK_MODE ? 'check' : 'main');
+        }
+
         // アンケートからの復帰の場合は練習スキップして本番画面を表示
-        // Study 2 は 2×2 の 4 試行だけ（ウォームアップ・ベースラインなし）なので、途中から戻るときは常に本番画面へ
-        if (startTrial > 0) {
+        // Study 2 は 2×2×2 の 8 試行だけ（ウォームアップ・ベースラインなし）なので、途中から戻るときは常に本番画面へ
+        if (startTrial > 0 || CHECK_MODE) {
+            // チェック用: 同意書・説明・練習を飛ばして、すぐ本番の試行 1
+            isPracticeMode = false;
             practiceCompleted = true;
             await applyTrialCondition();
             await showExperimentScreen();
-        } else if (DEMO_MODE) {
-            // デモ（?demo=1）: 事前説明・チュートリアル・練習を飛ばして本番の説明から
-            isPracticeMode = false;
-            practiceCompleted = true;
-            document.getElementById('experimentIntroScreen').style.display = 'block';
-            applyZoom();
         } else {
-            // 最初から始める場合は流れ説明画面を表示
-            document.getElementById('flowScreen').style.display = 'block';
-            applyZoom();
+            // 本番用: まず同意書（→ 流れの説明 → チュートリアル → 練習 → 本番）
+            showPreSurvey(pid);
         }
     } catch (e) {
         console.error('ラテン方格取得エラー:', e);
-        alert('ラテン方格の取得に失敗しました');
+        alert('サーバーから試行の順番を取得できませんでした。\n\n'
+            + 'サーバーが起動していない可能性があります。study2/本実験/server で python main.py を実行し、'
+            + 'ブラウザーで http://localhost:8765/ を開いてください。');
         document.getElementById('participantId').disabled = false;
     }
 }
@@ -457,35 +525,27 @@ async function goToPracticeScreen() {
     // 練習説明画面を非表示
     document.getElementById('practiceIntroScreen').style.display = 'none';
 
-    // 練習用条件⑤（判断:中 / 実行:中）を適用
+    // 練習用の条件（condition.json の 9: Task AI 中）を適用
+    guideAbilityPrepare(null);
+    setGuideSalience(guideSalienceConfig);
     try {
         const res = await fetch(API_BASE + '/condition', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ condition: 5, session: SESSION_ID })
+            body: JSON.stringify({ condition: PRACTICE_CONDITION_ID, session: SESSION_ID })
         });
         const result = await res.json();
         if (result.status === 'ok') {
-            console.log('練習モード: 条件⑤（判断:中 / 実行:中）適用完了');
-            updateConditionDisplay(5);
+            console.log('練習モード: 条件 ' + PRACTICE_CONDITION_ID + '（Task AI 中）適用完了');
+            updateConditionDisplay(PRACTICE_CONDITION_ID);
         }
     } catch (e) {
         console.error('練習用条件適用エラー:', e);
     }
 
-    // ゲーム要素を表示
+    // ゲーム要素を表示（練習ではアドバイスAI を出さない）
     showGameElements();
-
-    // 練習中: Observer通信を停止し、吹き出しをグレーアウト（中身なし）
-    observerActive = false;
-    stopIncompleteSaladCheck();
-    const adviceBox = document.getElementById('adviceBox');
-    const adviceContent = document.getElementById('adviceContent');
-    if (adviceBox) adviceBox.classList.add('inactive');
-    if (adviceContent) {
-        adviceContent.textContent = '';
-        adviceContent.classList.add('advice-inactive');
-    }
+    hideGuideForPractice();
 
     // 練習用マップをロード
     await loadMapByName('prac');
@@ -583,27 +643,28 @@ async function goToObserverPracticeScreen() {
     // Observer練習説明画面を非表示
     document.getElementById('observerPracticeIntroScreen').style.display = 'none';
 
-    // 条件⑤を適用（中性能AI + Observer高精度）
+    // 練習用の条件（Task AI 中・ガイドAI は正確な助言だけ）を適用。
+    // サリエンスは全員同じ（config.json の guide_salience）にして、練習での見え方を参加者間でそろえる
+    guideAbilityPrepare(null);
+    setGuideSalience(guideSalienceConfig);
     try {
         const res = await fetch(API_BASE + '/condition', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ condition: 5, session: SESSION_ID })
+            body: JSON.stringify({ condition: PRACTICE_CONDITION_ID, session: SESSION_ID })
         });
         const result = await res.json();
         if (result.status === 'ok') {
-            console.log('Observer練習: 条件⑤適用完了');
-            updateConditionDisplay(5);
+            console.log('Observer練習: 条件 ' + PRACTICE_CONDITION_ID + ' 適用完了');
+            updateConditionDisplay(PRACTICE_CONDITION_ID);
         }
     } catch (e) {
         console.error('Observer練習用条件適用エラー:', e);
     }
 
-    // ゲーム要素を表示
+    // ゲーム要素を表示（練習ではアドバイスAI を出さない。CPU と協力することだけに慣れてもらう）
     showGameElements();
-
-    // Observer を有効化
-    setObserverActive(true);
+    hideGuideForPractice();
 
     // 練習用マップをロード
     await loadMapByName('prac');
@@ -712,12 +773,8 @@ function renderTrialOrder() {
         if (i < currentTrialIndex) badge.className += ' done';
         if (i === currentTrialIndex) badge.className += ' current';
         if (!latinTrials[i].has_observer) badge.className += ' baseline';
-        if (latinTrials[i].skip_questionnaire) {
-            badge.textContent = 'W';
-        } else {
-            badge.textContent = latinTrials[i].has_observer ? latinTrials[i].condition : 'BL';
-        }
-        badge.title = latinTrials[i].label;
+        // 参加者に条件がわからないよう、条件番号ではなく試行の番号を出す
+        badge.textContent = i + 1;
         orderEl.appendChild(badge);
     }
 
@@ -748,6 +805,12 @@ async function applyTrialCondition() {
 
     // Observer状態の切替（ベースライン: UI表示維持、状態送信のみ停止）
     setObserverActive(trial.has_observer);
+
+    // Study 2: この試行のガイドAI のサリエンス（見せ方）と能力（js/guide_ability.js）
+    setGuideSalience(trial.salience || guideSalienceConfig, true);
+    guideAbilityPrepare(trial.guide_ability);
+    console.log(`試行 ${currentTrialIndex + 1}: ${trial.code} (task=${trial.task_ability}, ` +
+                `guide=${trial.guide_ability}, salience=${trial.salience})`);
 }
 
 // ====== 条件セレクター ======

@@ -71,5 +71,6 @@
     "condition_display": false,
     "study": "study2",
     "guide_salience": "high",
-    "language": "japanese"
+    "language": "japanese",
+    "pre_survey_url": "https://docs.google.com/forms/d/e/1FAIpQLScU173c6hos5fHqp9tX7RbiJKp26jjI0zjJzk50D_oD3wkNTg/viewform"
 }

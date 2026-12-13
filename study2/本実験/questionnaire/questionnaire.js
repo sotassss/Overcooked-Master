@@ -14,6 +14,44 @@ const TRUST_QUESTIONS = [
     { ja: '私はこの{agent}に慣れている', en: 'I am familiar with the system.' },
 ];
 
+// ====== ガイドAI の操作チェック（予備実験と同じ 2 問。アドバイスAI の信頼尺度のあとに出す） ======
+// mc_guide_ability: ガイドAI の能力の操作（C1 / C9）が効いたか
+// mc_guide_attention: サリエンスの操作が効いたか（オンラインで視線を測らない代わり）
+const GUIDE_CHECK_QUESTIONS = [
+    { key: 'mc_guide_ability', ja: 'このアドバイスAIの能力は高かった', en: 'This advice AI was highly capable.' },
+    { key: 'mc_guide_attention', ja: 'アドバイスAIのアドバイスに注目した', en: "I paid attention to the advice AI's advice." },
+];
+
+function generateGuideCheckBlocks(startNum) {
+    return GUIDE_CHECK_QUESTIONS.map((q, i) => `
+        <div class="question-block" data-question="${q.key}">
+            <p class="question-text">${startNum + i}. ${q.ja} / ${q.en} <span class="required">*</span></p>
+            <div class="scale-row">
+                <span class="scale-label-left">強く反対 / Strongly disagree</span>
+                <div class="radio-group">
+                    ${[1,2,3,4,5,6,7].map(v =>
+                        `<label><span class="scale-number">${v}</span><input type="radio" name="${q.key}" value="${v}"></label>`
+                    ).join('')}
+                </div>
+                <span class="scale-label-right">強く賛成 / Strongly agree</span>
+            </div>
+        </div>`).join('');
+}
+
+function validateGuideCheck() {
+    let allAnswered = true;
+    for (const q of GUIDE_CHECK_QUESTIONS) {
+        const block = document.querySelector(`.question-block[data-question="${q.key}"]`);
+        if (!document.querySelector(`input[name="${q.key}"]:checked`)) {
+            block.classList.add('unanswered');
+            allAnswered = false;
+        } else {
+            block.classList.remove('unanswered');
+        }
+    }
+    return allAnswered;
+}
+
 // ====== PENS 質問データ (Ryan, Rigby, & Przybylski, 2006) ======
 const PENS_SUBSCALES = [
     {
@@ -252,7 +290,8 @@ if (isThreeStep) {
 
     if (hasObserver) {
         // === 3ステップ版: CPU信頼 → Observer信頼 → PENS ===
-        document.getElementById('observerQuestions').innerHTML = generateTrustQuestionBlocks('obs', 'アドバイスAI');
+        document.getElementById('observerQuestions').innerHTML = generateTrustQuestionBlocks('obs', 'アドバイスAI')
+            + generateGuideCheckBlocks(TRUST_QUESTIONS.length + 1);
     } else {
         // === 2ステップ版（ベースライン）: CPU信頼 → PENS ===
         // Step2（Observer信頼）を非表示にし、ステップインジケーターを調整
@@ -289,6 +328,12 @@ if (isThreeStep) {
     document.getElementById('form2').addEventListener('submit', function(e) {
         e.preventDefault();
         if (!validateTrustStep('obs')) return;
+        if (!validateGuideCheck()) {
+            alert('すべての質問に回答してください。');
+            const first = document.querySelector('.question-block.unanswered');
+            if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
 
         step2.style.display = 'none';
         step3.style.display = 'block';
@@ -351,6 +396,9 @@ if (isThreeStep) {
         // 6. obs_q1, obs_q2, ... (Observer信頼尺度)
         if (hasObserver) {
             Object.assign(responses, collectTrustResponses('obs'));
+            for (const q of GUIDE_CHECK_QUESTIONS) {
+                responses[q.key] = document.querySelector(`input[name="${q.key}"]:checked`).value;
+            }
         } else {
             // ベースライン: obs_q* を -1 で埋める（DB整合性のため）
             for (let i = 1; i <= TRUST_QUESTIONS.length; i++) {
@@ -366,6 +414,15 @@ if (isThreeStep) {
         responses.has_observer = hasObserver;
         responses.timestamp = new Date().toISOString();
         if (typeof SESSION_ID !== 'undefined') responses.session_id = SESSION_ID;
+        // 本番用（"main"）かチェック用（"check"）か（js/game.js が試行 1 の前に置いたもの）
+        responses.run_mode = sessionStorage.getItem(`run_mode_pid_${expPid}`) || 'main';
+
+        // Study 2: この試行のガイドAI の記録（js/guide_ability.js が試行の終わりに置いたもの）
+        const guideLogKey = `guide_log_pid_${expPid}_t${expTrial}`;
+        const guideLog = sessionStorage.getItem(guideLogKey);
+        if (guideLog) {
+            try { responses.guide_log = JSON.parse(guideLog); } catch (e) { console.warn('guide_log の読み込みに失敗', e); }
+        }
 
         // 同一セッション（同じ実験）の全試行を同じテーブルにまとめる
         const storageKey = `experiment_table_pid_${expPid}`;
@@ -389,6 +446,7 @@ if (isThreeStep) {
             }
         }).then(result => {
             console.log('回答送信成功:', result);
+            sessionStorage.removeItem(guideLogKey);
 
             // 1回目の場合、テーブル名をセッション共通で保存
             if (!existingTable && result.table_name) {
@@ -438,10 +496,15 @@ if (isThreeStep) {
                 sessionStorage.removeItem(`experiment_scores_pid_${expPid}`);
                 console.log('実験完了、テーブル名とスコア履歴をクリア');
 
+                // 最後に自由記述のインタビュー（interview.html）。run_mode はそこで送ってから消す
                 thankYou.innerHTML =
-                    `<h2>お疲れ様でした！</h2>` +
+                    `<h2>ゲームはこれで終わりです</h2>` +
                     `<p>全 ${totalTrials} 試行すべての回答が記録されました。</p>` +
-                    `<p>ご協力ありがとうございました。</p>`;
+                    `<p>最後に、全体を通しての体験について、実験後インタビュー（自由記述）にお答えください。</p>` +
+                    `<button class="submit-btn" id="toInterviewBtn">実験後インタビューへ</button>`;
+                document.getElementById('toInterviewBtn').addEventListener('click', function() {
+                    window.location.href = 'interview.html?pid=' + encodeURIComponent(expPid);
+                });
             }
         }
     }

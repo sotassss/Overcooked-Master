@@ -4,7 +4,8 @@
 //   high（Study 2 の本番）: 大きいキャラクター、待機中の動き、アドバイスが変わるたびに
 //                           跳ねる・光る・吹き出しが弾む・効果音（チャイム）
 //   low （Study 1 と同じ）: 小さい静止画と文字の箱だけ
-// 決め方: URL の ?salience=low|high が最優先。なければ server/config.json の guide_salience。
+// 決め方: 本番の試行では条件（condition.json の salience）で決める（force）。
+// それ以外の画面（タイトル・練習）は URL の ?salience=low|high、なければ server/config.json の guide_salience。
 
 let guideSalience = 'high';
 let guideAudioCtx = null;
@@ -14,9 +15,9 @@ let guideAnimTimer = null;
 const GUIDE_SOUND_MIN_INTERVAL_MS = 1200;   // 効果音の最短間隔（鳴りすぎ防止）
 const GUIDE_SOUND_GAIN = 0.18;               // 効果音の音量（0〜1）
 
-function setGuideSalience(level) {
+function setGuideSalience(level, force) {
     const q = new URLSearchParams(location.search).get('salience');
-    if (q === 'low' || q === 'high') level = q;
+    if (!force && (q === 'low' || q === 'high')) level = q;
     guideSalience = (level === 'low') ? 'low' : 'high';
     document.body.classList.toggle('salience-high', guideSalience === 'high');
     document.body.classList.toggle('salience-low', guideSalience === 'low');

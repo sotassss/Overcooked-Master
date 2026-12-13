@@ -110,30 +110,30 @@ async def set_condition(data: dict):
 
     session = get_session(data.get("session"))
     config = session.apply_condition(target)
-    # 予備実験（SalienceCheck）は、過剰更新のために助言の候補も受け取る
-    session.observer.include_candidates = bool(data.get("candidates"))
+    # 過剰更新（ガイドAI 能力 低）のために、助言の候補も返す。
+    # 本実験はつねに返す（js/guide_ability.js が使う）。予備実験（SalienceCheck）は candidates: true で頼む
+    session.observer.include_candidates = bool(data.get("candidates")) or "guide_ability" in target
 
     print(f"[Server] session={session.session_id} 条件 {cond_id} ({target['label']}) に切替 "
-          f"(observer_accuracy={config['observer_accuracy']}, "
-          f"error_rate={config.get('observer_error_rate', 0.4)})")
+          f"(guide_ability={target.get('guide_ability')}, salience={target.get('salience')})")
     return {"status": "ok", "condition": cond_id, "label": target["label"]}
 
 
 @app.get("/latin/{participant_id}")
 async def get_latin_order(participant_id: int):
-    """参加者IDからラテン方格に基づく条件順序を返す。
+    """参加者IDから Williams Design（8×8）に基づく条件順序を返す。
 
-    Study 2 は 2×2（Task AI 能力 × ガイドAI 正確性）の 4 試行だけ。
-    Study 1 にあったウォームアップ（試行0）とベースライン（アドバイスなし 2 試行）は行わない。
+    Study 2 本実験は 2×2×2（Task AI 能力 × ガイドAI 能力 × ガイドAI サリエンス）の 8 試行。
+    ウォームアップ・ベースライン（アドバイスなし）は行わない。
     """
     with open(LATIN_PATH, encoding="utf-8") as f:
         latin = json.load(f)
 
-    # ID → 行番号 (1-4 に循環)
-    row_key = str((participant_id - 1) % 4 + 1)
+    # ID → 行番号（1〜行数に循環）
+    n_rows = len(latin["square"])
+    row_key = str((participant_id - 1) % n_rows + 1)
     latin_order = latin["square"][row_key]
 
-    # condition.json からラベル・has_observer を取得
     with open(CONDITION_PATH, encoding="utf-8") as f:
         conditions = json.load(f)
     cond_map = {c["id"]: c for c in conditions["conditions"]}
@@ -144,9 +144,12 @@ async def get_latin_order(participant_id: int):
         trials.append({
             "trial": i,
             "condition": cid,
-            "db_condition": c.get("db_condition", cid),
+            "code": c.get("code", ""),
             "label": c.get("label", ""),
             "has_observer": c.get("has_observer", True),
+            "task_ability": c.get("task_ability"),
+            "guide_ability": c.get("guide_ability"),
+            "salience": c.get("salience"),
         })
 
     return {"participant_id": participant_id, "row": int(row_key), "trials": trials}
@@ -191,10 +194,15 @@ async def save_questionnaire(data: dict):
     else:
         file_name = f"ans_{timestamp}.json"
 
-    # Study 2: どの研究・どのサリエンスで取ったデータかを残す
+    # Study 2: どの研究のデータかを残す。条件（Task AI 能力・ガイドAI 能力・サリエンス）は
+    # クライアントが送らなくても condition.json から埋める
     _cfg = load_config()
     data.setdefault("study", _cfg.get("study", "study2"))
-    data.setdefault("guide_salience", _cfg.get("guide_salience", "high"))
+    with open(CONDITION_PATH, encoding="utf-8") as f:
+        _cond = {c["id"]: c for c in json.load(f)["conditions"]}.get(db._to_int(cond), {})
+    data.setdefault("task_ability", _cond.get("task_ability"))
+    data.setdefault("guide_ability", _cond.get("guide_ability"))
+    data.setdefault("guide_salience", _cond.get("salience") or _cfg.get("guide_salience", "high"))
 
     file_path = ANSWER_DIR / file_name
     with open(file_path, "w", encoding="utf-8") as f:
@@ -213,6 +221,30 @@ async def save_questionnaire(data: dict):
         return JSONResponse(status_code=502, content={"status": "error", "db": "error"})
     print(f"[Supabase] 保存しました ({db.ANSWERS_TABLE}): participant={pid} trial={trial}")
     return {"status": "ok", "file": file_name, "db": "ok"}
+
+
+@app.post("/interview")
+async def save_interview(data: dict):
+    """最後の自由記述のインタビュー（questionnaire/interview.js）を保存する。
+
+    questionnaire/answer/ に JSON で保存し、Supabase の設定があれば s2_interview にも入れる。
+    """
+    ANSWER_DIR.mkdir(parents=True, exist_ok=True)
+    timestamp = datetime.now(JST).strftime("%Y%m%d_%H%M%S")
+    pid = _safe_name_part(data.get("id", "x"))
+    data.setdefault("study", load_config().get("study", "study2"))
+    file_path = ANSWER_DIR / f"interview_p{pid}_{timestamp}.json"
+    with open(file_path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+    print(f"インタビューの回答を保存: {file_path}")
+
+    if not db.is_enabled():
+        return {"status": "ok", "file": file_path.name, "db": "skipped"}
+    error = await db.insert(db.INTERVIEW_TABLE, db.interview_row(data))
+    if error:
+        print(f"[Supabase] 送信エラー ({db.INTERVIEW_TABLE}): {error}")
+        return JSONResponse(status_code=502, content={"status": "error", "db": "error"})
+    return {"status": "ok", "file": file_path.name, "db": "ok"}
 
 
 @app.post("/salience-check/answer")

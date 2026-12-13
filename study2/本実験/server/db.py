@@ -47,6 +47,7 @@ SUPABASE_SECRET_KEY = (os.environ.get("SUPABASE_SECRET_KEY")
 
 ANSWERS_TABLE = "s2_answers"
 SALIENCE_CHECK_TABLE = "s2_salience_check"
+INTERVIEW_TABLE = "s2_interview"
 
 
 def is_enabled() -> bool:
@@ -93,7 +94,7 @@ def answer_row(data: Dict[str, Any]) -> Dict[str, Any]:
     """本実験のアンケート回答（questionnaire.js が送る形）を s2_answers の 1 行にする"""
     answers = {}
     for key, val in data.items():
-        if key.startswith(("cpu_q", "obs_q", "pens_")):
+        if key.startswith(("cpu_q", "obs_q", "pens_", "mc_")):
             iv = _to_int(val)
             answers[key] = iv if iv is not None else val
     return {
@@ -105,10 +106,30 @@ def answer_row(data: Dict[str, Any]) -> Dict[str, Any]:
         "has_observer": (bool(data["has_observer"])
                          if "has_observer" in data else None),
         "study": data.get("study"),
+        "run_mode": data.get("run_mode"),
+        "task_ability": data.get("task_ability"),
+        "guide_ability": data.get("guide_ability"),
         "guide_salience": data.get("guide_salience"),
         "session_id": data.get("session_id"),
         "client_timestamp": data.get("timestamp"),
         "answers": answers,
+        "raw": data,
+    }
+
+
+def interview_row(data: Dict[str, Any]) -> Dict[str, Any]:
+    """最後の自由記述のインタビュー（interview.js が送る形）を s2_interview の 1 行にする"""
+    answers = data.get("answers") or {}
+    return {
+        "participant_id": _to_int(data.get("id")),
+        "run_mode": data.get("run_mode"),
+        "study": data.get("study"),
+        "session_id": data.get("session_id"),
+        "client_timestamp": data.get("timestamp"),
+        "q1_impression": answers.get("q1_impression"),
+        "q3_relation": answers.get("q3_relation"),
+        "q4_guide_to_cpu": answers.get("q4_guide_to_cpu"),
+        "q5_cpu_to_guide": answers.get("q5_cpu_to_guide"),
         "raw": data,
     }
 

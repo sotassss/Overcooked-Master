@@ -61,7 +61,7 @@ const _dict = {
     'practiceOver.score': { japanese: 'スコア: {0}点', english: 'Score: {0}pts' },
     'practiceOver.failMsg': { japanese: '60点以上で合格です。もう一度練習しましょう。', english: 'Score 60+ to pass. Let\'s practice again.' },
     'practiceOver.retry': { japanese: '🔄 もう一度練習', english: '🔄 Retry Practice' },
-    'practiceOver.toObserver': { japanese: '▶️ Observer付き練習へ', english: '▶️ Practice with Observer' },
+    'practiceOver.toObserver': { japanese: '▶️ CPUと協力する練習へ', english: '▶️ Practice with the CPU' },
     'practiceOver.toExperiment': { japanese: '▶️ 実験を始める', english: '▶️ Start Experiment' },
 
     // 条件表示

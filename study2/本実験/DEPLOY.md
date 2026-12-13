@@ -13,6 +13,7 @@
 1. https://supabase.com/dashboard で **New project** を作る（Region は Tokyo）。
 2. 左の **SQL Editor** を開き、[supabase/schema.sql](supabase/schema.sql) の中身をすべて貼り付けて **Run** を押す。
    - テーブル `s2_answers`・`s2_salience_check` と、分析用のビュー `s2_answers_flat` ができる。
+   - **予備実験のときに作ったプロジェクトをそのまま使う場合も、もう一度全部を Run する**（2×2×2 の列 `task_ability`・`guide_ability` が足され、ビューが作り直される。既存のデータは消えない）。
 3. **Project Settings → API Keys** で、次の 2 つを控える。
    - Project URL（`https://xxxxx.supabase.co`）
    - **Secret key**（`sb_secret_...`）。Legacy タブの `service_role` キーでもよい。
@@ -34,8 +35,9 @@ Secret key はデータベースを自由に読み書きできるキーなので
 ## 3. 動作確認（毎回の募集の前に）
 
 1. `https://<URL>/healthz` を開き、`"db": true` になっていることを確かめる。`false` なら環境変数が入っていない。
-2. `https://<URL>/` を開き、参加者 ID に練習用の番号（例: `9001`）を入れて最後まで通す。
-3. Supabase の **Table Editor** で `s2_answers` に 4 行（試行 1〜4）入っていることを確かめる。
+2. `https://<URL>/check.html` を開き、参加者 ID に確認用の番号（例: `9001`）を入れて 8 試行を最後まで通す。
+   本番用の `https://<URL>/` でも、同意書のフォームがログインなしで開けることを確かめる。
+3. Supabase の **Table Editor** で `s2_answers` に 8 行（試行 1〜8）入っていて、`task_ability`・`guide_ability`・`guide_salience` が埋まっていることを確かめる。
 4. SalienceCheck も使うなら `https://<URL>/salience-check/` で同じように確かめ、`s2_salience_check` を見る。
 5. 確認用の行は Table Editor で消しておく（または分析で参加者 ID 9000 番台を除く）。
 
@@ -43,10 +45,12 @@ Secret key はデータベースを自由に読み書きできるキーなので
 
 | 実験 | URL |
 | --- | --- |
-| 本実験 | `https://<URL>/` |
+| 本実験（本番用: 同意書 → 練習 → 8 試行） | `https://<URL>/` |
+| 本実験（チェック用: すぐ 8 試行。動作確認・見比べ用。回答は `run_mode = check`） | `https://<URL>/check.html` |
 | SalienceCheck | `https://<URL>/salience-check/` |
 
-参加者 ID はラテン方格の行（`(ID - 1) mod 4 + 1`）を決めるので、参加者ごとに重ならない番号を渡す。
+参加者 ID は Williams Design の行（`(ID - 1) mod 8 + 1`）を決めるので、参加者ごとに重ならない番号を 1 から順に渡す。
+8 人ごとに全行がそろう。途中で抜けた人が出たら、同じ行になる番号（抜けた ID ＋ 8 の倍数）で補充する。
 
 ## データの取り出し
 

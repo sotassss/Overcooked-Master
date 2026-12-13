@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>実験後インタビュー - Overcooked協調タスク</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* ゲームの画面（index.html）と同じ背景色にする */
+        body { background: #f5f0e8; }
+        .interview-item { margin: 0 0 26px; }
+        .interview-item .question-text { margin-bottom: 8px; }
+        .interview-item textarea {
+            width: 100%; box-sizing: border-box; min-height: 120px; padding: 10px 12px;
+            font: inherit; font-size: 1em; line-height: 1.6;
+            border: 1.5px solid #cfd6e0; border-radius: 8px; resize: vertical;
+        }
+        .interview-item textarea:focus { outline: none; border-color: #3498db; }
+        .interview-item.unanswered textarea { border-color: #e74c3c; background: #fff6f5; }
+        .interview-hint { color: #777; font-size: 0.9em; margin: 4px 0 0; }
+        .roles-figure { margin: 0 0 28px; padding: 16px; background: #fbf8f3; border: 1px solid #e6dfd3; border-radius: 10px; }
+        .roles-figure img { display: block; width: 100%; max-width: 440px; margin: 0 auto; height: auto; border-radius: 6px; }
+        .roles-legend { list-style: none; padding: 0; margin: 14px 0 4px; line-height: 1.7; }
+        .roles-legend li { margin: 6px 0; display: flex; align-items: baseline; gap: 10px; }
+        .role-chip { flex: none; display: inline-block; min-width: 7.5em; text-align: center; color: #fff;
+                     font-weight: 700; font-size: 0.9em; border-radius: 6px; padding: 1px 10px; }
+        .role-cpu { background: #c81e8c; }
+        .role-guide { background: #de8c00; }
+        .role-you { background: #286edc; }
+        .roles-note { color: #666; font-size: 0.9em; margin: 8px 0 0; }
+    </style>
+</head>
+<body>
+    <div class="questionnaire-wrapper">
+        <div class="questionnaire-container">
+            <h1>実験後インタビュー</h1>
+            <div class="experiment-info" id="experimentInfo"></div>
+
+            <div id="interviewStep">
+                <p class="description" style="margin-bottom: 24px;">
+                    8回のゲームを通しての体験について、ご自由にお書きください。<br>
+                    正しい答えや間違った答えはありません。感じたことをそのままお書きください。
+                </p>
+                <!-- 質問の「CPU」「アドバイスAI」が画面のどれかを示す（画像は images/interview_roles.png） -->
+                <div class="roles-figure">
+                    <img src="../images/interview_roles.png" alt="ゲーム画面。上部のキャラクターと吹き出しがアドバイスAI、盤面の紫のキャラクターがCPU、青のキャラクターがあなた">
+                    <ul class="roles-legend">
+                        <li><span class="role-chip role-cpu">CPU</span>盤面でいっしょに料理をした、紫の服のキャラクター</li>
+                        <li><span class="role-chip role-guide">アドバイスAI</span>画面の上でアドバイスを表示していたキャラクターと吹き出し</li>
+                        <li><span class="role-chip role-you">あなた</span>あなたが操作した、青の服のキャラクター</li>
+                    </ul>
+                    <p class="roles-note">※ アドバイスの文の中の「AI」（例:「AIから受け取りましょう」）は、CPU のことです。</p>
+                </div>
+
+                <form id="interviewForm">
+                    <div id="interviewQuestions"></div>
+                    <button type="submit" class="submit-btn" id="interviewSubmitBtn">回答を送信する</button>
+                </form>
+            </div>
+
+            <div id="thankYou" class="thank-you" style="display: none;">
+                <h2>お疲れ様でした！</h2>
+                <p>すべての回答が記録されました。ご協力ありがとうございました。</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/config.js"></script>
+    <script src="interview.js"></script>
+</body>
+</html>
