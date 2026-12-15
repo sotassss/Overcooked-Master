@@ -36,7 +36,7 @@
 | タイトル画面 | — | 「音を確認」ボタンと、動き・音の説明を 1 行追加 |
 | 試行 | ウォームアップ 1 ＋ ベースライン（アドバイスなし）2 ＋ 2×2 の 4（計 7） | **2×2×2 の 8 試行**（全試行でアドバイスAI が出る。試行 1〜8）。サリエンス低の 4 試行は Study 1 と同じ見た目 |
 | ガイドAI の能力 | 誤り率 40% のトマト↔レタス入れ替え | 予備実験の C1 / C9（上の表） |
-| 試行ごとの質問 | 信頼尺度 2 つ＋PENS | 同じ＋アドバイスAI の信頼尺度のあとに 2 問（`mc_guide_ability`「このアドバイスAIの能力は高かった」、`mc_guide_attention`「アドバイスAIのアドバイスに注目した」。予備実験と同じ文言の操作チェック） |
+| 試行ごとの質問 | 信頼尺度 2 つ＋PENS | 同じ（アドバイスAI への操作チェックの質問は置かない。操作の効き方は予備実験で確認済み） |
 
 変えていないもの（Study 1 と比べられるように揃えている）
 
@@ -55,7 +55,7 @@
 | [server/config.json](server/config.json) | `"guide_salience": "high"`（タイトル画面での見え方。練習ではアドバイスAI を出さない）、`"study": "study2"` |
 | [server/condition.json](server/condition.json)、[server/laten.json](server/laten.json) | 2×2×2 の 8 条件と練習用の条件、8×8 の Williams Design |
 | [server/main.py](server/main.py) | `/latin` が 8 試行（条件・`task_ability`・`guide_ability`・`salience`）を返す。ガイドAI は常に正確な助言と候補（`candidates`）を返す。回答 JSON に `teammate_ability`（CPU の能力）・`guide_ability`・`guide_salience` を記録 |
-| [questionnaire/questionnaire.js](questionnaire/questionnaire.js) | 操作チェック 2 問を足し、ガイドAI の記録（`guide_log`）を回答と一緒に送る |
+| [questionnaire/questionnaire.js](questionnaire/questionnaire.js) | ガイドAI の記録（`guide_log`）を回答と一緒に送る |
 | [server/sessions.py](server/sessions.py) | 参加者（ブラウザーのタブ）ごとに Task AI・ガイドAI・条件を分けて持つ。オンラインで同時に何人参加しても条件が混ざらない |
 | [server/db.py](server/db.py)、[supabase/schema.sql](supabase/schema.sql) | 回答を Supabase の `s2_answers`（本実験）と `s2_salience_check`（SalienceCheck）に保存する |
 
@@ -65,7 +65,7 @@ URL の `?salience=low` はタイトル画面と練習の見え方だけを変�
 ## 記録（回答 1 行 ＝ 1 試行）
 
 - `condition`（1〜8）、`teammate_ability`（CPU の能力）・`guide_ability`・`guide_salience`（アドバイスAI の能力・サリエンス。どれも `high` / `low`）
-- `answers`: `cpu_q1〜12`、`obs_q1〜12`、`mc_guide_ability`、`mc_guide_attention`、`pens_*`
+- `answers`: `cpu_q1〜12`、`obs_q1〜12`、`pens_*`
 - `raw.guide_log`: ガイドAI の記録。`advice_presentations`（画面の文が変わるたびの時刻・状態〔normal / dropout / overupdate〕・文・誤りか・本来の正しい文）、
   `behavior_schedule`（欠落・過剰更新の区間）、`summary`（実際に出た助言の数と正答率、欠落・過剰更新の秒数）。
   60% は 10 回ずつのブロックで決めるので、1 試行の実際の正答率は少しぶれる（予備実験の C9 で 0.54〜0.61）
