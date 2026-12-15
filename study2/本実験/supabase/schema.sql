@@ -128,22 +128,58 @@ alter table public.s2_answers enable row level security;
 
 -- ============================================================
 -- 本実験: 最後の自由記述のインタビュー（interview.js が送る内容）。1 人 1 行
--- 質問は Study 1 のインタビューの Q1・Q3・Q4・Q5（「AIパートナー」を「CPU」と言い換え）
+-- 質問はアドバイスAI → CPU の信頼の波及を中心に聞く 5 問（質問文そのものは raw の questions にも入る）
 -- ============================================================
 create table if not exists public.s2_interview (
-    id               bigint generated always as identity primary key,
-    received_at      timestamptz not null default now(),
-    participant_id   integer,
-    run_mode         text,           -- "main" / "check"
-    study            text,
-    session_id       text,
-    client_timestamp text,
-    q1_impression    text,           -- 今日のゲーム全体を振り返って、どんな印象が残っていますか？
-    q3_relation      text,           -- アドバイスAIの内容と、CPUの実際の動きとの関係を、どのように捉えていましたか？
-    q4_guide_to_cpu  text,           -- アドバイスAIが信頼できないと感じたとき、CPUへの見方に影響はありましたか？
-    q5_cpu_to_guide  text,           -- 逆に、CPUの動きが良かった（または悪かった）とき、アドバイスAIへの見方に影響はありましたか？
-    raw              jsonb not null
+    id                   bigint generated always as identity primary key,
+    received_at          timestamptz not null default now(),
+    participant_id       integer,
+    run_mode             text,       -- "main" / "check"
+    study                text,
+    session_id           text,
+    client_timestamp     text,
+    q1_impression        text,       -- ゲーム全体を通して、どんな印象が残りましたか？
+    q2_guide_to_cpu_low  text,       -- アドバイスAIが頼りないと感じた回で、CPUへの信頼は変わりましたか？
+    q3_guide_to_cpu_high text,       -- アドバイスAIが頼りになると感じた回で、CPUへの信頼は変わりましたか？
+    q4_salience          text,       -- 2・3で答えたことは、アドバイスの表示が目立つ回と目立たない回で違いましたか？
+    q5_cpu_to_guide      text,       -- 逆に、CPUの動きが良かった回や悪かった回で、アドバイスAIへの信頼は変わりましたか？
+    raw                  jsonb not null
 );
+
+-- 質問を作り直す前（Study 1 の Q1・Q3・Q4・Q5 の 4 問）のテーブルがあるときは、新しい列で作り直す。
+-- id・受け取った時刻・q1_impression・raw はそのまま写す（前の質問の回答は raw の answers に残る）。
+-- 何度実行してもよい
+do $$
+begin
+    if exists (select 1 from information_schema.columns
+               where table_schema = 'public' and table_name = 's2_interview' and column_name = 'q3_relation') then
+        create table public.s2_interview_new (
+            id                   bigint generated always as identity primary key,
+            received_at          timestamptz not null default now(),
+            participant_id       integer,
+            run_mode             text,
+            study                text,
+            session_id           text,
+            client_timestamp     text,
+            q1_impression        text,
+            q2_guide_to_cpu_low  text,
+            q3_guide_to_cpu_high text,
+            q4_salience          text,
+            q5_cpu_to_guide      text,
+            raw                  jsonb not null
+        );
+        insert into public.s2_interview_new
+            (id, received_at, participant_id, run_mode, study, session_id, client_timestamp, q1_impression, raw)
+        overriding system value
+        select id, received_at, participant_id, run_mode, study, session_id, client_timestamp, q1_impression, raw
+        from public.s2_interview;
+        drop table public.s2_interview;
+        alter table public.s2_interview_new rename to s2_interview;
+        alter table public.s2_interview rename constraint s2_interview_new_pkey to s2_interview_pkey;
+        perform setval(pg_get_serial_sequence('public.s2_interview', 'id'),
+                       coalesce((select max(id) from public.s2_interview), 0) + 1, false);
+    end if;
+end $$;
 
 alter table public.s2_interview enable row level security;
 

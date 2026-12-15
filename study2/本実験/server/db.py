@@ -126,8 +126,9 @@ def interview_row(data: Dict[str, Any]) -> Dict[str, Any]:
         "session_id": data.get("session_id"),
         "client_timestamp": data.get("timestamp"),
         "q1_impression": answers.get("q1_impression"),
-        "q3_relation": answers.get("q3_relation"),
-        "q4_guide_to_cpu": answers.get("q4_guide_to_cpu"),
+        "q2_guide_to_cpu_low": answers.get("q2_guide_to_cpu_low"),
+        "q3_guide_to_cpu_high": answers.get("q3_guide_to_cpu_high"),
+        "q4_salience": answers.get("q4_salience"),
         "q5_cpu_to_guide": answers.get("q5_cpu_to_guide"),
         "raw": data,
     }

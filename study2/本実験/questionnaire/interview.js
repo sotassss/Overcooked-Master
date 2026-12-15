@@ -1,18 +1,29 @@
 // ====== 実験後インタビュー（自由記述） ======
 // 8 試行のアンケートがすべて終わったあとに 1 回だけ出す（questionnaire.js の showPostSubmit から来る）。
-// 質問は Study 1 のインタビュー（study1/docs/interview/）の Q1・Q3・Q4・Q5 と同じ内容。
-// Study 2 の画面では Task AI を「CPU」と呼んでいるので、「AIパートナー」を「CPU」に置き換えている。
+// Study 2 の中心はアドバイスAI（ガイドAI）→ CPU（チームメイトAI）への信頼の波及なので、
+// 1 問目のウォームアップのあと、その向きを「信頼が下がる回」「上がる回」に分けて直接聞き（2・3 問目）、
+// 表示の目立ち方で波及の強さが違ったか（4 問目）、比べるために逆向き（CPU → アドバイスAI、5 問目）を聞く。
+// 聞き返しができないので、質問文に「どう変わったか・なぜか」まで書いてもらうよう入れ、入力欄に書き方の例を出す。
+// Study 2 の画面では Task AI を「CPU」、ガイドAI を「アドバイスAI」と呼んでいる。
 // 回答はサーバーの /interview に送り、Supabase の s2_interview に 1 人 1 行で入る。
 
+const IV_EXAMPLE = 'どの回で、どう感じたかを具体的に書いてください。';
 const INTERVIEW_QUESTIONS = [
-    { key: 'q1_impression', study1: 'Q1',
-      text: '今日のゲーム全体を振り返って、どんな印象が残っていますか？' },
-    { key: 'q3_relation', study1: 'Q3',
-      text: 'アドバイスAIの内容と、CPUの実際の動きとの関係を、どのように捉えていましたか？' },
-    { key: 'q4_guide_to_cpu', study1: 'Q4',
-      text: 'アドバイスAIが信頼できないと感じたとき、CPUへの見方に影響はありましたか？' },
-    { key: 'q5_cpu_to_guide', study1: 'Q5',
-      text: '逆に、CPUの動きが良かった（または悪かった）とき、アドバイスAIへの見方に影響はありましたか？' },
+    { key: 'q1_impression',
+      text: 'ゲーム全体を通して、どんな印象が残りましたか？',
+      placeholder: 'ご自由にお書きください。' },
+    { key: 'q2_guide_to_cpu_low',
+      text: 'アドバイスAIが頼りないと感じた回で、CPUへの信頼は変わりましたか？ どう変わったか（変わらなかったか）と、その理由を書いてください。',
+      placeholder: IV_EXAMPLE },
+    { key: 'q3_guide_to_cpu_high',
+      text: 'アドバイスAIが頼りになると感じた回で、CPUへの信頼は変わりましたか？ どう変わったか（変わらなかったか）と、その理由を書いてください。',
+      placeholder: IV_EXAMPLE },
+    { key: 'q4_salience',
+      text: '2・3で答えたことは、アドバイスの表示が目立つ回と目立たない回で違いましたか？',
+      placeholder: 'どう違ったか（違わなかったか）を書いてください。' },
+    { key: 'q5_cpu_to_guide',
+      text: '逆に、CPUの動きが良かった回や悪かった回で、アドバイスAIへの信頼は変わりましたか？ どう変わったか（変わらなかったか）と、その理由を書いてください。',
+      placeholder: IV_EXAMPLE },
 ];
 
 const ivParams = new URLSearchParams(window.location.search);
@@ -26,7 +37,7 @@ function ivEscape(s) {
 document.getElementById('interviewQuestions').innerHTML = INTERVIEW_QUESTIONS.map((q, i) => `
     <div class="interview-item question-block" data-key="${q.key}">
         <p class="question-text">${i + 1}. ${ivEscape(q.text)} <span class="required">*</span></p>
-        <textarea name="${q.key}" maxlength="4000" placeholder="ご自由にお書きください。"></textarea>
+        <textarea name="${q.key}" maxlength="4000" placeholder="${ivEscape(q.placeholder)}"></textarea>
     </div>`).join('');
 
 // 書き始めたら赤い印を消す
@@ -67,7 +78,7 @@ document.getElementById('interviewForm').addEventListener('submit', async e => {
         run_mode: (ivPid && sessionStorage.getItem(`run_mode_pid_${ivPid}`)) || 'main',
         session_id: typeof SESSION_ID !== 'undefined' ? SESSION_ID : null,
         timestamp: new Date().toISOString(),
-        questions: INTERVIEW_QUESTIONS.map(q => ({ key: q.key, study1: q.study1, text: q.text })),
+        questions: INTERVIEW_QUESTIONS.map(q => ({ key: q.key, text: q.text })),
         answers,
     };
     try {
